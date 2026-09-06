@@ -4,6 +4,7 @@ import { callModel } from '../lib/router';
 import { buildPrompt, retrieveSkills } from '../lib/prompt';
 import { logEvent } from '../lib/events';
 import { parseFacts, summarize } from '../lib/facts';
+import { candidateSql, claimSql, reapSql } from '../lib/lease';
 import type { Env } from '../types/env';
 import type { FactRow, TaskRow } from '../types/control-plane';
 
@@ -11,7 +12,6 @@ export interface ControllerParams {
   run_id?: string;
 }
 
-const LEASE_MINUTES = 20;
 const MAX_STEPS = 200;
 const STEP_CONFIG = { retries: { limit: 3, delay: '10 seconds', backoff: 'exponential' } } as const;
 
@@ -23,39 +23,19 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     // ---- lease -------------------------------------------------------------
     const leased = await step.do('lease', STEP_CONFIG, async () => {
       // Reap first: a task whose lease expired is a task whose worker died.
-      await run(
-        db,
-        `UPDATE tasks SET status='pending', lease_owner=NULL, lease_expires_at=NULL
-         WHERE status='leased' AND lease_expires_at IS NOT NULL
-           AND lease_expires_at < datetime('now')`,
-      );
+      await run(db, reapSql());
 
-      const scope = event.payload?.run_id
-        ? { sql: 'AND run_id = ?', params: [event.payload.run_id] }
-        : { sql: '', params: [] as unknown[] };
-
+      const scopedRunId = event.payload?.run_id ?? null;
       const candidates = await q<{ task_id: string }>(
         db,
-        `SELECT t.task_id FROM tasks t
-           JOIN runs r ON r.run_id = t.run_id
-          WHERE t.status='pending' AND r.status='open' ${scope.sql}
-          ORDER BY t.rowid
-          LIMIT ?`,
-        [...scope.params, MAX_STEPS],
+        candidateSql(scopedRunId !== null),
+        scopedRunId !== null ? [scopedRunId, MAX_STEPS] : [MAX_STEPS],
       );
 
       const claimed: string[] = [];
       for (const c of candidates) {
         // Guarded by status='pending' so two instances cannot claim the same row.
-        const res = await run(
-          db,
-          `UPDATE tasks
-              SET status='leased', lease_owner=?,
-                  lease_expires_at=datetime('now','+${LEASE_MINUTES} minutes'),
-                  attempts=attempts+1, started_at=datetime('now')
-            WHERE task_id=? AND status='pending'`,
-          [instanceId, c.task_id],
-        );
+        const res = await run(db, claimSql(), [instanceId, c.task_id]);
         if ((res.meta?.changes ?? 0) > 0) claimed.push(c.task_id);
       }
       return claimed;
