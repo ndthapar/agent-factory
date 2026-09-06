@@ -3,7 +3,8 @@ import { buildPrompt } from '../src/lib/prompt';
 import type { SkillRow } from '../src/types/control-plane';
 
 const skill: SkillRow = {
-  skill_id: 's1', title: 'Citing', body: 'Always cite a URL.',
+  skill_id: 's1', name: 'Citing', description: 'Cite sources',
+  body: 'Always cite a URL.', body_ref: null, version: 1,
   trigger_keywords: 'cite', status: 'active',
 };
 

@@ -35,7 +35,7 @@ export async function loadRoutes(db: D1Database, now = Date.now()): Promise<Rout
 
   cache = {
     routes,
-    policy: Object.fromEntries(policy.map((p) => [p.key, p.value])),
+    policy: Object.fromEntries(policy.map((p) => [p.task_class, p.default_role])),
     rates,
     loadedAt: now,
   };
@@ -43,10 +43,8 @@ export async function loadRoutes(db: D1Database, now = Date.now()): Promise<Rout
 }
 
 export function findRoute(routes: ModelRouteRow[], role: string): ModelRouteRow | null {
-  const active = routes.filter(
-    (r) => r.role === role && (r.status ?? 'active').toLowerCase() !== 'disabled',
-  );
-  return active[0] ?? null;
+  // role is the PRIMARY KEY of model_routes; there is no status column to filter.
+  return routes.find((r) => r.role === role) ?? null;
 }
 
 export function findRate(
@@ -57,8 +55,17 @@ export function findRate(
   return rates.find((r) => r.provider_id === provider && r.model === model) ?? null;
 }
 
+/** model_routes stores provider_id as 'workers-ai' (hyphenated). Normalise here
+ *  so the adapter switch has exactly one spelling to match. */
+export function normalizeProvider(providerId: string): string {
+  const p = providerId.trim().toLowerCase();
+  if (p === 'workers-ai' || p === 'workersai' || p === 'workers_ai') return 'workersai';
+  if (p === 'google-ai-studio' || p === 'google') return 'google';
+  return p;
+}
+
 export function keyFor(env: Env, provider: string): string | undefined {
-  switch (provider) {
+  switch (normalizeProvider(provider)) {
     case 'anthropic':
       return env.ANTHROPIC_API_KEY;
     case 'openai':
@@ -104,7 +111,7 @@ async function dispatch(
     maxTokens: opts.maxTokens,
     imageBase64: opts.imageBase64,
   };
-  switch (provider) {
+  switch (normalizeProvider(provider)) {
     case 'anthropic':
       return callAnthropic(common);
     case 'openai':
@@ -140,7 +147,7 @@ export async function callModel(
   let result: ProviderResult;
 
   try {
-    result = await dispatch(env, provider, model, messages, opts);
+    result = await dispatch(env, provider, model, messages, { ...opts, maxTokens: opts.maxTokens ?? route.max_tokens ?? undefined });
   } catch (err) {
     const retryable = err instanceof ProviderError ? err.retryable || err.status === 401 : true;
     if (!retryable || !route.fallback_provider_id || !route.fallback_model) throw err;
@@ -160,9 +167,10 @@ export async function callModel(
       project_id: opts.project_id ?? null,
       agent_key: opts.agent_key ?? null,
       role,
-      provider,
+      provider_id: provider,
       model,
       latency_ms,
+      router_reason: usedFallback ? 'fallback' : 'primary',
     },
     result.usage,
     findRate(rates, provider, model),

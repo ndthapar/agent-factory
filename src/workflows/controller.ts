@@ -89,6 +89,17 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     if (!task) return null;
 
     try {
+      // tasks.role is nullable in the schema, but a task with no role cannot be
+      // routed -- model_routes is keyed by role. Fail it loudly rather than
+      // silently picking a default model.
+      if (!task.role) throw new Error('task has no role; model_routes cannot be resolved');
+
+      // facts and token_usage both carry project_id, but tasks does not; it
+      // lives on the parent run.
+      const projectId =
+        (await q<{ project_id: string }>(db, 'SELECT project_id FROM runs WHERE run_id = ?', [task.run_id]))[0]
+          ?.project_id ?? null;
+
       const skills = await retrieveSkills(db, task);
       const messages = buildPrompt({
         role: task.role,
@@ -103,6 +114,7 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
       const res = await callModel(this.env, task.role, messages, {
         run_id: task.run_id,
         task_id: task.task_id,
+        project_id: projectId,
         agent_key: task.agent_key,
       });
 
@@ -113,20 +125,20 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
       });
       await run(
         db,
-        `INSERT INTO artifacts (run_id, task_id, kind, r2_key, created_at)
+        `INSERT INTO artifacts (run_id, task_id, kind, uri, created_at)
          VALUES (?,?,'task_output',?,datetime('now'))`,
         [task.run_id, task.task_id, key],
       );
 
-      for (const fact of parseFacts(res.text, task)) {
+      for (const fact of parseFacts(res.text, task, projectId)) {
         await run(
           db,
           `INSERT INTO facts
-             (run_id, task_id, agent_key, subject, claim, value_num, unit, as_of,
-              confidence, source_url, source_quote, grounding)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+             (run_id, task_id, project_id, agent_key, subject, claim, value_num, unit, as_of,
+              confidence, source_url, source_quote, grounding, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
           [
-            fact.run_id, fact.task_id, fact.agent_key, fact.subject, fact.claim,
+            fact.run_id, fact.task_id, fact.project_id, fact.agent_key, fact.subject, fact.claim,
             fact.value_num, fact.unit, fact.as_of, fact.confidence,
             fact.source_url, fact.source_quote, fact.grounding,
           ],
@@ -135,14 +147,16 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
 
       await run(
         db,
-        "UPDATE tasks SET status='done', lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?",
-        [taskId],
+        `UPDATE tasks SET status='done', ended_at=datetime('now'), result_ref=?,
+                lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?`,
+        [key, taskId],
       );
       return task.run_id;
     } catch (err) {
       await run(
         db,
-        "UPDATE tasks SET status='failed', error=?, lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?",
+        `UPDATE tasks SET status='failed', ended_at=datetime('now'), error=?,
+                lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?`,
         [String(err instanceof Error ? err.message : err).slice(0, 2000), taskId],
       );
       return task.run_id;
@@ -167,11 +181,15 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     });
     await run(
       db,
-      `INSERT INTO artifacts (run_id, task_id, kind, r2_key, created_at)
+      `INSERT INTO artifacts (run_id, task_id, kind, uri, created_at)
        VALUES (?,NULL,'summary',?,datetime('now'))`,
       [runId, key],
     );
-    await run(db, "UPDATE runs SET status='done', ended_at=datetime('now') WHERE run_id=?", [runId]);
+    await run(
+      db,
+      "UPDATE runs SET status='done', ended_at=datetime('now'), summary_ref=? WHERE run_id=?",
+      [key, runId],
+    );
     return true;
   }
 

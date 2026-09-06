@@ -6,11 +6,11 @@ const task = {
   task_id: 't1', run_id: 'r1', agent_key: 'a1', role: 'writer', brief: 'b',
   scope_in: null, scope_out: null, output_contract: null, call_budget: null,
   status: 'leased', attempts: 1, lease_owner: null, lease_expires_at: null,
-  started_at: null, error: null,
+  started_at: null, ended_at: null, result_ref: null, deadline_at: null, error: null,
 } as TaskRow;
 
 const fact = (agent_key: string, subject: string, source_url: string | null): FactRow => ({
-  run_id: 'r1', task_id: 't1', agent_key, subject, claim: 'c',
+  run_id: 'r1', task_id: 't1', project_id: 'p1', agent_key, subject, claim: 'c',
   value_num: null, unit: null, as_of: null, confidence: null,
   source_url, source_quote: null, grounding: source_url ? 'tool' : 'model',
 });

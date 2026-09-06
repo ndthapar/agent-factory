@@ -88,9 +88,15 @@ export async function reviewUI(
   await env.ARTIFACTS.put(htmlKey, html, { httpMetadata: { contentType: 'text/html' } });
   await run(
     env.CONTROL_DB,
-    `INSERT INTO artifacts (run_id, task_id, kind, r2_key, created_at)
+    `INSERT INTO artifacts (run_id, task_id, kind, uri, created_at)
      VALUES (?,?,'review_screenshot',?,datetime('now'))`,
     [runId, taskId, pngKey],
+  );
+  await run(
+    env.CONTROL_DB,
+    `INSERT INTO artifacts (run_id, task_id, kind, uri, created_at)
+     VALUES (?,?,'review_dom',?,datetime('now'))`,
+    [runId, taskId, htmlKey],
   );
 
   const rubric = await getSkill(env.CONTROL_DB, RUBRIC_SKILL_ID);
@@ -106,7 +112,7 @@ export async function reviewUI(
       {
         role: 'user',
         content: [
-          `# Rubric\n${rubric.body}`,
+          `# Rubric\n${rubric.body ?? rubric.description}`,
           asData('rendered_dom_text', markdown || html.slice(0, 20_000)),
           '# Output contract\n{"score_total": number, "blockers": string[], "fixes": string[], "verdict": "pass"|"fix"|"reject"}',
         ].join('\n\n'),
@@ -124,43 +130,51 @@ export async function reviewUI(
   );
   const round = (priorRounds[0]?.n ?? 0) + 1;
 
-  const builderProvider = await q<{ provider: string }>(
+  const builder = await q<{ provider_id: string }>(
     env.CONTROL_DB,
-    'SELECT provider FROM token_usage WHERE task_id = ? ORDER BY rowid DESC LIMIT 1',
+    'SELECT provider_id FROM token_usage WHERE task_id = ? ORDER BY usage_id DESC LIMIT 1',
     [taskId],
   );
 
-  await run(
-    env.CONTROL_DB,
-    `INSERT INTO reviews
-       (run_id, task_id, builder_family, reviewer_family, score_total, blockers, fixes, verdict, round)
-     VALUES (?,?,?,?,?,?,?,?,?)`,
-    [
-      runId, taskId,
-      builderProvider[0]?.provider ?? null,
-      res.provider,
-      verdict.score_total,
-      JSON.stringify(verdict.blockers),
-      JSON.stringify(verdict.fixes),
-      verdict.verdict,
-      round,
-    ],
-  );
-
   // Bounded repair loop: three swings, then it stands as-is for a human.
+  // The fix task is created first so its id can be stored on the review row.
+  let fixTaskId: string | null = null;
   if (verdict.verdict === 'fix' && round < MAX_ROUNDS) {
+    fixTaskId = crypto.randomUUID();
     await run(
       env.CONTROL_DB,
       `INSERT INTO tasks
-         (run_id, agent_key, role, brief, scope_in, scope_out, output_contract, call_budget, status, attempts)
-       VALUES (?,?,?,?,?,?,?,?, 'pending', 0)`,
+         (task_id, run_id, agent_key, role, brief, scope_in, scope_out,
+          output_contract, call_budget, status, attempts)
+       VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0)`,
       [
-        runId, task.agent_key, task.role,
+        fixTaskId, runId, task.agent_key, task.role,
         `Apply these review fixes to ${url}:\n- ${verdict.fixes.join('\n- ')}`,
         task.scope_in, task.scope_out, task.output_contract, task.call_budget,
       ],
     );
   }
+
+  // reviews has no blockers/fixes/round columns: both lists go into findings as
+  // JSON, and the round is recoverable by counting rows for this task_id.
+  await run(
+    env.CONTROL_DB,
+    `INSERT INTO reviews
+       (run_id, task_id, artifact_uri, builder_family, reviewer_family, reviewer_model,
+        rubric_id, verdict, score, findings, fix_task_id, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
+    [
+      runId, taskId, pngKey,
+      builder[0]?.provider_id ?? null,
+      res.provider,
+      res.model,
+      RUBRIC_SKILL_ID,
+      verdict.verdict,
+      verdict.score_total,
+      JSON.stringify({ round, blockers: verdict.blockers, fixes: verdict.fixes }),
+      fixTaskId,
+    ],
+  );
 
   return verdict;
 }

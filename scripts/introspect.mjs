@@ -28,6 +28,37 @@ function requiredColumns() {
   return out;
 }
 
+/** Pull column names out of a CREATE TABLE body, ignoring nested parens
+ *  (DEFAULT (datetime('now')), DECIMAL(10,2)) and table-level constraints. */
+function columnsOf(sql) {
+  const open = sql.indexOf('(');
+  const close = sql.lastIndexOf(')');
+  if (open < 0 || close < open) return [];
+  const body = sql.slice(open + 1, close);
+
+  const parts = [];
+  let depth = 0;
+  let buf = '';
+  for (const ch of body) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(buf);
+      buf = '';
+      continue;
+    }
+    buf += ch;
+  }
+  parts.push(buf);
+
+  const RESERVED = /^(PRIMARY|FOREIGN|UNIQUE|CHECK|CONSTRAINT)$/i;
+  return parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => (p.match(/^[`"[]?(\w+)[`"\]]?/) ?? [])[1])
+    .filter((name) => name && !RESERVED.test(name));
+}
+
 const raw = wrangler([
   'd1', 'execute', DB, '--remote', '--json',
   '--command', "SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name",
@@ -39,11 +70,12 @@ console.log(`${DB}: ${tables.length} tables\n`);
 
 const live = new Map();
 for (const t of tables) {
-  const cols = [...(t.sql ?? '').matchAll(/^\s*[`"[]?(\w+)[`"\]]?\s+/gm)].map((m) => m[1]);
+  const cols = columnsOf(t.sql ?? '');
   live.set(t.name, new Set(cols));
 }
 
 let drift = 0;
+
 for (const [table, cols] of Object.entries(requiredColumns())) {
   if (!live.has(table)) {
     console.error(`MISSING TABLE  ${table}`);

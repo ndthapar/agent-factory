@@ -13,13 +13,19 @@ const usage: NormalizedUsage = {
 };
 
 const rate: RateCardRow = {
+  rate_id: 'rc-anthropic-test',
   provider_id: 'anthropic',
   model: 'test-model',
   input_per_m: 3,
   output_per_m: 15,
   cache_read_per_m: 0.3,
   cache_write_per_m: 3.75,
+  batch_discount: null,
+  context_tokens: null,
+  as_of: '2026-09-06',
+  source_url: null,
   confidence: 'verified',
+  notes: null,
 };
 
 describe('computeCost', () => {
@@ -40,7 +46,7 @@ describe('computeCost', () => {
 describe('record', () => {
   const ctx = {
     run_id: 'r1', task_id: 't1', project_id: 'p1', agent_key: 'a1', role: 'writer',
-    provider: 'anthropic', model: 'test-model', latency_ms: 42,
+    provider_id: 'anthropic', model: 'test-model', latency_ms: 42,
   };
 
   it('writes a token_usage row with grounding api and the computed cost', async () => {
@@ -64,7 +70,10 @@ describe('record', () => {
 
     expect(cost).toBeNull();
     expect(writes).toHaveLength(1);
-    // cost_usd is the 13th bound param; it must be null, never a guess.
-    expect(writes[0]!.params[12]).toBeNull();
+    // cost_usd must be null, never a guess.
+    const sql = writes[0]!.sql;
+    const cols = sql.slice(sql.indexOf('(') + 1, sql.indexOf(')')).split(',').map((c) => c.trim());
+    // ts is literal datetime('now'), so bound params start one column later.
+    expect(writes[0]!.params[cols.indexOf('cost_usd') - 1]).toBeNull();
   });
 });

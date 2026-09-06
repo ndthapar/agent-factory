@@ -32,7 +32,7 @@ export function buildPrompt(p: PromptParts): ChatMessage[] {
 
   if (p.skills.length) {
     const body = p.skills
-      .map((s) => `## ${s.title ?? s.skill_id}\n${s.body}`)
+      .map((s) => `## ${s.name}\n${s.body}`)
       .join('\n\n');
     sections.push(`# Skills\n${body}`);
   }

@@ -4,12 +4,14 @@ An always-on multi-agent runtime on Cloudflare Workers. A Workflow leases pendin
 tasks out of a D1 control plane, runs each through a single model router that
 records every token, consolidates the resulting facts by agreement, and reports.
 
-## Status: built, not deployed
+## Status: built and schema-verified, not deployed
 
-Everything that can be built without Cloudflare credentials is done and green
-(typecheck, lint, 32 tests, `wrangler deploy --dry-run`). Deploy, secrets and the
-smoke test are **blocked**: this machine has no wrangler OAuth config and no
-`CLOUDFLARE_API_TOKEN`. See "Finish the deploy" below.
+Green: typecheck, lint, 35 tests, `wrangler deploy --dry-run`, and `npm run
+migrate` reports **row contract matches the live schema** against all 29 tables.
+
+Blocked: **deploy**. The available API token lacks `Workers Scripts: Edit`
+(403), which also gates Durable Objects, Workflows and `wrangler secret put`.
+Add that permission and the rest of "Finish the deploy" runs.
 
 ## Layout
 
@@ -26,19 +28,33 @@ smoke test are **blocked**: this machine has no wrangler OAuth config and no
 | `src/agents/FactoryAgent.ts` | Durable per-agent health counters, hourly self-check |
 | `src/types/control-plane.ts` | D1 row contract — **unverified**, see below |
 
-## The schema contract is unverified
+## The schema contract is verified
 
-`src/types/control-plane.ts` was written from the column names in the build spec,
-**not** from `sqlite_master`, because wrangler could not authenticate. Before
-trusting a single INSERT:
+`src/types/control-plane.ts` is generated from the live `sqlite_master`, and
+`npm run migrate` re-diffs it (read-only, exits 1 on drift, writes
+`schema.snapshot.sql`). Run it after any schema change.
 
-```sh
-npm run migrate   # read-only introspect + diff; exits 1 on drift
-```
+The build spec's column names were wrong in several places; the code uses the
+real ones:
 
-It writes `schema.snapshot.sql` and fails loudly on any missing table or column.
-The `subscriptions` and `cloud_bills` column names carry the highest drift risk —
-they are pure inference from the readout spec.
+| Spec | Actual |
+| --- | --- |
+| `token_usage.provider` / `created_at` | `provider_id` / `ts` |
+| `artifacts.r2_key` | `uri` (NOT NULL) |
+| `subscriptions.name` / `usd_month` | `vendor` / `monthly_usd` |
+| `cloud_bills.service` / `usd` / `billed_at` | `vendor` / `amount_usd` / `period_end` |
+| `reviews.score_total` / `blockers` / `fixes` | `score` / `findings` (JSON), `artifact_uri` NOT NULL |
+| `skills.title` | `name` |
+| `model_routes.status` | does not exist |
+| `routing_policy` key/value | `task_class` -> `default_role` |
+
+## Known data issue: model_routes holds display names
+
+`model_routes.model` contains `Claude Opus 5` and `Claude Sonnet 5`. Those are
+display names, not API model ids (`claude-opus-5`, `claude-sonnet-5`), so every
+anthropic-routed call will 404 until the rows are corrected. `rate_cards` uses
+the same strings, so costing joins correctly either way -- fixing the routes
+means fixing both tables together.
 
 ## Invariants worth keeping
 

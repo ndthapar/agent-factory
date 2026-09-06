@@ -8,9 +8,11 @@ export interface UsageContext {
   project_id: string | null;
   agent_key: string | null;
   role: string | null;
-  provider: string;
+  provider_id: string;
   model: string;
   latency_ms: number | null;
+  /** 'primary' or 'fallback:<reason>' -- why this pair answered. */
+  router_reason?: string | null;
 }
 
 /**
@@ -58,21 +60,22 @@ export async function record(
   await run(
     deps.db,
     `INSERT INTO token_usage
-       (run_id, task_id, project_id, agent_key, role, provider, model,
+       (ts, run_id, task_id, project_id, agent_key, role, provider_id, model,
         input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
-        reasoning_tokens, cost_usd, latency_ms, grounding, created_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'api',datetime('now'))`,
+        reasoning_tokens, cost_usd, latency_ms, rate_id, router_reason,
+        source, grounding)
+     VALUES (datetime('now'),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'api','api')`,
     [
       ctx.run_id, ctx.task_id, ctx.project_id, ctx.agent_key, ctx.role,
-      ctx.provider, ctx.model,
+      ctx.provider_id, ctx.model,
       usage.input_tokens, usage.output_tokens, usage.cache_read_tokens,
       usage.cache_write_tokens, usage.reasoning_tokens,
-      cost, ctx.latency_ms,
+      cost, ctx.latency_ms, rate?.rate_id ?? null, ctx.router_reason ?? null,
     ],
   );
 
   deps.metrics?.writeDataPoint({
-    blobs: [ctx.provider, ctx.model, ctx.role ?? '', ctx.run_id ?? '', ctx.agent_key ?? ''],
+    blobs: [ctx.provider_id, ctx.model, ctx.role ?? '', ctx.run_id ?? '', ctx.agent_key ?? ''],
     doubles: [
       usage.input_tokens ?? 0,
       usage.output_tokens ?? 0,

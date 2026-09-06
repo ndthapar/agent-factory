@@ -1,19 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { callModel, findRate, findRoute, resetRouteCache } from '../src/lib/router';
+import { callModel, findRate, findRoute, normalizeProvider, resetRouteCache } from '../src/lib/router';
 import { fakeD1 } from './fakeD1';
 import type { Env } from '../src/types/env';
 
 const routes = [
   {
     role: 'writer', provider_id: 'anthropic', model: 'primary-model',
-    fallback_provider_id: 'openai', fallback_model: 'fallback-model', status: 'active',
+    fallback_provider_id: 'openai', fallback_model: 'fallback-model',
+    max_tokens: null, temperature: null, updated_at: null,
   },
 ];
 const rates = [
   {
-    provider_id: 'openai', model: 'fallback-model',
+    rate_id: 'rc-openai-fallback', provider_id: 'openai', model: 'fallback-model',
     input_per_m: 1, output_per_m: 2, cache_read_per_m: 0, cache_write_per_m: 0,
-    confidence: 'verified',
+    batch_discount: null, context_tokens: null, as_of: '2026-09-06',
+    source_url: null, confidence: 'verified', notes: null,
   },
 ];
 
@@ -38,8 +40,8 @@ describe('route selection', () => {
     expect(findRoute(routes, 'missing')).toBeNull();
   });
 
-  it('skips disabled routes', () => {
-    expect(findRoute([{ ...routes[0]!, status: 'disabled' }], 'writer')).toBeNull();
+  it('returns null for a role with no route', () => {
+    expect(findRoute([{ ...routes[0]!, role: 'other' }], 'writer')).toBeNull();
   });
 
   it('matches a rate card on provider and model together', () => {
@@ -105,5 +107,21 @@ describe('callModel', () => {
     await callModel(env, 'writer', [{ role: 'user', content: 'hi' }]);
 
     expect(calls[0]).toBe('https://gateway.example/v1/acct/agent-factory/anthropic/v1/messages');
+  });
+});
+
+describe('normalizeProvider', () => {
+  it('folds the hyphenated workers-ai spelling used in model_routes', () => {
+    expect(normalizeProvider('workers-ai')).toBe('workersai');
+    expect(normalizeProvider('workers_ai')).toBe('workersai');
+    expect(normalizeProvider('WorkersAI')).toBe('workersai');
+  });
+
+  it('folds the gateway spelling of google', () => {
+    expect(normalizeProvider('google-ai-studio')).toBe('google');
+  });
+
+  it('leaves a known provider alone', () => {
+    expect(normalizeProvider('anthropic')).toBe('anthropic');
   });
 });

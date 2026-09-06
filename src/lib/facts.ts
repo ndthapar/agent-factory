@@ -5,10 +5,15 @@ import type { FactRow, TaskRow } from '../types/control-plane';
  * fetched. Plain prose gets grounding='model' and one row, so that a run always
  * leaves a trace even when the agent ignored the contract.
  */
-export function parseFacts(text: string, task: TaskRow): FactRow[] {
+export function parseFacts(
+  text: string,
+  task: TaskRow,
+  projectId: string | null = null,
+): FactRow[] {
   const base = {
     run_id: task.run_id,
     task_id: task.task_id,
+    project_id: projectId,
     agent_key: task.agent_key,
   };
 
@@ -74,13 +79,13 @@ export function summarize(facts: FactRow[]): SummaryEntry[] {
 
   return [...bySubject.entries()].map(([subject, rows]) => {
     const sourced = rows.filter((r) => !!r.source_url);
-    const agents = [...new Set(sourced.map((r) => r.agent_key))];
+    const agents = [...new Set(sourced.map((r) => r.agent_key).filter((a): a is string => !!a))];
     const confidence =
       agents.length >= 2 ? 'confirmed' : sourced.length >= 1 ? 'single-source' : 'unverified';
     return {
       subject,
       confidence,
-      agents: [...new Set(rows.map((r) => r.agent_key))],
+      agents: [...new Set(rows.map((r) => r.agent_key).filter((a): a is string => !!a))],
       claims: rows.map((r) => r.claim),
     };
   });

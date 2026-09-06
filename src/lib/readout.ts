@@ -29,26 +29,35 @@ export interface Readout {
  */
 const LINE_ITEMS_SQL = `
 SELECT kind, item, usd_month, grounding, status FROM (
-  SELECT 'subscription' AS kind, name AS item, usd_month AS usd_month,
-         COALESCE(grounding,'estimate') AS grounding, status AS status
+  SELECT 'subscription' AS kind,
+         vendor || COALESCE(' / ' || plan, '') AS item,
+         monthly_usd AS usd_month,
+         grounding AS grounding,
+         status AS status
   FROM subscriptions
   WHERE status IN ('active','planned')
 )
 UNION ALL
 SELECT kind, item, usd_month, grounding, status FROM (
-  SELECT 'tokens' AS kind, provider || '/' || model AS item,
-         SUM(cost_usd) AS usd_month, grounding AS grounding, 'active' AS status
+  SELECT 'tokens' AS kind,
+         provider_id || '/' || model AS item,
+         SUM(cost_usd) AS usd_month,
+         grounding AS grounding,
+         'active' AS status
   FROM token_usage
-  WHERE created_at >= datetime('now','-30 days')
-  GROUP BY provider, model, grounding
+  WHERE ts >= datetime('now','-30 days')
+  GROUP BY provider_id, model, grounding
 )
 UNION ALL
 SELECT kind, item, usd_month, grounding, status FROM (
-  SELECT 'cloud' AS kind, service AS item, SUM(usd) AS usd_month,
-         COALESCE(grounding,'estimate') AS grounding, 'active' AS status
+  SELECT 'cloud' AS kind,
+         vendor AS item,
+         SUM(amount_usd) AS usd_month,
+         grounding AS grounding,
+         'active' AS status
   FROM cloud_bills
-  WHERE billed_at >= datetime('now','-35 days')
-  GROUP BY service, grounding
+  WHERE COALESCE(period_end, fetched_at) >= datetime('now','-35 days')
+  GROUP BY vendor, grounding
 )
 ORDER BY grounding, kind, item`;
 
