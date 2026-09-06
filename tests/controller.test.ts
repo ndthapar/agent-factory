@@ -49,3 +49,29 @@ describe('summarize', () => {
     expect(out[0]!.confidence).toBe('unverified');
   });
 });
+
+describe('parseFacts on non-object JSON', () => {
+  it('treats a bare JSON string as prose rather than writing zero rows', () => {
+    // This is the exact 2-byte payload the deepseek adapter bug produced.
+    const rows = parseFacts('""', task);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.claim).toBe('""');
+  });
+
+  it('falls back to a placeholder only when the output is truly empty', () => {
+    const rows = parseFacts('   ', task);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.claim).toBe('(empty model output)');
+  });
+
+  it('treats a quoted word as prose', () => {
+    const rows = parseFacts('"OK"', task);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.claim).toBe('"OK"');
+    expect(rows[0]!.grounding).toBe('model');
+  });
+
+  it('treats a JSON array of scalars as prose', () => {
+    expect(parseFacts('[1,2,3]', task)).toHaveLength(1);
+  });
+});

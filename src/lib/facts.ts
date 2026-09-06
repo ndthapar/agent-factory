@@ -24,21 +24,19 @@ export function parseFacts(
   try {
     parsed = JSON.parse(candidate);
   } catch {
-    return [
-      {
-        ...base,
-        subject: task.agent_key,
-        claim: text.trim().slice(0, 4000),
-        value_num: null, unit: null, as_of: null, confidence: null,
-        source_url: null, source_quote: null,
-        grounding: 'model',
-      },
-    ];
+    return [proseFact(base, task, text)];
   }
 
-  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  const rows = (Array.isArray(parsed) ? parsed : [parsed]).filter(
+    (r): r is Record<string, unknown> => typeof r === 'object' && r !== null && !Array.isArray(r),
+  );
+
+  // Valid JSON that is not an object -- a bare string, number or null -- carries
+  // no fact fields. Treat it as prose so the run still leaves a trace instead of
+  // silently writing zero rows.
+  if (rows.length === 0) return [proseFact(base, task, text)];
+
   return rows
-    .filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null)
     .map((r) => {
       const source_url = str(r.source_url);
       return {
@@ -54,6 +52,19 @@ export function parseFacts(
         grounding: source_url ? 'tool' : 'model',
       } satisfies FactRow;
     });
+}
+
+type FactBase = Pick<FactRow, 'run_id' | 'task_id' | 'project_id' | 'agent_key'>;
+
+function proseFact(base: FactBase, task: TaskRow, text: string): FactRow {
+  return {
+    ...base,
+    subject: task.agent_key,
+    claim: text.trim().slice(0, 4000) || '(empty model output)',
+    value_num: null, unit: null, as_of: null, confidence: null,
+    source_url: null, source_quote: null,
+    grounding: 'model',
+  };
 }
 
 function str(v: unknown): string | null {
