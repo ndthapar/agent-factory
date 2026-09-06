@@ -1,0 +1,176 @@
+import { q, run } from './sql';
+import { callModel } from './router';
+import { getSkill, asData } from './prompt';
+import type { Env } from '../types/env';
+import type { TaskRow } from '../types/control-plane';
+
+export const RUBRIC_SKILL_ID = 'ui-adjudicate-rubric-v1';
+export const MAX_ROUNDS = 3;
+
+export interface ReviewVerdict {
+  score_total: number;
+  blockers: string[];
+  fixes: string[];
+  verdict: 'pass' | 'fix' | 'reject';
+}
+
+/** Strict. A reviewer that cannot emit clean JSON does not get to have its prose
+ *  guessed at — an unparseable review is a failed review. */
+export function parseReview(raw: string): ReviewVerdict {
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const text = (fenced?.[1] ?? raw).trim();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('review output was not JSON');
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('review output was not a JSON object');
+  }
+
+  const o = parsed as Record<string, unknown>;
+  const verdict = o.verdict;
+  if (verdict !== 'pass' && verdict !== 'fix' && verdict !== 'reject') {
+    throw new Error(`review verdict was ${JSON.stringify(verdict)}`);
+  }
+  if (typeof o.score_total !== 'number' || !Number.isFinite(o.score_total)) {
+    throw new Error('review score_total was not a number');
+  }
+  const arr = (v: unknown): string[] =>
+    Array.isArray(v) ? v.map((x) => String(x)) : v == null ? [] : [String(v)];
+
+  return {
+    score_total: o.score_total,
+    blockers: arr(o.blockers),
+    fixes: arr(o.fixes),
+    verdict,
+  };
+}
+
+async function quickAction(env: Env, action: string, opts: Record<string, unknown>) {
+  return env.BROWSER.quickAction(action, opts);
+}
+
+/**
+ * Adjudicates a built UI from pixels alone. The reviewer is given the screenshot,
+ * the rendered DOM text and the rubric -- and nothing else. No builder prompt, no
+ * source, no prior review. A reviewer that can see the code grades the intent
+ * instead of the artifact.
+ */
+export async function reviewUI(
+  env: Env,
+  url: string,
+  runId: string,
+  taskId: string,
+): Promise<ReviewVerdict> {
+  const task = (await q<TaskRow>(env.CONTROL_DB, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
+  if (!task) throw new Error(`no task ${taskId}`);
+
+  const shot = await quickAction(env, 'screenshot', {
+    url,
+    viewport: { width: 1440, height: 900, deviceScaleFactor: 2 },
+    gotoOptions: { waitUntil: 'networkidle0', timeout: 30_000 },
+    screenshotOptions: { fullPage: true, type: 'png' },
+  });
+  if (!shot.ok) throw new Error(`screenshot failed ${shot.status}`);
+  const png = await shot.arrayBuffer();
+
+  const snapRes = await quickAction(env, 'snapshot', { url, gotoOptions: { waitUntil: 'networkidle0' } });
+  const snap = snapRes.ok ? ((await snapRes.json()) as Record<string, unknown>) : {};
+  const html = typeof snap.html === 'string' ? snap.html : '';
+  const markdown = typeof snap.markdown === 'string' ? snap.markdown : '';
+
+  const pngKey = `reviews/${runId}/${taskId}.png`;
+  const htmlKey = `reviews/${runId}/${taskId}.html`;
+  await env.ARTIFACTS.put(pngKey, png, { httpMetadata: { contentType: 'image/png' } });
+  await env.ARTIFACTS.put(htmlKey, html, { httpMetadata: { contentType: 'text/html' } });
+  await run(
+    env.CONTROL_DB,
+    `INSERT INTO artifacts (run_id, task_id, kind, r2_key, created_at)
+     VALUES (?,?,'review_screenshot',?,datetime('now'))`,
+    [runId, taskId, pngKey],
+  );
+
+  const rubric = await getSkill(env.CONTROL_DB, RUBRIC_SKILL_ID);
+  if (!rubric) throw new Error(`missing rubric skill ${RUBRIC_SKILL_ID}`);
+
+  const imageBase64 = arrayBufferToBase64(png);
+
+  const res = await callModel(
+    env,
+    'vision-review',
+    [
+      { role: 'system', content: 'You grade a rendered UI against the rubric. Output JSON only.' },
+      {
+        role: 'user',
+        content: [
+          `# Rubric\n${rubric.body}`,
+          asData('rendered_dom_text', markdown || html.slice(0, 20_000)),
+          '# Output contract\n{"score_total": number, "blockers": string[], "fixes": string[], "verdict": "pass"|"fix"|"reject"}',
+        ].join('\n\n'),
+      },
+    ],
+    { run_id: runId, task_id: taskId, agent_key: 'reviewer', imageBase64 },
+  );
+
+  const verdict = parseReview(res.text);
+
+  const priorRounds = await q<{ n: number }>(
+    env.CONTROL_DB,
+    'SELECT COUNT(*) AS n FROM reviews WHERE task_id = ?',
+    [taskId],
+  );
+  const round = (priorRounds[0]?.n ?? 0) + 1;
+
+  const builderProvider = await q<{ provider: string }>(
+    env.CONTROL_DB,
+    'SELECT provider FROM token_usage WHERE task_id = ? ORDER BY rowid DESC LIMIT 1',
+    [taskId],
+  );
+
+  await run(
+    env.CONTROL_DB,
+    `INSERT INTO reviews
+       (run_id, task_id, builder_family, reviewer_family, score_total, blockers, fixes, verdict, round)
+     VALUES (?,?,?,?,?,?,?,?,?)`,
+    [
+      runId, taskId,
+      builderProvider[0]?.provider ?? null,
+      res.provider,
+      verdict.score_total,
+      JSON.stringify(verdict.blockers),
+      JSON.stringify(verdict.fixes),
+      verdict.verdict,
+      round,
+    ],
+  );
+
+  // Bounded repair loop: three swings, then it stands as-is for a human.
+  if (verdict.verdict === 'fix' && round < MAX_ROUNDS) {
+    await run(
+      env.CONTROL_DB,
+      `INSERT INTO tasks
+         (run_id, agent_key, role, brief, scope_in, scope_out, output_contract, call_budget, status, attempts)
+       VALUES (?,?,?,?,?,?,?,?, 'pending', 0)`,
+      [
+        runId, task.agent_key, task.role,
+        `Apply these review fixes to ${url}:\n- ${verdict.fixes.join('\n- ')}`,
+        task.scope_in, task.scope_out, task.output_contract, task.call_budget,
+      ],
+    );
+  }
+
+  return verdict;
+}
+
+function arrayBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}

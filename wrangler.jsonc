@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agent-factory",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-06",
+  // nodejs_compat is on by default for compatibility_date >= 2026-08-04.
+  // Kept explicit so a future date rollback cannot silently drop node builtins.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Control plane ONLY. financejarvisdatabase1 is deliberately not bound here:
+  // nothing in this Worker may reach it, so it cannot be reached by accident.
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "agentcontrolplane1",
+      "database_id": "f7c41072-0d4d-4329-abf2-f735de8c59ac"
+    }
+  ],
+
+  "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "agent-factory-artifacts" }],
+
+  "browser": { "binding": "BROWSER" },
+
+  "ai": { "binding": "AI" },
+
+  "analytics_engine_datasets": [
+    { "binding": "TOKEN_METRICS", "dataset": "agent_factory_tokens" }
+  ],
+
+  "durable_objects": {
+    "bindings": [{ "name": "AGENT", "class_name": "FactoryAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FactoryAgent"] }],
+
+  "workflows": [
+    { "name": "agent-factory-controller", "binding": "CONTROLLER", "class_name": "ControllerWorkflow" }
+  ],
+
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  "vars": {
+    // When set, every provider call is rewritten through the AI Gateway base.
+    "AI_GATEWAY_BASE": "",
+    "REPORT_EMAIL": ""
+  }
+}

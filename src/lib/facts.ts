@@ -1,0 +1,87 @@
+import type { FactRow, TaskRow } from '../types/control-plane';
+
+/**
+ * A fact is only 'tool'-grounded when the model cited a source_url it actually
+ * fetched. Plain prose gets grounding='model' and one row, so that a run always
+ * leaves a trace even when the agent ignored the contract.
+ */
+export function parseFacts(text: string, task: TaskRow): FactRow[] {
+  const base = {
+    run_id: task.run_id,
+    task_id: task.task_id,
+    agent_key: task.agent_key,
+  };
+
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const candidate = (fenced?.[1] ?? text).trim();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate);
+  } catch {
+    return [
+      {
+        ...base,
+        subject: task.agent_key,
+        claim: text.trim().slice(0, 4000),
+        value_num: null, unit: null, as_of: null, confidence: null,
+        source_url: null, source_quote: null,
+        grounding: 'model',
+      },
+    ];
+  }
+
+  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  return rows
+    .filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null)
+    .map((r) => {
+      const source_url = str(r.source_url);
+      return {
+        ...base,
+        subject: str(r.subject) ?? task.agent_key,
+        claim: str(r.claim) ?? JSON.stringify(r).slice(0, 4000),
+        value_num: typeof r.value_num === 'number' ? r.value_num : null,
+        unit: str(r.unit),
+        as_of: str(r.as_of),
+        confidence: str(r.confidence),
+        source_url,
+        source_quote: str(r.source_quote),
+        grounding: source_url ? 'tool' : 'model',
+      } satisfies FactRow;
+    });
+}
+
+function str(v: unknown): string | null {
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+}
+
+export interface SummaryEntry {
+  subject: string;
+  confidence: 'confirmed' | 'single-source' | 'unverified';
+  agents: string[];
+  claims: string[];
+}
+
+/** >=2 distinct agents agreeing AND a source_url = confirmed; one sourced agent
+ *  = single-source; anything unsourced = unverified. */
+export function summarize(facts: FactRow[]): SummaryEntry[] {
+  const bySubject = new Map<string, FactRow[]>();
+  for (const f of facts) {
+    const list = bySubject.get(f.subject) ?? [];
+    list.push(f);
+    bySubject.set(f.subject, list);
+  }
+
+  return [...bySubject.entries()].map(([subject, rows]) => {
+    const sourced = rows.filter((r) => !!r.source_url);
+    const agents = [...new Set(sourced.map((r) => r.agent_key))];
+    const confidence =
+      agents.length >= 2 ? 'confirmed' : sourced.length >= 1 ? 'single-source' : 'unverified';
+    return {
+      subject,
+      confidence,
+      agents: [...new Set(rows.map((r) => r.agent_key))],
+      claims: rows.map((r) => r.claim),
+    };
+  });
+}
