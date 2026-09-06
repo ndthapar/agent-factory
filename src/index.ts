@@ -1,6 +1,8 @@
 import { q, run as sqlRun } from './lib/sql';
 import { buildReadout } from './lib/readout';
 import { logEvent } from './lib/events';
+import { forwardToAgent, parseAgentPath } from './lib/agentHealth';
+import { reviewUI, visionKeyMissing } from './lib/review';
 import type { Env } from './types/env';
 
 export { ControllerWorkflow } from './workflows/controller';
@@ -57,6 +59,19 @@ export default {
         return Response.json({ runs });
       }
 
+      // GET is public (state is not sensitive); POST mutates counters, so it
+      // carries the same bearer check as /run.
+      const agentPath = parseAgentPath(url.pathname);
+      if (agentPath) {
+        if (
+          request.method !== 'GET' &&
+          !tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)
+        ) {
+          return new Response('unauthorized', { status: 401 });
+        }
+        return forwardToAgent(env, agentPath, request);
+      }
+
       if (request.method === 'GET' && url.pathname === '/readout') {
         return Response.json(await buildReadout(env.CONTROL_DB));
       }
@@ -100,6 +115,27 @@ export default {
 
         const instance = await env.CONTROLLER.create({ params: { run_id: runId } });
         return Response.json({ run_id: runId, workflow_instance: instance.id, tasks: body.tasks.length });
+      }
+
+      if (request.method === 'POST' && url.pathname === '/review') {
+        if (!tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)) {
+          return new Response('unauthorized', { status: 401 });
+        }
+        const body = (await request.json()) as {
+          url?: string;
+          run_id?: string;
+          task_id?: string;
+        };
+        if (!body.url || !body.run_id || !body.task_id) {
+          return Response.json({ error: 'url, run_id and task_id are required' }, { status: 400 });
+        }
+
+        // Fail before spending a screenshot and two R2 writes on a call that
+        // cannot reach a model anyway.
+        const missing = await visionKeyMissing(env);
+        if (missing) return Response.json({ error: missing }, { status: 503 });
+
+        return Response.json(await reviewUI(env, body.url, body.run_id, body.task_id));
       }
 
       return new Response('not found', { status: 404 });

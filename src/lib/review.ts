@@ -1,5 +1,5 @@
 import { q, run } from './sql';
-import { callModel } from './router';
+import { callModel, findRoute, keyFor, loadRoutes, normalizeProvider } from './router';
 import { getSkill, asData } from './prompt';
 import type { Env } from '../types/env';
 import type { TaskRow } from '../types/control-plane';
@@ -47,6 +47,47 @@ export function parseReview(raw: string): ReviewVerdict {
     fixes: arr(o.fixes),
     verdict,
   };
+}
+
+export const VISION_ROLE = 'vision-review';
+
+/** Opt-in marker. A task asks to be adjudicated by putting this in its
+ *  output_contract; without it a text task is never screenshotted. */
+export const REVIEW_MARKER = 'review:url';
+
+export function wantsReview(outputContract: string | null | undefined): boolean {
+  return (outputContract ?? '').toLowerCase().includes(REVIEW_MARKER);
+}
+
+/** First http(s) URL in the model's output. Trailing punctuation is stripped so
+ *  a URL at the end of a sentence still resolves. */
+export function extractReviewUrl(text: string): string | null {
+  const m = text.match(/https?:\/\/[^\s"'<>)\]]+/);
+  if (!m) return null;
+  return m[0].replace(/[.,;:]+$/, '');
+}
+
+/**
+ * Returns a reason string when neither the primary nor the fallback provider for
+ * the vision-review role has a usable credential, else null.
+ *
+ * Callers check this BEFORE reviewUI: a screenshot plus two R2 writes are spent
+ * before the model is ever contacted, so failing at the model call wastes real
+ * work. workersai needs no key, so a route that falls back to it is always OK.
+ */
+export async function visionKeyMissing(env: Env): Promise<string | null> {
+  const { routes } = await loadRoutes(env.CONTROL_DB);
+  const route = findRoute(routes, VISION_ROLE);
+  if (!route) return `no model_routes row for role ${VISION_ROLE}`;
+
+  const usable = (provider: string | null): boolean => {
+    if (!provider) return false;
+    if (normalizeProvider(provider) === 'workersai') return true;
+    return !!keyFor(env, provider);
+  };
+
+  if (usable(route.provider_id) || usable(route.fallback_provider_id)) return null;
+  return `no API key for ${route.provider_id} or fallback ${route.fallback_provider_id ?? 'none'}; set one as a Worker secret`;
 }
 
 async function quickAction(env: Env, action: string, opts: Record<string, unknown>) {
@@ -106,7 +147,7 @@ export async function reviewUI(
 
   const res = await callModel(
     env,
-    'vision-review',
+    VISION_ROLE,
     [
       { role: 'system', content: 'You grade a rendered UI against the rubric. Output JSON only.' },
       {

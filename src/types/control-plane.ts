@@ -220,7 +220,6 @@ export const REQUIRED_COLUMNS: Record<string, string[]> = {
     'rate_id', 'provider_id', 'model', 'input_per_m', 'output_per_m',
     'cache_read_per_m', 'cache_write_per_m', 'confidence',
   ],
-  routing_policy: ['task_class', 'default_role', 'escalate_to_role', 'strategy'],
   skills: ['skill_id', 'name', 'description', 'trigger_keywords', 'body', 'status'],
   reviews: [
     'run_id', 'task_id', 'artifact_uri', 'builder_family', 'reviewer_family',

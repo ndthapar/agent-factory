@@ -28,6 +28,11 @@ export interface ProviderCallOpts {
   imageBase64?: string;
 }
 
+/** A 2048 cap silently truncates real work mid-sentence. model_routes.max_tokens
+ *  overrides this per role; this is only the floor when that column is NULL.
+ *  Kept under the streaming threshold so non-streaming calls cannot time out. */
+export const DEFAULT_MAX_TOKENS = 16000;
+
 export const EMPTY_USAGE: NormalizedUsage = {
   input_tokens: null,
   output_tokens: null,

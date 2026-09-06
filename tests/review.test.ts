@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseReview } from '../src/lib/review';
+import { extractReviewUrl, parseReview, wantsReview } from '../src/lib/review';
 
 describe('parseReview', () => {
   it('parses a clean verdict object', () => {
@@ -28,5 +28,33 @@ describe('parseReview', () => {
 
   it('rejects a non-numeric score', () => {
     expect(() => parseReview('{"score_total":"high","verdict":"pass"}')).toThrow(/score_total/);
+  });
+});
+
+describe('wantsReview', () => {
+  it('opts in only on the explicit marker', () => {
+    expect(wantsReview('review:url')).toBe(true);
+    expect(wantsReview('Return REVIEW:URL when done')).toBe(true);
+    expect(wantsReview('plain text')).toBe(false);
+    expect(wantsReview(null)).toBe(false);
+    expect(wantsReview(undefined)).toBe(false);
+  });
+});
+
+describe('extractReviewUrl', () => {
+  it('pulls the first http(s) URL out of model prose', () => {
+    expect(extractReviewUrl('Built it: https://example.com/page')).toBe('https://example.com/page');
+  });
+
+  it('strips trailing sentence punctuation', () => {
+    expect(extractReviewUrl('See https://example.com/a.')).toBe('https://example.com/a');
+  });
+
+  it('ignores a bare domain with no scheme', () => {
+    expect(extractReviewUrl('example.com')).toBeNull();
+  });
+
+  it('returns null when there is no URL', () => {
+    expect(extractReviewUrl('OK')).toBeNull();
   });
 });

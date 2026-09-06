@@ -1,4 +1,4 @@
-import { baseUrl, EMPTY_USAGE, num, ProviderError } from './types';
+import { baseUrl, DEFAULT_MAX_TOKENS, EMPTY_USAGE, num, ProviderError } from './types';
 import type { ProviderCallOpts, ProviderResult } from './types';
 
 const VENDOR = 'https://generativelanguage.googleapis.com';
@@ -21,7 +21,7 @@ export async function callGoogle(o: ProviderCallOpts): Promise<ProviderResult> {
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
       ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-      generationConfig: { maxOutputTokens: o.maxTokens ?? 2048 },
+      generationConfig: { maxOutputTokens: o.maxTokens ?? DEFAULT_MAX_TOKENS },
     }),
   });
 

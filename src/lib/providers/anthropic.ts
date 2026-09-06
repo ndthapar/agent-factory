@@ -1,4 +1,4 @@
-import { baseUrl, EMPTY_USAGE, num, ProviderError } from './types';
+import { baseUrl, DEFAULT_MAX_TOKENS, EMPTY_USAGE, num, ProviderError } from './types';
 import type { ProviderCallOpts, ProviderResult } from './types';
 
 const VENDOR = 'https://api.anthropic.com';
@@ -27,7 +27,7 @@ export async function callAnthropic(o: ProviderCallOpts): Promise<ProviderResult
     },
     body: JSON.stringify({
       model: o.model,
-      max_tokens: o.maxTokens ?? 2048,
+      max_tokens: o.maxTokens ?? DEFAULT_MAX_TOKENS,
       ...(system ? { system } : {}),
       messages: [{ role: 'user', content }],
     }),

@@ -7,11 +7,10 @@ import { callWorkersAI } from './providers/workersai';
 import { ProviderError } from './providers/types';
 import type { ChatMessage, ProviderResult } from './providers/types';
 import type { Env } from '../types/env';
-import type { ModelRouteRow, RateCardRow, RoutingPolicyRow } from '../types/control-plane';
+import type { ModelRouteRow, RateCardRow } from '../types/control-plane';
 
 export interface Routes {
   routes: ModelRouteRow[];
-  policy: Record<string, string>;
   rates: RateCardRow[];
   loadedAt: number;
 }
@@ -27,18 +26,15 @@ export function resetRouteCache(): void {
 export async function loadRoutes(db: D1Database, now = Date.now()): Promise<Routes> {
   if (cache && now - cache.loadedAt < TTL_MS) return cache;
 
-  const [routes, policy, rates] = await Promise.all([
+  // routing_policy is deliberately not read: nothing consumes it, and querying
+  // it on every cache miss was pure cost. Re-add the read at the point a caller
+  // actually needs default_role / escalate_to_role.
+  const [routes, rates] = await Promise.all([
     q<ModelRouteRow>(db, 'SELECT * FROM model_routes'),
-    q<RoutingPolicyRow>(db, 'SELECT * FROM routing_policy'),
     q<RateCardRow>(db, 'SELECT * FROM rate_cards'),
   ]);
 
-  cache = {
-    routes,
-    policy: Object.fromEntries(policy.map((p) => [p.task_class, p.default_role])),
-    rates,
-    loadedAt: now,
-  };
+  cache = { routes, rates, loadedAt: now };
   return cache;
 }
 

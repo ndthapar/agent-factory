@@ -17,7 +17,7 @@ Add that permission and the rest of "Finish the deploy" runs.
 
 | Path | What it does |
 | --- | --- |
-| `src/index.ts` | `/health`, `/runs`, `/readout`, `POST /run`; 15-minute cron handler |
+| `src/index.ts` | `/health`, `/runs`, `/readout`, `POST /run`, `POST /review`, `/agent/:key`; 15-minute cron handler |
 | `src/workflows/controller.ts` | Lease -> execute -> consolidate -> report, 3 retries per step |
 | `src/lib/router.ts` | The only door to a model. Picks a route, falls back, records usage |
 | `src/lib/usage.ts` | Rate-card costing. Writes `cost_usd` NULL rather than estimating |
@@ -26,6 +26,7 @@ Add that permission and the rest of "Finish the deploy" runs.
 | `src/lib/facts.ts` | Fact parsing and the confirmed/single-source/unverified rule |
 | `src/lib/prompt.ts` | Prompt assembly; the brief always goes last |
 | `src/agents/FactoryAgent.ts` | Durable per-agent health counters, hourly self-check |
+| `src/lib/agentHealth.ts` | Addresses the DO by agent_key; best-effort outcome reporting |
 | `src/types/control-plane.ts` | D1 row contract — **unverified**, see below |
 
 ## The schema contract is verified
@@ -48,13 +49,27 @@ real ones:
 | `model_routes.status` | does not exist |
 | `routing_policy` key/value | `task_class` -> `default_role` |
 
-## Known data issue: model_routes holds display names
+## Model ids: fixed
 
-`model_routes.model` contains `Claude Opus 5` and `Claude Sonnet 5`. Those are
-display names, not API model ids (`claude-opus-5`, `claude-sonnet-5`), so every
-anthropic-routed call will 404 until the rows are corrected. `rate_cards` uses
-the same strings, so costing joins correctly either way -- fixing the routes
-means fixing both tables together.
+`model_routes` and `rate_cards` held Anthropic *display names* (`Claude Opus 5`)
+rather than API ids. `sql/fix-model-ids.sql` renamed all five across both tables
+together -- costing joins on `(provider_id, model)`, so renaming one alone would
+have nulled every anthropic cost. Prices were already correct and were not touched.
+
+Still unverified, deliberately:
+
+- OpenAI (`gpt-5.6-terra`, `gpt-6-astra`) and Google (`gemini-3.5-flash-lite`,
+  `gemini-3.1-pro-preview`) ids -- cannot be checked without provider keys.
+- `embed` role: `@cf/baai/bge-m3` is a real Workers AI id but has **no rate card**,
+  so its cost is always NULL. Its fallback `openai/text-embedding` is not a real
+  model id (real ones are `text-embedding-3-small` / `-3-large`).
+
+## Reviews are wired but not runnable
+
+`POST /review` and the per-task `review:url` opt-in both work, but the
+`vision-review` role routes to OpenAI with a Google fallback. With neither key set,
+the route returns **503 with a reason** before spending a screenshot or any R2
+writes. Set `OPENAI_API_KEY` or `GOOGLE_API_KEY` to actually exercise it.
 
 ## Invariants worth keeping
 

@@ -4,12 +4,20 @@ import { callModel } from '../lib/router';
 import { buildPrompt, retrieveSkills } from '../lib/prompt';
 import { logEvent } from '../lib/events';
 import { parseFacts, summarize } from '../lib/facts';
+import { reportOutcome } from '../lib/agentHealth';
+import { extractReviewUrl, reviewUI, visionKeyMissing, wantsReview } from '../lib/review';
 import { candidateSql, claimSql, reapSql } from '../lib/lease';
 import type { Env } from '../types/env';
 import type { FactRow, TaskRow } from '../types/control-plane';
 
 export interface ControllerParams {
   run_id?: string;
+}
+
+interface TaskOutcome {
+  run_id: string;
+  ok: boolean;
+  review_url: string | null;
 }
 
 const MAX_STEPS = 200;
@@ -46,10 +54,19 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     // ---- one step per task -------------------------------------------------
     const runIds = new Set<string>();
     for (const taskId of leased.slice(0, MAX_STEPS)) {
-      const runId = await step.do(`task:${taskId}`, STEP_CONFIG, async () =>
+      const outcome = await step.do(`task:${taskId}`, STEP_CONFIG, async () =>
         this.executeTask(taskId),
       );
-      if (runId) runIds.add(runId);
+      if (!outcome) continue;
+      runIds.add(outcome.run_id);
+
+      // Adjudication is its own step so a flaky browser or reviewer retries
+      // independently of the build that already succeeded.
+      if (outcome.ok && outcome.review_url) {
+        await step.do(`review:${taskId}`, STEP_CONFIG, async () =>
+          this.reviewTask(outcome.run_id, taskId, outcome.review_url!),
+        );
+      }
     }
 
     // ---- consolidate + report ---------------------------------------------
@@ -63,7 +80,17 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     }
   }
 
-  private async executeTask(taskId: string): Promise<string | null> {
+  private async reviewTask(runId: string, taskId: string, url: string): Promise<boolean> {
+    const missing = await visionKeyMissing(this.env);
+    if (missing) {
+      await logEvent(this.env.CONTROL_DB, runId, 'review_skipped', missing);
+      return false;
+    }
+    await reviewUI(this.env, url, runId, taskId);
+    return true;
+  }
+
+  private async executeTask(taskId: string): Promise<TaskOutcome | null> {
     const db = this.env.CONTROL_DB;
     const task = (await q<TaskRow>(db, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
     if (!task) return null;
@@ -131,7 +158,13 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
                 lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?`,
         [key, taskId],
       );
-      return task.run_id;
+      await reportOutcome(this.env, task.agent_key, task.run_id, true);
+
+      return {
+        run_id: task.run_id,
+        ok: true,
+        review_url: wantsReview(task.output_contract) ? extractReviewUrl(res.text) : null,
+      };
     } catch (err) {
       await run(
         db,
@@ -139,7 +172,8 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
                 lease_owner=NULL, lease_expires_at=NULL WHERE task_id=?`,
         [String(err instanceof Error ? err.message : err).slice(0, 2000), taskId],
       );
-      return task.run_id;
+      await reportOutcome(this.env, task.agent_key, task.run_id, false);
+      return { run_id: task.run_id, ok: false, review_url: null };
     }
   }
 

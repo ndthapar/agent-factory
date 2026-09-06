@@ -52,7 +52,7 @@ describe('route selection', () => {
 
 describe('callModel', () => {
   it('falls back to the fallback pair on a 429 and records usage under it', async () => {
-    const { db, writes } = fakeD1({ model_routes: routes, routing_policy: [], rate_cards: rates });
+    const { db, writes } = fakeD1({ model_routes: routes, rate_cards: rates });
 
     const calls: string[] = [];
     vi.stubGlobal('fetch', async (url: string) => {
@@ -84,19 +84,19 @@ describe('callModel', () => {
 
   it('does not fall back when there is no fallback pair', async () => {
     const noFallback = [{ ...routes[0]!, fallback_provider_id: null, fallback_model: null }];
-    const { db } = fakeD1({ model_routes: noFallback, routing_policy: [], rate_cards: [] });
+    const { db } = fakeD1({ model_routes: noFallback, rate_cards: [] });
     vi.stubGlobal('fetch', async () => new Response('rate limited', { status: 429 }));
 
     await expect(callModel(envWith(db), 'writer', [{ role: 'user', content: 'hi' }])).rejects.toThrow(/429/);
   });
 
   it('throws when the role has no route at all', async () => {
-    const { db } = fakeD1({ model_routes: [], routing_policy: [], rate_cards: [] });
+    const { db } = fakeD1({ model_routes: [], rate_cards: [] });
     await expect(callModel(envWith(db), 'nobody', [{ role: 'user', content: 'hi' }])).rejects.toThrow(/no model_routes row/);
   });
 
   it('routes through the AI gateway base when one is set', async () => {
-    const { db } = fakeD1({ model_routes: routes, routing_policy: [], rate_cards: rates });
+    const { db } = fakeD1({ model_routes: routes, rate_cards: rates });
     const calls: string[] = [];
     vi.stubGlobal('fetch', async (url: string) => {
       calls.push(String(url));

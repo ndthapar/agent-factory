@@ -1,4 +1,4 @@
-import { baseUrl, EMPTY_USAGE, num, ProviderError } from './types';
+import { baseUrl, DEFAULT_MAX_TOKENS, EMPTY_USAGE, num, ProviderError } from './types';
 import type { ProviderCallOpts, ProviderResult } from './types';
 
 const VENDOR = 'https://api.openai.com';
@@ -25,7 +25,7 @@ export async function callOpenAI(o: ProviderCallOpts): Promise<ProviderResult> {
   const res = await fetch(baseUrl(o.gatewayBase, 'openai', VENDOR, '/v1/chat/completions'), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${o.apiKey}` },
-    body: JSON.stringify({ model: o.model, messages, max_completion_tokens: o.maxTokens ?? 2048 }),
+    body: JSON.stringify({ model: o.model, messages, max_completion_tokens: o.maxTokens ?? DEFAULT_MAX_TOKENS }),
   });
 
   if (!res.ok) throw new ProviderError(`openai ${res.status}: ${await res.text()}`, res.status);
