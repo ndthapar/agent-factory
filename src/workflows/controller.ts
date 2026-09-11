@@ -8,7 +8,9 @@ import { reportOutcome } from '../lib/agentHealth';
 import { extractReviewUrl, reviewUI, visionKeyMissing, wantsReview } from '../lib/review';
 import { candidateSql, claimSql, reapSql } from '../lib/lease';
 import type { Env } from '../types/env';
-import type { FactRow, TaskRow } from '../types/control-plane';
+import type { FactRow, RunStatus, TaskRow } from '../types/control-plane';
+
+type FinalRunStatus = Exclude<RunStatus, 'open'>;
 
 export interface ControllerParams {
   run_id?: string;
@@ -71,11 +73,11 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
 
     // ---- consolidate + report ---------------------------------------------
     for (const runId of runIds) {
-      const done = await step.do(`consolidate:${runId}`, STEP_CONFIG, async () =>
+      const status = await step.do(`consolidate:${runId}`, STEP_CONFIG, async () =>
         this.consolidate(runId),
       );
-      if (done) {
-        await step.do(`report:${runId}`, STEP_CONFIG, async () => this.report(runId));
+      if (status) {
+        await step.do(`report:${runId}`, STEP_CONFIG, async () => this.report(runId, status));
       }
     }
   }
@@ -177,14 +179,21 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     }
   }
 
-  private async consolidate(runId: string): Promise<boolean> {
+  private async consolidate(runId: string): Promise<FinalRunStatus | null> {
     const db = this.env.CONTROL_DB;
-    const open = await q<{ n: number }>(
+    const counts = await q<{ total: number; succeeded: number; failed: number }>(
       db,
-      "SELECT COUNT(*) AS n FROM tasks WHERE run_id=? AND status NOT IN ('done','failed')",
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(CASE WHEN status='done' THEN 1 ELSE 0 END),0) AS succeeded,
+              COALESCE(SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END),0) AS failed
+         FROM tasks WHERE run_id=?`,
       [runId],
     );
-    if ((open[0]?.n ?? 0) > 0) return false;
+    const totals = counts[0];
+    // A terminal task is not necessarily a successful task. Unknown states and
+    // empty runs also cannot establish success.
+    if (!totals || totals.total === 0 || totals.succeeded + totals.failed !== totals.total) return null;
+    const status: FinalRunStatus = totals.failed > 0 ? 'failed' : 'done';
 
     const facts = await q<FactRow>(db, 'SELECT * FROM facts WHERE run_id=?', [runId]);
     const summary = summarize(facts);
@@ -201,13 +210,13 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     );
     await run(
       db,
-      "UPDATE runs SET status='done', ended_at=datetime('now'), summary_ref=? WHERE run_id=?",
-      [key, runId],
+      "UPDATE runs SET status=?, ended_at=datetime('now'), summary_ref=? WHERE run_id=?",
+      [status, key, runId],
     );
-    return true;
+    return status;
   }
 
-  private async report(runId: string): Promise<void> {
+  private async report(runId: string, status: FinalRunStatus): Promise<void> {
     const db = this.env.CONTROL_DB;
     const to = (this.env.REPORT_EMAIL ?? '').trim();
     const key = (this.env.RESEND_API_KEY ?? '').trim();
@@ -220,8 +229,10 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
           body: JSON.stringify({
             from: 'agent-factory@resend.dev',
             to: [to],
-            subject: `agent-factory run ${runId} done`,
-            text: `Run ${runId} completed. See artifacts kind='summary'.`,
+            subject: `agent-factory run ${runId} ${status}`,
+            text: status === 'failed'
+              ? `Run ${runId} failed. See failed tasks for error details and artifacts kind='summary' for available results.`
+              : `Run ${runId} completed successfully. See artifacts kind='summary'.`,
           }),
         });
       } catch (err) {
@@ -231,7 +242,7 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
       await logEvent(db, runId, 'report_skipped', 'RESEND_API_KEY or REPORT_EMAIL not set');
     }
 
-    await logEvent(db, runId, 'run_done', `run ${runId} finished`);
+    await logEvent(db, runId, `run_${status}`, `run ${runId} finished with status ${status}`);
   }
 }
 
