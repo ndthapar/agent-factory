@@ -38,6 +38,7 @@ export interface RunRow {
 }
 
 export interface TaskRow {
+  metadata_json?: string | null;
   task_id: string;
   run_id: string;
   agent_key: string;
@@ -201,8 +202,9 @@ export const REQUIRED_COLUMNS: Record<string, string[]> = {
   tasks: [
     'task_id', 'run_id', 'agent_key', 'role', 'brief', 'scope_in', 'scope_out',
     'output_contract', 'call_budget', 'status', 'lease_owner', 'lease_expires_at',
-    'attempts', 'started_at', 'ended_at', 'result_ref', 'error',
+    'attempts', 'started_at', 'ended_at', 'result_ref', 'error', 'metadata_json',
   ],
+  task_attempts: ['attempt_id', 'task_id', 'run_id', 'project_id', 'status', 'metadata_json', 'provider', 'model', 'runtime', 'routing_json', 'model_attempts_json', 'checks_json', 'review_json', 'result_ref', 'error', 'created_at'],
   facts: [
     'run_id', 'task_id', 'project_id', 'agent_key', 'subject', 'claim', 'value_num',
     'unit', 'as_of', 'confidence', 'source_url', 'source_quote', 'grounding',

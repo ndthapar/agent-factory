@@ -14,7 +14,10 @@ export interface Env {
   AI_GATEWAY_BASE: string;
   REPORT_EMAIL: string;
 
-  // Secrets. Only FACTORY_ADMIN_TOKEN and ANTHROPIC_API_KEY are required for a
+  // Trusted local project and role allowlists; /run fails closed when absent.
+  REQUEST_POLICY_JSON?: string;
+
+  // Secrets. FACTORY_ADMIN_TOKEN and ANTHROPIC_API_KEY are required for a
   // run to succeed; the rest gate their own routes off when absent.
   FACTORY_ADMIN_TOKEN?: string;
   ANTHROPIC_API_KEY?: string;

@@ -14,7 +14,8 @@
     {
       "binding": "CONTROL_DB",
       "database_name": "agentcontrolplane1",
-      "database_id": "f7c41072-0d4d-4329-abf2-f735de8c59ac"
+      "database_id": "f7c41072-0d4d-4329-abf2-f735de8c59ac",
+      "migrations_dir": "sql/migrations"
     }
   ],
 
@@ -42,6 +43,7 @@
   "vars": {
     // When set, every provider call is rewritten through the AI Gateway base.
     "AI_GATEWAY_BASE": "",
-    "REPORT_EMAIL": ""
+    "REPORT_EMAIL": "",
+    "REQUEST_POLICY_JSON": "{\"projects\":[\"agent-mesh\",\"finance-jarvis\"],\"roles\":[\"controller\",\"code\",\"review\",\"vision-review\",\"deep-research\",\"cheap-extract\",\"copy\",\"embed\"]}"
   }
 }

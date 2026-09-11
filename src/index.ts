@@ -1,24 +1,16 @@
+import { taskMetadata, retrieveByCategory } from './lib/taxonomyLifecycle';
 import { q, run as sqlRun } from './lib/sql';
 import { buildReadout } from './lib/readout';
 import { logEvent } from './lib/events';
 import { forwardToAgent, parseAgentPath } from './lib/agentHealth';
 import { reviewUI, visionKeyMissing } from './lib/review';
+import { TAXONOMY, TAXONOMY_VERSION, parseRequestPolicy, validateRunRequest } from './lib/request';
 import type { Env } from './types/env';
 
 export { ControllerWorkflow } from './workflows/controller';
 export { FactoryAgent } from './agents/FactoryAgent';
 
 export const VERSION = '0.1.0';
-
-interface TaskSpec {
-  agent_key: string;
-  role: string;
-  brief: string;
-  scope_in?: string | null;
-  scope_out?: string | null;
-  output_contract?: string | null;
-  call_budget?: number | null;
-}
 
 /** Constant-time-ish compare so the admin token cannot be probed byte by byte. */
 function tokenOk(header: string | null, secret: string | undefined): boolean {
@@ -76,19 +68,35 @@ export default {
         return Response.json(await buildReadout(env.CONTROL_DB));
       }
 
+      if (request.method === 'GET' && url.pathname === '/tasks') {
+        if (!tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)) return new Response('unauthorized', { status: 401 });
+        const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
+        if (!policy.ok) return Response.json({ error: policy.error }, { status: policy.status });
+        const projectId = url.searchParams.get('project_id') ?? '';
+        if (!policy.value.projects.includes(projectId)) return Response.json({ error: 'Project is not allowed' }, { status: 403 });
+        const category = url.searchParams.get('category_id') ?? '';
+        if (url.searchParams.get('taxonomy_version') !== TAXONOMY_VERSION || !TAXONOMY.categories.some(c => c.id === category)) {
+          return Response.json({ error: 'Unsupported taxonomy version or category' }, { status: 400 });
+        }
+        return Response.json({ tasks: await retrieveByCategory(env.CONTROL_DB, projectId, category) });
+      }
+
       if (request.method === 'POST' && url.pathname === '/run') {
         if (!tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)) {
           return new Response('unauthorized', { status: 401 });
         }
 
-        const body = (await request.json()) as {
-          project_id?: string;
-          goal?: string;
-          tasks?: TaskSpec[];
-        };
-        if (!body.project_id || !body.goal || !Array.isArray(body.tasks) || !body.tasks.length) {
-          return Response.json({ error: 'project_id, goal and a non-empty tasks[] are required' }, { status: 400 });
+        let input: unknown;
+        try {
+          input = await request.json();
+        } catch {
+          return Response.json({ error: 'Malformed JSON request body' }, { status: 400 });
         }
+        const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
+        if (!policy.ok) return Response.json({ error: policy.error }, { status: policy.status });
+        const validated = validateRunRequest(input, policy.value);
+        if (!validated.ok) return Response.json({ error: validated.error }, { status: validated.status });
+        const body = validated.value;
 
         const runId = crypto.randomUUID();
         await sqlRun(
@@ -103,12 +111,12 @@ export default {
             env.CONTROL_DB,
             `INSERT INTO tasks
                (task_id, run_id, agent_key, role, brief, scope_in, scope_out,
-                output_contract, call_budget, status, attempts)
-             VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0)`,
+                output_contract, call_budget, metadata_json, status, attempts)
+             VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', 0)`,
             [
               crypto.randomUUID(), runId, t.agent_key, t.role, t.brief,
               t.scope_in ?? null, t.scope_out ?? null,
-              t.output_contract ?? null, t.call_budget ?? null,
+              t.output_contract ?? null, t.call_budget ?? null, JSON.stringify(taskMetadata(t)),
             ],
           );
         }

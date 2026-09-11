@@ -1,3 +1,4 @@
+import type { RoutingContext, ModelAttempt } from './taxonomyLifecycle';
 import { q } from './sql';
 import { record } from './usage';
 import { callAnthropic } from './providers/anthropic';
@@ -74,6 +75,8 @@ export function keyFor(env: Env, provider: string): string | undefined {
 }
 
 export interface CallOpts {
+  routing_context?: RoutingContext;
+  onAttempt?: (attempt: ModelAttempt) => void;
   run_id?: string | null;
   task_id?: string | null;
   project_id?: string | null;
@@ -132,6 +135,7 @@ export async function callModel(
   messages: ChatMessage[],
   opts: CallOpts = {},
 ): Promise<CallResult> {
+  if (opts.routing_context?.required_tools.length) throw new Error('Model-call runtime cannot supply required tools');
   const { routes, rates } = await loadRoutes(env.CONTROL_DB);
   const route = findRoute(routes, role);
   if (!route) throw new Error(`no model_routes row for role ${role}`);
@@ -142,8 +146,19 @@ export async function callModel(
   let usedFallback = false;
   let result: ProviderResult;
 
+  const invoke = async (options: CallOpts): Promise<ProviderResult> => {
+    opts.onAttempt?.({ provider, model, status: 'started' });
+    try {
+      const response = await dispatch(env, provider, model, messages, options);
+      opts.onAttempt?.({ provider, model, status: 'succeeded' });
+      return response;
+    } catch (error) {
+      opts.onAttempt?.({ provider, model, status: 'failed' });
+      throw error;
+    }
+  };
   try {
-    result = await dispatch(env, provider, model, messages, { ...opts, maxTokens: opts.maxTokens ?? route.max_tokens ?? undefined });
+    result = await invoke({ ...opts, maxTokens: opts.maxTokens ?? route.max_tokens ?? undefined });
   } catch (err) {
     const retryable = err instanceof ProviderError ? err.retryable || err.status === 401 : true;
     if (!retryable || !route.fallback_provider_id || !route.fallback_model) throw err;
@@ -151,7 +166,7 @@ export async function callModel(
     provider = route.fallback_provider_id;
     model = route.fallback_model;
     usedFallback = true;
-    result = await dispatch(env, provider, model, messages, opts);
+    result = await invoke(opts);
   }
 
   const latency_ms = Date.now() - started;
@@ -166,7 +181,9 @@ export async function callModel(
       provider_id: provider,
       model,
       latency_ms,
-      router_reason: usedFallback ? 'fallback' : 'primary',
+      router_reason: opts.routing_context
+        ? JSON.stringify({ route: usedFallback ? 'fallback' : 'primary', context: opts.routing_context })
+        : usedFallback ? 'fallback' : 'primary',
     },
     result.usage,
     findRate(rates, provider, model),

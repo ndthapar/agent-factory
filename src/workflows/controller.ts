@@ -1,3 +1,5 @@
+import { readMetadata, routingContext, recordAttempt, type TaskMetadata, type RoutingContext, type ModelAttempt } from '../lib/taxonomyLifecycle';
+import { parseRequestPolicy } from '../lib/request';
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { q, run } from '../lib/sql';
 import { callModel } from '../lib/router';
@@ -96,6 +98,10 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
     const db = this.env.CONTROL_DB;
     const task = (await q<TaskRow>(db, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
     if (!task) return null;
+    let metadata: TaskMetadata | null = null;
+    let routing: RoutingContext | null = null;
+    const models: ModelAttempt[] = [];
+    let projectId: string | null = null;
 
     try {
       // tasks.role is nullable in the schema, but a task with no role cannot be
@@ -105,9 +111,21 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
 
       // facts and token_usage both carry project_id, but tasks does not; it
       // lives on the parent run.
-      const projectId =
+      projectId =
         (await q<{ project_id: string }>(db, 'SELECT project_id FROM runs WHERE run_id = ?', [task.run_id]))[0]
           ?.project_id ?? null;
+
+      metadata = readMetadata(task);
+      if (!projectId) throw new Error('Task project is missing');
+      const policy = parseRequestPolicy(this.env.REQUEST_POLICY_JSON);
+      if (!policy.ok || !policy.value.projects.includes(projectId) || !policy.value.roles.includes(task.role)) {
+        throw new Error('Task project or role is not currently allowed');
+      }
+      if (metadata) {
+        routing = await routingContext(db, projectId, metadata);
+        // This runtime makes model calls only. Labels never grant repository or tool access.
+        if (metadata.required_tools.length) throw new Error('Model-call runtime cannot supply required tools');
+      }
 
       const skills = await retrieveSkills(db, task);
       const messages = buildPrompt({
@@ -125,6 +143,8 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
         task_id: task.task_id,
         project_id: projectId,
         agent_key: task.agent_key,
+        routing_context: routing ?? undefined,
+        onAttempt: metadata ? attempt => { models.push(attempt); } : undefined,
       });
 
       // Raw output to R2, pointer row in D1. D1 stays small; the bytes live in R2.
@@ -154,6 +174,12 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
         );
       }
 
+      if (metadata && projectId) {
+        await recordAttempt(db, task, projectId, metadata, routing, models, {
+          status: 'succeeded', provider: res.provider, model: res.model, result_ref: key,
+        });
+      }
+
       await run(
         db,
         `UPDATE tasks SET status='done', ended_at=datetime('now'), result_ref=?,
@@ -168,6 +194,11 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
         review_url: wantsReview(task.output_contract) ? extractReviewUrl(res.text) : null,
       };
     } catch (err) {
+      if (metadata && projectId) {
+        await recordAttempt(db, task, projectId, metadata, routing, models, {
+          status: 'failed', error: String(err instanceof Error ? err.message : err).slice(0, 2000),
+        });
+      }
       await run(
         db,
         `UPDATE tasks SET status='failed', ended_at=datetime('now'), error=?,

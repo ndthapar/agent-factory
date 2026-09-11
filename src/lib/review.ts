@@ -1,3 +1,5 @@
+import { parseRequestPolicy } from './request';
+import { readMetadata } from './taxonomyLifecycle';
 import { q, run } from './sql';
 import { callModel, findRoute, keyFor, loadRoutes, normalizeProvider } from './router';
 import { getSkill, asData } from './prompt';
@@ -107,7 +109,14 @@ export async function reviewUI(
   taskId: string,
 ): Promise<ReviewVerdict> {
   const task = (await q<TaskRow>(env.CONTROL_DB, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
-  if (!task) throw new Error(`no task ${taskId}`);
+  if (!task || task.run_id !== runId) throw new Error(`no task ${taskId} in run ${runId}`);
+  const projectId = (await q<{ project_id: string }>(env.CONTROL_DB, 'SELECT project_id FROM runs WHERE run_id=?', [runId]))[0]?.project_id;
+  const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
+  if (!projectId || !task.role || !policy.ok || !policy.value.projects.includes(projectId) ||
+      !policy.value.roles.includes(task.role) || !policy.value.roles.includes(VISION_ROLE)) {
+    throw new Error('Review project or role is not currently allowed');
+  }
+  const metadata = readMetadata(task);
 
   const shot = await quickAction(env, 'screenshot', {
     url,
@@ -159,7 +168,7 @@ export async function reviewUI(
         ].join('\n\n'),
       },
     ],
-    { run_id: runId, task_id: taskId, agent_key: 'reviewer', imageBase64 },
+    { run_id: runId, task_id: taskId, project_id: projectId, agent_key: 'reviewer', imageBase64 },
   );
 
   const verdict = parseReview(res.text);
@@ -186,12 +195,12 @@ export async function reviewUI(
       env.CONTROL_DB,
       `INSERT INTO tasks
          (task_id, run_id, agent_key, role, brief, scope_in, scope_out,
-          output_contract, call_budget, status, attempts)
-       VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0)`,
+          output_contract, call_budget, metadata_json, status, attempts)
+       VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', 0)`,
       [
         fixTaskId, runId, task.agent_key, task.role,
         `Apply these review fixes to ${url}:\n- ${verdict.fixes.join('\n- ')}`,
-        task.scope_in, task.scope_out, task.output_contract, task.call_budget,
+        task.scope_in, task.scope_out, task.output_contract, task.call_budget, JSON.stringify(metadata),
       ],
     );
   }
@@ -201,11 +210,11 @@ export async function reviewUI(
   await run(
     env.CONTROL_DB,
     `INSERT INTO reviews
-       (run_id, task_id, artifact_uri, builder_family, reviewer_family, reviewer_model,
+       (run_id, task_id, project_id, artifact_uri, builder_family, reviewer_family, reviewer_model,
         rubric_id, verdict, score, findings, fix_task_id, created_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
     [
-      runId, taskId, pngKey,
+      runId, taskId, projectId, pngKey,
       builder[0]?.provider_id ?? null,
       res.provider,
       res.model,
