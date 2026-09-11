@@ -4,14 +4,13 @@ An always-on multi-agent runtime on Cloudflare Workers. A Workflow leases pendin
 tasks out of a D1 control plane, runs each through a single model router that
 records every token, consolidates the resulting facts by agreement, and reports.
 
-## Status: built and schema-verified, not deployed
+## Status: deployed, HTTP smoke verification blocked
 
-Green: typecheck, lint, 35 tests, `wrangler deploy --dry-run`, and `npm run
-migrate` reports **row contract matches the live schema** against all 29 tables.
-
-Blocked: **deploy**. The available API token lacks `Workers Scripts: Edit`
-(403), which also gates Durable Objects, Workflows and `wrangler secret put`.
-Add that permission and the rest of "Finish the deploy" runs.
+The runner and taxonomy release is deployed to the existing Cloudflare Worker.
+[Release record](docs/RELEASE_2026-09-11.md) identifies the source commit, successful
+CI, exact deployed-bundle hash, migration and remaining HTTP access blocker.
+Current verification includes 109 application tests and 15 local runner recovery
+tests. The coding runner remains local; hosted lease recovery is not implemented.
 
 ## Layout
 

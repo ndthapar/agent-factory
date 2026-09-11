@@ -1,6 +1,6 @@
 # Local task taxonomy integration
 
-This implementation is local. No hosted migration, Worker deployment, request submission, remote push or account access was performed. Existing hosted trust, lease renewal and retry findings are not resolved by these changes.
+This document records the original local implementation. The later authorized [release](RELEASE_2026-09-11.md) pushed and deployed it, including the migration and configuration. Public HTTP smoke verification remains blocked. Existing hosted trust, lease renewal and retry findings are not resolved by these changes.
 
 The shared reference at `src/data/taxonomy.json` preserves the 48 SWE-QA-Pro categories, ten groups, definitions, attribution, source version, license and twelve optional investigation intentions. Source SHA-256 is `ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825`. Intentions are reference material, not mandatory job fields.
 
