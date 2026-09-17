@@ -1,4 +1,4 @@
-import taxonomySource from '../data/taxonomy.json';
+import taxonomySource from '../data/taxonomy.json' with { type: 'json' };
 
 export const CONTRACT_VERSION = '1' as const;
 export const TAXONOMY_VERSION = 'swe-qa-pro-2603.16124v1' as const;
