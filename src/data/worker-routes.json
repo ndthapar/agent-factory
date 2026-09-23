@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "Trusted examples. Enable only after the named provider, model and tools pass a real preflight. Codex aliases are not OpenAI API IDs.",
+  "routes": [
+    { "id": "local-fast", "provider": "codex-cli", "model": "gpt-6-sol", "effort": "medium", "roles": ["planner", "code"], "tools": ["terminal"], "projects": ["agent-mesh"], "available": false, "description": "Small scoped local coding and preparation" },
+    { "id": "local-review", "provider": "codex-cli", "model": "gpt-6-astra", "effort": "medium", "roles": ["code", "review"], "tools": ["terminal"], "projects": ["agent-mesh"], "available": false, "description": "Complex implementation or independent read-only review" },
+    { "id": "hosted-plan", "provider": "openai", "model": "gpt-5.4", "effort": "low", "roles": ["planner"], "tools": [], "projects": ["agent-mesh"], "available": false, "description": "Prepare one scoped hosted task" },
+    { "id": "hosted-code", "provider": "openai", "model": "gpt-5.4", "effort": "medium", "roles": ["code"], "tools": ["sandbox"], "projects": ["agent-mesh"], "available": false, "description": "Generate allowlisted source changes for isolated build and checks" },
+    { "id": "hosted-review", "provider": "openai", "model": "gpt-5.4", "effort": "high", "roles": ["review"], "tools": [], "projects": ["agent-mesh"], "available": false, "description": "Separate review of exact candidate, fixed checks and acceptance criteria" }
+  ]
+}

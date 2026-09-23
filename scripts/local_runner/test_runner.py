@@ -51,6 +51,23 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result['state'], 'failed')
         self.assertEqual(result['checks'][0]['exit'], 1)
 
+    def test_timeout_preserves_edits_and_requires_explicit_resume(self):
+        self.assignment['command_timeout_seconds'] = 1
+        result = self.run_job([sys.executable, '-c', "from pathlib import Path; import time; Path('value.py').write_text('value=1'); time.sleep(30)"])
+        self.assertEqual(result['state'], 'blocked')
+        self.assertIn('timed out', result['reason'])
+        self.assertIn('no worker restarted', self.run_job()['reason'])
+        self.assertEqual(self.run_job(resume=True)['state'], 'verified')
+
+    def test_rejects_invalid_route_and_timeout_before_dispatch(self):
+        self.assignment['routes'] = {'code': {'provider': 'openai', 'model': 'gpt-5.4', 'effort': 'medium'}}
+        with self.assertRaisesRegex(ValueError, 'invalid Codex CLI route'):
+            self.run_job()
+        del self.assignment['routes']
+        self.assignment['command_timeout_seconds'] = 301
+        with self.assertRaisesRegex(ValueError, 'command timeout'):
+            self.run_job()
+
     def test_zero_exit_no_deliverable(self):
         self.assertEqual(self.run_job([sys.executable, '-c', 'pass'])['state'], 'failed')
 

@@ -69,6 +69,19 @@ def cleanup_group(pgid):
 def execute(assignment, evidence, resume=False, worker_command=None, reviewer_command=None):
     """Command overrides exist only for parent-owned recovery tests, never job JSON."""
     repo = Path(assignment['repository']).resolve()
+    timeout = assignment.get('command_timeout_seconds', 300)
+    if type(timeout) is not int or not 1 <= timeout <= 300:
+        raise ValueError('command timeout must be an integer from 1 to 300 seconds')
+    def route_args(role):
+        route = assignment.get('routes', {}).get(role)
+        if route is None:
+            return []  # Preserve legacy assignments; new preparation supplies explicit routes.
+        if (route.get('provider') != 'codex-cli' or not re.fullmatch(r'gpt-[a-zA-Z0-9.-]{1,60}', route.get('model', ''))
+                or route.get('effort') not in ('low', 'medium', 'high')):
+            raise ValueError('invalid Codex CLI route')
+        return ['-m', route['model'], '-c', 'model_reasoning_effort="' + route['effort'] + '"']
+    worker_route = route_args('code')
+    review_route = route_args('review')
     base = git(repo, 'rev-parse', assignment['base'] + '^{commit}').decode().strip()
     # Revalidate refs without fetching or printing remotes/credentials.
     git(repo, 'status', '--porcelain')
@@ -129,7 +142,7 @@ def execute(assignment, evidence, resume=False, worker_command=None, reviewer_co
                 state['process'] = {'pid': proc.pid, 'command': args, 'evidence': str(attempt.relative_to(job) / name)}
                 save(receipt, state)
                 try:
-                    proc.communicate(stdin.encode() if stdin else None)
+                    proc.communicate(stdin.encode() if stdin else None, timeout=timeout)
                 except BaseException:
                     cleanup_group(proc.pid)
                     proc.wait(timeout=5)
@@ -160,7 +173,7 @@ def execute(assignment, evidence, resume=False, worker_command=None, reviewer_co
             if not resume:
                 transition('working')
                 prompt = assignment['prompt'] + '\nYou ARE the coding worker. Do not delegate. Edit only: ' + ', '.join(sorted(allowed)) + '. Do not edit tests or Git metadata. Do not launch background processes or detach processes from the worker process group. Parent runs independent review. Follow AGENTS.md; do not access accounts, Shopify or deploy. Do not use held/pending skills. Run terminal preflight and exact desktop Codex MCP preflight if available; otherwise report unavailable without substituting connectors.'
-                args = worker_command or ['codex', 'exec', '-s', 'workspace-write', '-c', 'approval_policy="never"', '--ephemeral', '--json', '-']
+                args = worker_command or ['codex', 'exec', *worker_route, '-s', 'workspace-write', '-c', 'approval_policy="never"', '--ephemeral', '--json', '-']
                 code = command(args, 'worker', prompt)
                 if code:
                     transition('blocked', reason='Worker exited unsuccessfully; inspect worker evidence before recovery')
@@ -200,13 +213,13 @@ def execute(assignment, evidence, resume=False, worker_command=None, reviewer_co
             if not state['checks']:
                 raise ValueError('no trusted checks supplied')
             transition('reviewing')
-            schema = {'type': 'object', 'properties': {'verdict': {'type': 'string', 'enum': ['approved', 'changes_required']}, 'findings': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['verdict', 'findings'], 'additionalProperties': False}
+            schema = {'type': 'object', 'properties': {'verdict': {'type': 'string', 'enum': ['approved', 'changes_required']}, 'findings': {'type': 'array', 'description': 'Unresolved actionable defects only. Must be empty when approved. Do not include praise, passed checks or preflight notes.', 'items': {'type': 'string'}}}, 'required': ['verdict', 'findings'], 'additionalProperties': False}
             save(attempt / 'review-schema.json', schema)
             review_path = attempt / 'review.json'
             if review_path.exists():
                 review_path.unlink()
-            args = reviewer_command or ['codex', 'exec', '-s', 'read-only', '-c', 'approval_policy="never"', '--ephemeral', '--json', '--output-schema', str(attempt / 'review-schema.json'), '-o', str(review_path), '-']
-            prompt = 'You ARE the independent read-only reviewer. Do not delegate or edit. Follow AGENTS.md and all account/skill boundaries. Run terminal preflight; exact Codex desktop MCP if present, otherwise report unavailable, no substitute connector. Review this exact candidate against the assignment below using actual files and git diff, including untracked allowed files. Return approved only without unresolved findings. Assignment: ' + json.dumps(assignment)
+            args = reviewer_command or ['codex', 'exec', *review_route, '-s', 'read-only', '-c', 'approval_policy="never"', '--ephemeral', '--json', '--output-schema', str(attempt / 'review-schema.json'), '-o', str(review_path), '-']
+            prompt = 'You ARE the independent read-only reviewer. Do not delegate or edit. Follow AGENTS.md and all account/skill boundaries. Run terminal preflight; exact Codex desktop MCP if present, otherwise report unavailable, no substitute connector. Review this exact candidate against the assignment below using actual files and git diff, including untracked allowed files. Return approved only without unresolved findings. The findings array is ONLY unresolved actionable defects; use [] when approved. Put passed checks and preflight notes in commentary, never findings. Assignment: ' + json.dumps(assignment)
             code = command(args, 'reviewer', prompt)
             if snap(checkout) != current:
                 raise ValueError('review mutated candidate')
