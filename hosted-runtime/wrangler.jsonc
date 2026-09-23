@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agent-factory-hosted-runtime",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{"type": "Text", "globs": ["**/runtime/*.mjs"], "fallthrough": true}],
+  "observability": {"enabled": false},
+  "workflows": [{"name": "agent-factory-runtime-ops", "binding": "OPERATIONS", "class_name": "RuntimeOperations"}],
+  "containers": [{
+    "class_name": "HostedCodexSandbox",
+    "image": "docker.io/cloudflare/sandbox@sha256:f3c089b1bbb9dd85eeca09e20d841e6900390f45fb4e84dfbef0e9d17ddac806",
+    "instance_type": "basic",
+    "max_instances": 1
+  }],
+  "durable_objects": {
+    "bindings": [{"name": "Sandbox", "class_name": "HostedCodexSandbox"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["HostedCodexSandbox"]}]
+}
