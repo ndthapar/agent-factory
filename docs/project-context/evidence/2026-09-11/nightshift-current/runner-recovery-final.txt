@@ -1,0 +1,20 @@
+test_background_descendant_cleaned (recovery_suite.RunnerTests.test_background_descendant_cleaned) ... ok
+test_candidate_mutation_rejected_on_repeat (recovery_suite.RunnerTests.test_candidate_mutation_rejected_on_repeat) ... ok
+test_denied_tool (recovery_suite.RunnerTests.test_denied_tool) ... ok
+test_duplicate_interrupt_and_resume (recovery_suite.RunnerTests.test_duplicate_interrupt_and_resume) ... ok
+test_failed_check (recovery_suite.RunnerTests.test_failed_check) ... ok
+test_ignored_trusted_file_is_protected (recovery_suite.RunnerTests.test_ignored_trusted_file_is_protected) ... ok
+test_missing_evidence_rejected (recovery_suite.RunnerTests.test_missing_evidence_rejected) ... ok
+test_missing_tool (recovery_suite.RunnerTests.test_missing_tool) ... ok
+test_new_files_in_patch (recovery_suite.RunnerTests.test_new_files_in_patch) ... ok
+test_review_missing_or_findings (recovery_suite.RunnerTests.test_review_missing_or_findings) ... ok
+test_success_repeat_and_changed_input (recovery_suite.RunnerTests.test_success_repeat_and_changed_input) ... ok
+test_trusted_input_contents_bind_identity (recovery_suite.RunnerTests.test_trusted_input_contents_bind_identity) ... ok
+test_trusted_overlay_not_in_deliverable_patch (recovery_suite.RunnerTests.test_trusted_overlay_not_in_deliverable_patch) ... ok
+test_unauthorized_edits (recovery_suite.RunnerTests.test_unauthorized_edits) ... ok
+test_zero_exit_no_deliverable (recovery_suite.RunnerTests.test_zero_exit_no_deliverable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.259s
+
+OK

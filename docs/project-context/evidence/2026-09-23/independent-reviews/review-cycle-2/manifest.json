@@ -1,0 +1,12 @@
+{
+  "scripts/local_runner/runner.py": "9cee802dbd83aecf52f4c82ac6fba9aea84210ca3e581fb02ed81a83682f62a4",
+  "scripts/local_runner/test_runner.py": "b53c14a246ba3fba56c2ad159e1025b79d6fd5a73a1d458c5684798b2a362636",
+  "tsconfig.json": "0747462d54d1ab1fa6eaee9b7c97d2384ebd8ec1673ec1350774429e5416b80e",
+  "scripts/prepare-coding-job.mjs": "c8143991f93869b142575c6f4b80a9d4b9fc2b29023e1dae8842e98f71763ea3",
+  "src/data/worker-routes.json": "eeb98a717f2fe6713e5e18c83a4a83f660bf208aa2f8fa9fbcd6f1ad26c4dfdb",
+  "src/lib/decisions.ts": "c06d545d152dc207c941510dab5263fe166147c18b435993231c67b6de8275a7",
+  "src/lib/usageSnapshot.ts": "1bad3532bfa0eb78b59c0bf77d85894af4411bf5ca7c1790695696a61173cb18",
+  "tests/codingPreparation.test.ts": "91f654e9bbb5e366c9290253fff49a6ea6a5f83485948260fa821720fed4d528",
+  "tests/decisions.test.ts": "ab116b92c634e798f17448dccce718513b88c6487f09c4a1726423921fe3d0d0",
+  "tests/usageSnapshot.test.ts": "d58f0eafec57cfcb7346730563b58dfbbd50ae34586a1bce7caed26d6def55ae"
+}

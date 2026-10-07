@@ -1,0 +1,22 @@
+{
+  "contract_version": "1",
+  "project_id": "local-fixture",
+  "goal": "Make invalid request rejection predictable.\n",
+  "tasks": [
+    {
+      "agent_key": "builder",
+      "role": "code",
+      "brief": "Within the assigned request validator, reject malformed input before any database write.\n",
+      "taxonomy": {
+        "version": "swe-qa-pro-2603.16124v1",
+        "status": "labeled",
+        "category_ids": [
+          "6.1"
+        ]
+      },
+      "scope_in": "Request validator and focused tests",
+      "scope_out": "Deployment and account access",
+      "output_contract": "Invalid requests return a validation error and do not dispatch a workflow. Existing valid requests remain accepted.\n"
+    }
+  ]
+}

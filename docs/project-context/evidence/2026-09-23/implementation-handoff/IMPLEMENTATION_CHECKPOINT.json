@@ -1,0 +1,99 @@
+{
+  "at": "2026-09-23T02:37:55.764517+00:00",
+  "implementation_commit": "2163bfb67e379f518dafeb6bc46476f503935935",
+  "branch": "codex/report-task-failures",
+  "integration_state": "Common layer committed; untracked React acceptance template preserved; hosted prototype independent and still running",
+  "ownership": "Master chat edits frozen; waiting for coordinator explicit integration ownership acknowledgment",
+  "coordinator": "01a0cba4-2b3f-7621-a70a-498393a62596",
+  "common_reviewed_files": {
+    "scripts/local_runner/runner.py": "9cee802dbd83aecf52f4c82ac6fba9aea84210ca3e581fb02ed81a83682f62a4",
+    "scripts/local_runner/test_runner.py": "b53c14a246ba3fba56c2ad159e1025b79d6fd5a73a1d458c5684798b2a362636",
+    "tsconfig.json": "0747462d54d1ab1fa6eaee9b7c97d2384ebd8ec1673ec1350774429e5416b80e",
+    "scripts/prepare-coding-job.mjs": "c8143991f93869b142575c6f4b80a9d4b9fc2b29023e1dae8842e98f71763ea3",
+    "src/data/worker-routes.json": "eeb98a717f2fe6713e5e18c83a4a83f660bf208aa2f8fa9fbcd6f1ad26c4dfdb",
+    "src/lib/decisions.ts": "c06d545d152dc207c941510dab5263fe166147c18b435993231c67b6de8275a7",
+    "src/lib/usageSnapshot.ts": "1bad3532bfa0eb78b59c0bf77d85894af4411bf5ca7c1790695696a61173cb18",
+    "tests/codingPreparation.test.ts": "91f654e9bbb5e366c9290253fff49a6ea6a5f83485948260fa821720fed4d528",
+    "tests/decisions.test.ts": "ab116b92c634e798f17448dccce718513b88c6487f09c4a1726423921fe3d0d0",
+    "tests/usageSnapshot.test.ts": "d58f0eafec57cfcb7346730563b58dfbbd50ae34586a1bce7caed26d6def55ae"
+  },
+  "react_template_files": {
+    "templates/usage-dashboard/acceptance.mjs": "8fe548093e7b31e07629bf3ccdabe2d3912905f27e39895df5d371d601b0810e",
+    "templates/usage-dashboard/.gitignore": "45f53bd6410aa008b70740b2e78e5775d998169d8b600f54af8ea69574630b6b",
+    "templates/usage-dashboard/package-lock.json": "137bcdc7935796fd4291c4d93e18d3eec528ca632096905df71d242aede1d042",
+    "templates/usage-dashboard/package.json": "5866d849d639fc4066f6ed0869e326088c792fe04cc6171c066b3b96bb9aca4f",
+    "templates/usage-dashboard/main.jsx": "f1108d9ee906642375834a52edf85507d090527716e5c90ecf3de5c2e40c4575",
+    "templates/usage-dashboard/build.mjs": "cb7b0c5de733e371ab217c496c7da48d5f600ac982341f2b7454d667163764ff",
+    "templates/usage-dashboard/App.jsx": "81dcd34b2dfbaec456c962457757d7dc1b6b307b41e2c5906fa4ff390a77f952",
+    "templates/usage-dashboard/TASK.md": "74a62896949e8ba2006e777b04a85898cfc00369f4a1b367c561cb963c529529"
+  },
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "exit": 0
+    },
+    {
+      "name": "vitest",
+      "exit": 0
+    },
+    {
+      "name": "runner",
+      "exit": 0
+    }
+  ],
+  "vitest_tests": 163,
+  "runner_recovery_tests": 17,
+  "independent_review": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/review-cycle-2/independent-review.md",
+  "review_cycles_used_common": 2,
+  "real_local_diagnostic": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/jobs/jev-real-local-1/receipt.json",
+  "real_patch_sha256": "71b1a2b85f6a50c94d4169a187e24a923e9c152d8184aa7e75d7d732a7027a57",
+  "real_codex_model_calls": 3,
+  "real_codex_usage": {
+    "input_tokens": 350986,
+    "cached_input_tokens": 288384,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1994,
+    "reasoning_output_tokens": 164
+  },
+  "real_jev_usage": {
+    "input_tokens": 1317,
+    "output_tokens": 187
+  },
+  "usage_caveat": "Only diagnostic provider calls counted; includes cached tokens as separate provider fields, not additive. Root, coordinator and review task tokens unknown. Account-wide usage is shared.",
+  "weekly_usage": {
+    "baseline": 14,
+    "latest": 26,
+    "warn_above": 24,
+    "pause_at": 34,
+    "resets_at": 1790698809,
+    "warning_sent": true
+  },
+  "no_push_or_deploy": true,
+  "next": [
+    "Receive fast-worker hosted-runtime candidate and independently review it",
+    "Review ephemeral auth process binding, output redaction and outbound restrictions",
+    "Integrate bootstrap, generate dedicated runtime admin secret into private autoloaded file, deploy reviewed runtime through Wrangler",
+    "Stop at any Cloudflare subscription upgrade gate",
+    "Complete actual user-driven hosted Codex device flow; never copy desktop credentials",
+    "Implement secure persistent hosted auth; current prototype is ephemeral and cannot claim Mac-off persistence",
+    "Wire durable single-owner hosted coding job, actual tests and separate review; enforce usage between stages",
+    "Run factory itself against failing React acceptance template; only App.jsx writable",
+    "Persist separate factory token ledger and Codex account snapshots with stale state",
+    "Publish verified app with protected telemetry and no admin secret in URL or bundle",
+    "Prove hosted failure/recovery and account polling every5 minutes; review deployment evidence"
+  ],
+  "worker_tasks": {
+    "fast_worker": "01a0cc16-7548-76f0-84b6-8a345b5cfa57",
+    "worker1": "01a0cc16-ac74-7660-8ad2-5eb223fed3da"
+  },
+  "prototype": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/fast-worker/hosted-runtime",
+  "hosted_blockers": [
+    "New hosted device authentication requires user completion after reviewed deployment",
+    "Persistent hosted auth not implemented",
+    "No standalone OpenAI API key in checked Cloudflare storage; runtime targets supported Codex device auth"
+  ]
+}

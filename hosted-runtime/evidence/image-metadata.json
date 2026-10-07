@@ -1,0 +1,9 @@
+{
+  "source": "https://hub.docker.com/v2/repositories/cloudflare/sandbox/tags/0.12.9-python",
+  "tag": "0.12.9-python",
+  "digest": "sha256:f3c089b1bbb9dd85eeca09e20d841e6900390f45fb4e84dfbef0e9d17ddac806",
+  "os": "linux",
+  "architecture": "amd64",
+  "last_updated": "2026-08-27T07:27:57.262345Z",
+  "validation": "metadata_only_not_pulled_or_executed"
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "table": "skills",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 7
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "memory",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 20
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "anti_patterns",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 17
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "facts",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 2
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "reviews",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 0
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "artifacts",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 12
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "token_usage",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 3
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "runs",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 9
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "table": "tasks",
+    "success": true,
+    "results": [
+      {
+        "rows": [
+          {
+            "n": 9
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  }
+]

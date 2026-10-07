@@ -1,0 +1,32 @@
+✔ missing credential makes no request (0.639208ms)
+✔ exact fixed GET-only requests pass and never disclose credential (13.645667ms)
+✔ stops immediately on wrong response 0 (0.229459ms)
+✔ stops immediately on wrong response 1 (0.197333ms)
+✔ stops immediately on wrong response 2 (0.728209ms)
+✔ stops immediately on wrong response 3 (0.249917ms)
+✔ stops immediately on wrong response 4 (0.225ms)
+✔ stops immediately on wrong response 5 (0.190209ms)
+✔ unrelated rejection text cannot pass (0.168584ms)
+✔ does not disclose exception content (0.371ms)
+✔ stops on malformed body 0 (0.224167ms)
+✔ stops on malformed body 1 (0.130375ms)
+✔ stops on malformed body 2 (0.137375ms)
+✔ stops on malformed body 3 (0.153791ms)
+✔ stops on malformed body 4 (0.123458ms)
+✔ stops on malformed body 5 (0.224084ms)
+✔ stops on request exception 0 (0.092917ms)
+✔ stops on request exception 1 (0.085292ms)
+✔ stops on request exception 2 (0.067583ms)
+✔ stops on request exception 3 (0.081459ms)
+✔ stops on request exception 4 (0.121208ms)
+✔ stops on request exception 5 (0.147458ms)
+✔ rejects invalid task entries (0.170083ms)
+✔ accepts real-shaped task metadata (0.70575ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.542458

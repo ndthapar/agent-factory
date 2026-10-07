@@ -1,0 +1,20 @@
+test_background_descendant_cleaned (__main__.RunnerTests.test_background_descendant_cleaned) ... ok
+test_candidate_mutation_rejected_on_repeat (__main__.RunnerTests.test_candidate_mutation_rejected_on_repeat) ... ok
+test_denied_tool (__main__.RunnerTests.test_denied_tool) ... ok
+test_duplicate_interrupt_and_resume (__main__.RunnerTests.test_duplicate_interrupt_and_resume) ... ok
+test_failed_check (__main__.RunnerTests.test_failed_check) ... ok
+test_ignored_trusted_file_is_protected (__main__.RunnerTests.test_ignored_trusted_file_is_protected) ... ok
+test_missing_evidence_rejected (__main__.RunnerTests.test_missing_evidence_rejected) ... ok
+test_missing_tool (__main__.RunnerTests.test_missing_tool) ... ok
+test_new_files_in_patch (__main__.RunnerTests.test_new_files_in_patch) ... ok
+test_review_missing_or_findings (__main__.RunnerTests.test_review_missing_or_findings) ... ok
+test_success_repeat_and_changed_input (__main__.RunnerTests.test_success_repeat_and_changed_input) ... ok
+test_trusted_input_contents_bind_identity (__main__.RunnerTests.test_trusted_input_contents_bind_identity) ... ok
+test_trusted_overlay_not_in_deliverable_patch (__main__.RunnerTests.test_trusted_overlay_not_in_deliverable_patch) ... ok
+test_unauthorized_edits (__main__.RunnerTests.test_unauthorized_edits) ... ok
+test_zero_exit_no_deliverable (__main__.RunnerTests.test_zero_exit_no_deliverable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.028s
+
+OK

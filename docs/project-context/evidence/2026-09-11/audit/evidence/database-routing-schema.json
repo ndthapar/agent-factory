@@ -1,0 +1,196 @@
+[
+  {
+    "kind": "routes",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "role": "cheap-extract",
+            "provider_id": "google",
+            "model": "gemini-3.5-flash-lite",
+            "fallback_provider_id": "workers-ai",
+            "fallback_model": "@cf/deepseek-ai/deepseek-v4-flash-0731"
+          },
+          {
+            "role": "code",
+            "provider_id": "anthropic",
+            "model": "claude-opus-5",
+            "fallback_provider_id": "anthropic",
+            "fallback_model": "claude-sonnet-5"
+          },
+          {
+            "role": "controller",
+            "provider_id": "anthropic",
+            "model": "claude-opus-5",
+            "fallback_provider_id": "anthropic",
+            "fallback_model": "claude-sonnet-5"
+          },
+          {
+            "role": "copy",
+            "provider_id": "anthropic",
+            "model": "claude-sonnet-5",
+            "fallback_provider_id": "anthropic",
+            "fallback_model": "claude-opus-5"
+          },
+          {
+            "role": "deep-research",
+            "provider_id": "anthropic",
+            "model": "claude-sonnet-5",
+            "fallback_provider_id": "anthropic",
+            "fallback_model": "claude-opus-5"
+          },
+          {
+            "role": "embed",
+            "provider_id": "workers-ai",
+            "model": "@cf/baai/bge-m3",
+            "fallback_provider_id": "openai",
+            "fallback_model": "text-embedding"
+          },
+          {
+            "role": "review",
+            "provider_id": "openai",
+            "model": "gpt-5.6-terra",
+            "fallback_provider_id": "google",
+            "fallback_model": "gemini-3.1-pro-preview"
+          },
+          {
+            "role": "vision-review",
+            "provider_id": "openai",
+            "model": "gpt-6-astra",
+            "fallback_provider_id": "google",
+            "fallback_model": "gemini-3.1-pro-preview"
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "kind": "memory",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "kind": "architecture",
+            "n": 4,
+            "pinned": 4
+          },
+          {
+            "kind": "constraint",
+            "n": 8,
+            "pinned": 8
+          },
+          {
+            "kind": "decision",
+            "n": 2,
+            "pinned": 2
+          },
+          {
+            "kind": "procedure",
+            "n": 6,
+            "pinned": 6
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "kind": "artifacts",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "kind": "summary",
+            "n": 9,
+            "latest": "2026-09-06 13:42:18"
+          },
+          {
+            "kind": "task_output",
+            "n": 3,
+            "latest": "2026-09-06 13:41:26"
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "kind": "fact_grounding",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "grounding": "model",
+            "confidence": null,
+            "n": 2
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  },
+  {
+    "kind": "schema_names",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "name": "anti_patterns"
+          },
+          {
+            "name": "artifacts"
+          },
+          {
+            "name": "events"
+          },
+          {
+            "name": "facts"
+          },
+          {
+            "name": "kill_switch"
+          },
+          {
+            "name": "memory"
+          },
+          {
+            "name": "model_routes"
+          },
+          {
+            "name": "projects"
+          },
+          {
+            "name": "providers"
+          },
+          {
+            "name": "rate_cards"
+          },
+          {
+            "name": "reviews"
+          },
+          {
+            "name": "runs"
+          },
+          {
+            "name": "scope_allow"
+          },
+          {
+            "name": "skills"
+          },
+          {
+            "name": "tasks"
+          },
+          {
+            "name": "token_usage"
+          }
+        ],
+        "rows_written": 0
+      }
+    ]
+  }
+]

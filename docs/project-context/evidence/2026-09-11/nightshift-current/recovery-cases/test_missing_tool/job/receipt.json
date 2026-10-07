@@ -1,0 +1,34 @@
+{
+  "id": "job",
+  "fingerprint": "87a6108ba32afdb5aa32e41975e938b68555c33913985b61a95a05dca48c0c22",
+  "base": "22e66d31b177145fe5d57f0ddb2c3ee63274aa40",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp0taktdgq/evidence/job/checkout",
+  "state": "blocked",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115562.46893
+    },
+    {
+      "state": "prepared",
+      "at": 1789115562.489564
+    },
+    {
+      "state": "working",
+      "at": 1789115562.4897978
+    },
+    {
+      "state": "blocked",
+      "at": 1789115562.4910998
+    }
+  ],
+  "checks": [],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "reason": "[Errno 2] No such file or directory: '/nonexistent/worker'"
+}

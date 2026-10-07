@@ -1,0 +1,13 @@
+✔ missing credential makes no request (1.16975ms)
+✔ passes fixed target checks, no secret in output, no successful POST requested (15.046208ms)
+✔ stops on unexpected status without printing server contents (0.154083ms)
+✔ rejects malformed successful retrieval response (0.219666ms)
+✔ does not disclose exception content (0.144584ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.337917

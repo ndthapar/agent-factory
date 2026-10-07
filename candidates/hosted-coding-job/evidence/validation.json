@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-09-23T02:54:28.652100+00:00",
+  "validation": [
+    {
+      "command": "node --check job.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "passed": 12,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "command": "./node_modules/.bin/codex --version",
+      "observed": "codex-cli 0.156.0",
+      "exit_code": 0
+    },
+    {
+      "command": "./node_modules/.bin/codex exec --help",
+      "exit_code": 0,
+      "confirmed": [
+        "--json",
+        "--output-schema",
+        "--sandbox",
+        "--ephemeral",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--disable"
+      ]
+    }
+  ],
+  "mode": "offline_fakes_no_model_call",
+  "hosted_executed": false,
+  "auth_cache_touched": false,
+  "independent_review": "pending",
+  "shared_weekly_baseline": 14,
+  "shared_weekly_latest": 29,
+  "pause_at": 34,
+  "reset_unix": 1790698809,
+  "task_tokens": null
+}

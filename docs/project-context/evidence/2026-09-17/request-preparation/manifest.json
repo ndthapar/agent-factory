@@ -1,0 +1,18 @@
+{
+  "example-policy.json": "30bbb0250028040489cb2795fcdbd556ae9b435c9c9a2b8fadb820e56ac325f9",
+  "plan.json": "7d97ad367a2b824be375d27c989c65e5e8c72c166ec6c27345a4aa1553ce7477",
+  "candidate.patch": "76fd2ed86daf785a67c1d6e992bf422da8874b2eff7bda5bb7f9308cf24b00ec",
+  "tests.txt": "92300d196d537ac1f1adc6f2361519845ac7a467280e1d23b7bc352f51ef2fa0",
+  "example-result.json": "da6f579fa04d6b82c33e62e0f5ef7737139627125cb744ccc401cb31fea09ee6",
+  "example-goal.txt": "375c7b0a7d401324e36b9b1e4165100e3af08f06c4a49f7acf299bb9f0d658a2",
+  "build.txt": "ab63acf3b4a91345d2fbff93d0ea05af4bd21c53a207e2552328a6ee12f2d3af",
+  "candidate-hashes.json": "211a9f3ac1ba197b8de088c1319a3029be424736ca7040a9f6d022dbdf130e7d",
+  "typecheck-final.txt": "d7a053b0c38776d3c3a2ea14557047e716477116a8b42d333fae346280f4031e",
+  "example-job.json": "aa677eafd7f60048e6cf3b82d7d07611ca95fdee29082a5f3b7cde8cd435b810",
+  "lint.txt": "a358920d625bfcb6420a87a3000ec4851a7cb5ac72ce807bb5dd86be73502399",
+  "review.md": "2960683bd42a2af3815ef3db75c75eb06b4ed958fa0d247c3a5b8fd7bf8ed191",
+  "typecheck.txt": "6a4cbb2ced0883237c35c3b1ff9ed82da325e8297256a01572f92b2060753d43",
+  "example-acceptance.txt": "a46caf02a6eec13a94ada049bd03177c15217cecbf1cadb9792fa894daa325d1",
+  "status.json": "98d3097486d626000dd3b59f767a58498c16ffc61309a6a75bb324657ad6093e",
+  "example-brief.txt": "9dcb150e22f3b829a533ce26c0b5011da29c2d5ab4b7b5d5c57908e9ae212b09"
+}

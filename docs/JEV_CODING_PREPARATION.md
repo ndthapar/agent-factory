@@ -1,5 +1,7 @@
 # Jev decision layer and coding preparation
 
+Current location, 7 October 2026: this feature is preserved on `codex/preserved-implementation-2026-10-07`. It is not part of the September 11 application baseline on `main`. Read [current status](CURRENT_STATUS_AND_NEXT_STEPS.md) and [device handoff](DEVICE_HANDOFF.md) before execution. Test results below are dated evidence, not October reruns.
+
 This layer prepares one already scoped task. It does not autonomously decompose a goal or grant access. The hosted coding MVP and deployment acceptance remain incomplete.
 
 | Step | Authority and evidence |
@@ -42,7 +44,7 @@ Failure triage is advisory. Credential, authorization, unknown and budget failur
 
 ## Verified diagnostic, 23 September 2026 UTC
 
-Evidence is under `/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23`.
+Portable evidence is in [the common-layer checkpoint](project-context/evidence/2026-09-23/implementation-handoff/IMPLEMENTATION_CHECKPOINT.json) and [independent review](project-context/evidence/2026-09-23/jev-common-layer-review.md). The original absolute work path remains provenance.
 
 - Real Jev selected explicit Codex model routes.
 - Real GPT coding changed a pure token formatter.
@@ -53,4 +55,4 @@ Evidence is under `/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-20
 
 The diagnostic returned unmapped taxonomy; it did not establish classification accuracy or a hosted React app. The patch SHA-256 is `71b1a2b85f6a50c94d4169a187e24a923e9c152d8184aa7e75d7d732a7027a57`. Fresh isolated checks and independent review receipts retain exact source hashes. The first common-layer review found four issues; the second review independently verified their fixes.
 
-`templates/usage-dashboard` is a separate parent-owned failing acceptance baseline. App.jsx is deliberately empty. The future hosted factory run must implement it, pass unchanged tests and build, and obtain independent review. Do not call this template a completed dashboard or silently satisfy it through manual implementation.
+`templates/usage-dashboard` on the preservation branch is a separately preserved, parent-owned failing acceptance baseline. App.jsx is deliberately empty. The future hosted factory run must implement it, pass unchanged tests and build, and obtain independent review. Do not call this template a completed dashboard or silently satisfy it through manual implementation.

@@ -1,0 +1,41 @@
+{
+  "status": "frozen_for_independent_review",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "b120571070153a457cb2446911984387d05627300421deee88a234eb6ae2db51"
+    },
+    {
+      "path": "README.md",
+      "sha256": "003b574517bf5e3d9d75564c8feba8f86527153c3f6d60d225f9cb439bf682c3"
+    },
+    {
+      "path": "evidence/fixture-hashes.json",
+      "sha256": "c6230d99b23c4e78808df2a884444b3a00259490570d2998913c855d174018a5"
+    },
+    {
+      "path": "evidence/validation.json",
+      "sha256": "01d9b30a719b549f7bcfdd990291bedbf0a99cef42eed3c5f71bce797925b59f"
+    },
+    {
+      "path": "job.mjs",
+      "sha256": "ebe6f5754a91a9d60a4dc11030a61fe97d37a7589979714a76b396d389ee74d8"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c1d20e6484139835c32f6425419414755d4ead71f1be3887264c1dd4ba365a02"
+    },
+    {
+      "path": "review.schema.json",
+      "sha256": "9f395802561a79009dbf6c2d75654bddd943de18edff03c89d60efc53adc2b67"
+    },
+    {
+      "path": "test/job.test.mjs",
+      "sha256": "448271b8a7532ce5eb9408c63b380955d2407020852a7762384ad61d7cddb8b8"
+    },
+    {
+      "path": "writer.schema.json",
+      "sha256": "46c7c03e84ff5e1617c48a1723ec3544be4986ab18239b1f770944c72c232294"
+    }
+  ]
+}

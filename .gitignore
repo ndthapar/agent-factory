@@ -6,3 +6,8 @@ dist/
 *.log
 .DS_Store
 worker-configuration.d.ts
+
+# Private device-local configuration is not documentation.
+.env
+.env.*
+auth.json

@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "firstPartyPaths": [
+    "src/lib/sql.ts",
+    "src/lib/readout.ts",
+    "src/lib/events.ts",
+    "src/lib/agentHealth.ts",
+    "src/lib/usage.ts",
+    "src/lib/providers/types.ts",
+    "src/lib/providers/anthropic.ts",
+    "src/lib/providers/openai.ts",
+    "src/lib/providers/google.ts",
+    "src/lib/providers/workersai.ts",
+    "src/lib/router.ts",
+    "src/lib/prompt.ts",
+    "src/lib/review.ts",
+    "src/workflows/controller.ts",
+    "src/lib/facts.ts",
+    "src/lib/lease.ts",
+    "src/agents/FactoryAgent.ts",
+    "src/index.ts"
+  ],
+  "references": {
+    "kill_switch": [],
+    "scope_allow": [],
+    "memory": [],
+    "anti_patterns": [],
+    "evals": [],
+    "GITHUB_TOKEN": [],
+    "api.github.com": [],
+    "body_ref": [],
+    "tool_calls": [],
+    "child_process": []
+  },
+  "review": [
+    "\n"
+  ],
+  "lease": [
+    {
+      "path": "src/lib/lease.ts",
+      "code": "// src/lib/lease.ts\nvar LEASE_MINUTES = 20;\nfunction reapSql() {\n  return `UPDATE tasks SET status='pending', lease_owner=NULL, lease_expires_at=NULL\n          WHERE status='leased' AND lease_expires_at IS NOT NULL\n            AND lease_expires_at < datetime('now')`;\n}\n__name(reapSql, \"reapSql\");\nfunction candidateSql(scopedToRun) {\n  return `SELECT t.task_id FROM tasks t\n            JOIN runs r ON r.run_id = t.run_id\n           WHERE t.status='pending' AND r.status='open'${scopedToRun ? \" AND t.run_id = ?\" : \"\"}\n           ORDER BY t.rowid\n           LIMIT ?`;\n}\n__name(candidateSql, \"candidateSql\");\nfunction claimSql() {\n  return `UPDATE tasks\n             SET status='leased', lease_owner=?,\n                 lease_expires_at=datetime('now','+${LEASE_MINUTES} minutes'),\n                 attempts=attempts+1, started_at=datetime('now')\n           WHERE task_id=? AND status='pending'`;\n}\n__name(claimSql, \"claimSql\");\n"
+    }
+  ]
+}

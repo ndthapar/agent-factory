@@ -1,5 +1,7 @@
 # Local single-task coding runner
 
+Reconciled 7 October 2026. The September 11 runner is on main. Later explicit GPT routing and strengthened recovery are on `codex/preserved-implementation-2026-10-07`; 17 recovery tests were recorded there on September 23. See [current status](../../docs/CURRENT_STATUS_AND_NEXT_STEPS.md) and [handoff](../../docs/DEVICE_HANDOFF.md). These counts are historical, not fresh runtime validation.
+
 This is a local, trusted-operator runner. The parent prepares a detached Git worktree, starts one Codex CLI writer under `workspace-write` with noninteractive approval handling, checks its actual changes, runs fixed commands and invokes a separate `read-only` reviewer. It never publishes or connects to the hosted workflow lease.
 
 Run with Python 3 on macOS or another Unix environment with `fcntl`, Git, `ps` and Codex CLI:

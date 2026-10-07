@@ -1,0 +1,389 @@
+[
+  {
+    "kind": "counts",
+    "error": "Error: Cloudflare API error: 7500: too many terms in compound SELECT: SQLITE_ERROR"
+  },
+  {
+    "kind": "runs",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "run_id": "5fc9523a-2cd6-462e-8b49-bfab62d7e5a5",
+            "project_id": "agent-mesh",
+            "goal": "fail-3",
+            "status": "done",
+            "started_at": "2026-09-06 13:42:17",
+            "ended_at": "2026-09-06 13:42:18"
+          },
+          {
+            "run_id": "66f790ce-934f-455a-98de-37696703f688",
+            "project_id": "agent-mesh",
+            "goal": "fail-2",
+            "status": "done",
+            "started_at": "2026-09-06 13:42:13",
+            "ended_at": "2026-09-06 13:42:15"
+          },
+          {
+            "run_id": "09d844e0-4d81-401c-b9f7-a57dc204941b",
+            "project_id": "agent-mesh",
+            "goal": "fail-1",
+            "status": "done",
+            "started_at": "2026-09-06 13:42:10",
+            "ended_at": "2026-09-06 13:42:12"
+          },
+          {
+            "run_id": "d3a49c77-25a1-4040-9d14-561878898cd0",
+            "project_id": "agent-mesh",
+            "goal": "health-ok",
+            "status": "done",
+            "started_at": "2026-09-06 13:41:21",
+            "ended_at": "2026-09-06 13:41:27"
+          },
+          {
+            "run_id": "49008af1-6190-40af-9bd4-534907884d96",
+            "project_id": "agent-mesh",
+            "goal": "health-fail",
+            "status": "done",
+            "started_at": "2026-09-06 13:41:21",
+            "ended_at": "2026-09-06 13:41:24"
+          },
+          {
+            "run_id": "dc4aadce-3b8d-403d-8917-13bf2bcd58a7",
+            "project_id": "agent-mesh",
+            "goal": "smoke4",
+            "status": "done",
+            "started_at": "2026-09-06 13:04:41",
+            "ended_at": "2026-09-06 13:04:45"
+          },
+          {
+            "run_id": "63b5fb56-059d-45ef-80d0-78913f1c66f4",
+            "project_id": "agent-mesh",
+            "goal": "smoke3",
+            "status": "done",
+            "started_at": "2026-09-06 13:02:08",
+            "ended_at": "2026-09-06 13:02:11"
+          },
+          {
+            "run_id": "a7b34e6c-1286-4564-9b8b-abf103513dec",
+            "project_id": "agent-mesh",
+            "goal": "smoke2",
+            "status": "done",
+            "started_at": "2026-09-06 12:49:53",
+            "ended_at": "2026-09-06 12:49:57"
+          },
+          {
+            "run_id": "a58b445e-88c6-46a5-9ef9-ca52168384ff",
+            "project_id": "agent-mesh",
+            "goal": "smoke",
+            "status": "done",
+            "started_at": "2026-09-06 12:47:32",
+            "ended_at": "2026-09-06 13:00:21"
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.3329
+          },
+          "duration": 0.3329,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 18,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "tasks",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "status": "done",
+            "n": 3,
+            "max_attempts": 1
+          },
+          {
+            "status": "failed",
+            "n": 6,
+            "max_attempts": 1
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.4896
+          },
+          "duration": 0.4896,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 9,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "scope",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "project_id": "agent-mesh"
+          },
+          {
+            "project_id": "finance-jarvis"
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.6293
+          },
+          "duration": 0.6293,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 2,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "state": "on",
+            "updated_at": "2026-09-09 07:50:19"
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.2728
+          },
+          "duration": 0.2728,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 1,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "skills",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "skill_id": "agent-brief-v1",
+            "name": "Agent brief template",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "catalyst-sweep-v1",
+            "name": "FDA catalyst sweep",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "finance-readout-v1",
+            "name": "Master finance readout",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "landscape-sweep-v1",
+            "name": "Tooling and landscape sweep",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "multi-agent-run-v1",
+            "name": "Run a multi-agent job on the control plane",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "trading-arch-v1",
+            "name": "Trading system architecture procedure",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          },
+          {
+            "skill_id": "ui-adjudicate-rubric-v1",
+            "name": "UI adjudication rubric",
+            "status": "active",
+            "version": 1,
+            "uses": 0,
+            "wins": 0,
+            "fails": 0
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.611
+          },
+          "duration": 0.611,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 7,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "events",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "kind": "agent_unhealthy",
+            "n": 48,
+            "latest": "2026-09-11 06:00:00"
+          },
+          {
+            "kind": "run_done",
+            "n": 9,
+            "latest": "2026-09-06 13:42:18"
+          },
+          {
+            "kind": "report_skipped",
+            "n": 9,
+            "latest": "2026-09-06 13:42:18"
+          },
+          {
+            "kind": "migration",
+            "n": 4,
+            "latest": "2026-09-09 08:00:16"
+          },
+          {
+            "kind": "scope_guard_verified",
+            "n": 1,
+            "latest": "2026-09-09 07:53:48"
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.4749
+          },
+          "duration": 0.4749,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 147,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  },
+  {
+    "kind": "usage",
+    "success": true,
+    "result": [
+      {
+        "results": [
+          {
+            "provider_id": "workers-ai",
+            "model": "@cf/deepseek-ai/deepseek-v4-flash-0731",
+            "grounding": "api",
+            "n": 3,
+            "latest": "2026-09-06 13:41:26"
+          }
+        ],
+        "success": true,
+        "meta": {
+          "served_by": "v3-prod",
+          "served_by_region": "ENAM",
+          "served_by_colo": "IAD",
+          "served_by_primary": true,
+          "timings": {
+            "sql_duration_ms": 0.3426
+          },
+          "duration": 0.3426,
+          "changes": 0,
+          "last_row_id": 0,
+          "changed_db": false,
+          "size_after": 212992,
+          "rows_read": 6,
+          "rows_written": 0,
+          "total_attempts": 1
+        }
+      }
+    ]
+  }
+]

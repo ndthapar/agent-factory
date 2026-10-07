@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":false,"properties":{"app_jsx":{"type":"string"}},"required":["app_jsx"]}

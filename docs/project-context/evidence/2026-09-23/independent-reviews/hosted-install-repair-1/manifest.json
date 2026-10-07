@@ -1,0 +1,20 @@
+{
+  "source": "/Users/neelwork/Documents/Codex/agent-factory-implementation/hosted-runtime",
+  "files": {
+    "wrangler.jsonc": "30ac936bfc362d3dede37928a537cf3b99410dfd60e9036162741d50bc6fe0dc",
+    "README.md": "b136998ad87bff8e6c8bbd218c4004c14eaec90173691ddb856cc643dd344ff7",
+    "tsconfig.test.json": "d9872dbbaa8cfa574b67dba6a900d622b1472a6064bbd1c00c259fbc39b3734b",
+    ".gitignore": "b3020e6afdad28ba5d834d15593862827762783c018a0287cd4661c0fad6b04f",
+    "package-lock.json": "4940fc6cba96354618ab1f68860b6fef3d4c7eeac05bf40f16388ede77a84f45",
+    "package.json": "27cbb232e6c0a8195df9c2dbdbc146295c901bb0562ed1f3192108574c811418",
+    "tsconfig.json": "e0d48037c19c99369535fc4a7b145324b39f4fce3e91cef258b287949974eb38",
+    "test/auth-store.test.ts": "cbb6c43a3da6a6cf9c32249d0f5ec201dfb38cd1191b61abd90742cb4c996f5d",
+    "test/core.test.ts": "b1a487a5ed06869a6a3ceb4c025f7ffa5a586147ddabb0e23457ae5c9fd6caf9",
+    "test/bridge.test.mjs": "a9e902a0c6f7471ebc688eadb070e8f3270a10421ff79765cccc31f5e594f967",
+    "runtime/bridge.mjs": "d3c0fabc36b6709715a8c84020c410158474da6bd45145f70ed90174813a0607",
+    "src/core.ts": "c7f0db1104f011c1119f3dcc490c4ff2b95210cde7022a13a82fddc6b9d7b9bc",
+    "src/auth-store.ts": "fba5d6b6c012c002d8a012f6cd7c1fc9b6815c8e4aca8f4f4ffe6df465790e98",
+    "src/index.ts": "237a65709dbe5ede5954c3199908ddbaae13bd48d66d00e337363a5a8d6d6e95",
+    "src/assets.d.ts": "ea586377d86e4d2e00cdc652cfef1f644eda8f8ed13e00efbca66636d7258b10"
+  }
+}

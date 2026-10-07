@@ -1,0 +1,33 @@
+{
+  "id": "taxonomy-validation",
+  "repository": "/Users/neelwork/Documents/Codex/agent-factory-implementation",
+  "base": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "allowed_files": [
+    "src/index.ts",
+    "src/types/env.ts",
+    "src/lib/request.ts"
+  ],
+  "trusted_files": {
+    "AGENTS.md": "/Users/neelwork/Documents/Codex/agent-factory-work/WORKER_RULES.md",
+    "tests/taxonomyRequest.test.ts": "/Users/neelwork/Documents/Codex/agent-factory-work/acceptance/taxonomyRequest.test.ts",
+    "src/data/taxonomy.json": "/Users/neelwork/Documents/ChatGPT/agent factory/sources/swe-qa-pro/taxonomy.json",
+    "tsconfig.json": "/Users/neelwork/Documents/Codex/agent-factory-work/tsconfig.json"
+  },
+  "checks": [
+    [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    [
+      "npm",
+      "run",
+      "lint"
+    ],
+    [
+      "npm",
+      "test"
+    ]
+  ],
+  "prompt": "Implement the shared request validation contract in src/lib/request.ts and use it in POST /run before any database write or dispatch. Fixed tests in tests/taxonomyRequest.test.ts define acceptance. Valid contract_version \"1\" requires each task taxonomy {version:\"swe-qa-pro-2603.16124v1\",status:\"labeled\"|\"unmapped\",category_ids:string[]}. labeled nonempty unique known IDs, unmapped empty. Sourced 48 categories with definitions/version are in src/data/taxonomy.json, import this data (TypeScript supports JSON with resolveJsonModule only if configured, avoid changing config, can use import declaration as permitted by compiler or read existing setup). If compiler needs resolveJsonModule, instead embed exact categories/definitions and provenance in request.ts with clear source hash, never omit categories. Preserve multi labels. Unversioned legacy request may omit taxonomy, normalize to explicit unmapped. Reject unsupported versions, malformed body/task fields, blank strings, unknown categories, duplicates, bad optional scope strings or budget positive integer. Keep complexity, risk, uncertainty and required_tools as separately validated optional metadata, never infer from labels. REQUEST_POLICY_JSON env contains trusted {projects:string[],roles:string[]}; fail closed with 503 if missing/malformed. Enforce role and project allowlists (403) without live reads. Validate whole body before any write. Malformed JSON returns 400. Export pure validation for client preparation reuse. No automatic task planning or authorization inference. Keep current successful behavior otherwise. Taxonomy storage/lifecycle is the next milestone, do not change controller/schema here. Parent supplies unchanged trusted tsconfig overlay with resolveJsonModule enabled: import source JSON directly, do not embed duplicate taxonomy."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "bootstrap-20260923-02",
+  "params": {
+    "action": "bootstrap"
+  },
+  "versionId": "c5f9707d-e432-42e6-a19f-e7f0fd42192e",
+  "start": "2026-09-23T03:03:09.972Z",
+  "end": "2026-09-23T03:05:13.499Z",
+  "success": true,
+  "status": "complete",
+  "output": "{\"status\":502,\"data\":{\"error\":\"runtime_failed\",\"phase\":\"install\",\"cleanup\":\"destroyed\"}}",
+  "operation_result": {
+    "status": 502,
+    "data": {
+      "error": "runtime_failed",
+      "phase": "install",
+      "cleanup": "destroyed"
+    }
+  }
+}

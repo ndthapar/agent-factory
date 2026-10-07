@@ -1,0 +1,41 @@
+{
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/agent-factory-checkout-preflight-vt__mpsw/checkout",
+  "checks": [
+    {
+      "name": "typecheck",
+      "args": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "args": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "tests",
+      "args": [
+        "npm",
+        "test"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "git",
+      "args": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit": 0
+    }
+  ],
+  "dependency_note": "Existing node_modules symlink is the only untracked path, pre-existing and expected."
+}

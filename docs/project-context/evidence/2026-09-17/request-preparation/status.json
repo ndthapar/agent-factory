@@ -1,0 +1,17 @@
+{
+  "source_commit": "3642016640b1e6a159c06c4bcd3de474f4b62563",
+  "scope": "Offline single-task preparation",
+  "app_tests": 133,
+  "cli_tests": 24,
+  "typecheck": "passed after module setting correction",
+  "lint": "passed",
+  "worker_build": "dry-run passed",
+  "independent_review": "approved",
+  "published": false,
+  "weekly_baseline": 41,
+  "weekly_final": 43,
+  "weekly_reset_unix": 1790042839,
+  "task_tokens": "unavailable",
+  "usage_attribution": "Shared account delta, may include other tasks",
+  "repair_review_cycles": 0
+}

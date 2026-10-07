@@ -1,0 +1,190 @@
+[
+  {
+    "kind": "settings",
+    "success": true,
+    "result": {
+      "bindings": [
+        {
+          "name": "AGENT",
+          "type": "durable_object_namespace",
+          "namespace_id": "db0eab1b6cc84722869eeadd1c15246d",
+          "class_name": "FactoryAgent"
+        },
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "AI_GATEWAY_BASE",
+          "type": "plain_text"
+        },
+        {
+          "name": "ARTIFACTS",
+          "type": "r2_bucket",
+          "bucket_name": "agent-factory-artifacts"
+        },
+        {
+          "name": "BROWSER",
+          "type": "browser"
+        },
+        {
+          "name": "CONTROL_DB",
+          "type": "d1",
+          "database_id": "f7c41072-0d4d-4329-abf2-f735de8c59ac"
+        },
+        {
+          "name": "CONTROLLER",
+          "type": "workflow",
+          "class_name": "ControllerWorkflow",
+          "workflow_name": "agent-factory-controller"
+        },
+        {
+          "name": "FACTORY_ADMIN_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "REPORT_EMAIL",
+          "type": "plain_text"
+        },
+        {
+          "name": "TOKEN_METRICS",
+          "type": "analytics_engine"
+        }
+      ],
+      "compatibility_date": "2026-09-06",
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": false,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": false,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "kind": "deployments",
+    "success": true,
+    "result": {
+      "deployments": [
+        {
+          "id": "ee8e26c8-a25a-48ac-b892-1f30b4cc9431",
+          "source": "wrangler",
+          "strategy": "percentage",
+          "annotations": {
+            "workers/triggered_by": "deployment"
+          },
+          "versions": [
+            {
+              "version_id": "5fd48085-f1d1-4b4d-ab1d-f47d349c7b06",
+              "percentage": 100
+            }
+          ],
+          "created_on": "2026-09-06T13:40:54.118084Z"
+        },
+        {
+          "id": "42df81bd-5ada-481d-83af-2cbb9238e861",
+          "source": "wrangler",
+          "strategy": "percentage",
+          "annotations": {
+            "workers/triggered_by": "deployment"
+          },
+          "versions": [
+            {
+              "version_id": "299723ff-0156-4fcb-89d1-edc24231b930",
+              "percentage": 100
+            }
+          ],
+          "created_on": "2026-09-06T13:04:38.29437Z"
+        },
+        {
+          "id": "27b25d8d-c62e-4674-bc3f-b430e984074f",
+          "source": "wrangler",
+          "strategy": "percentage",
+          "annotations": {
+            "workers/triggered_by": "deployment"
+          },
+          "versions": [
+            {
+              "version_id": "2bae59e8-908a-4ab0-9e1f-9aa393457b61",
+              "percentage": 100
+            }
+          ],
+          "created_on": "2026-09-06T12:49:50.169749Z"
+        },
+        {
+          "id": "e885b4e1-376c-435e-81be-a600af316f46",
+          "source": "wrangler",
+          "strategy": "percentage",
+          "annotations": {
+            "workers/triggered_by": "secret"
+          },
+          "versions": [
+            {
+              "version_id": "4c8516bb-9017-4480-a07a-ab5a71c82bbe",
+              "percentage": 100
+            }
+          ],
+          "created_on": "2026-09-06T12:47:22.619192Z"
+        },
+        {
+          "id": "c078636c-4a1e-4748-a47e-7f4993b40261",
+          "source": "wrangler",
+          "strategy": "percentage",
+          "annotations": {
+            "workers/message": "Automatic deployment on upload.",
+            "workers/triggered_by": "upload"
+          },
+          "versions": [
+            {
+              "version_id": "4dd39e3b-0cac-4189-8c63-24dd9aa485d9",
+              "percentage": 100
+            }
+          ],
+          "created_on": "2026-09-06T12:46:50.883872Z"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "kind": "cron",
+    "success": true,
+    "result": {
+      "schedules": [
+        {
+          "cron": "*/15 * * * *",
+          "created_on": "2026-09-06T12:46:52.859379Z",
+          "modified_on": "2026-09-06T13:40:55.64403Z"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "kind": "subdomain",
+    "success": true,
+    "result": {
+      "subdomain": "ndthapar"
+    },
+    "errors": []
+  },
+  {
+    "kind": "worker_subdomain",
+    "success": true,
+    "result": {
+      "enabled": true,
+      "previews_enabled": true
+    },
+    "errors": []
+  }
+]

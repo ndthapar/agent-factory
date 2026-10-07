@@ -1,0 +1,107 @@
+{
+  "id": "jev-real-local-1",
+  "fingerprint": "30526f6d01693d9c8ec995b9d8a10ecd15b63d1024907bce3238493dab7ece18",
+  "base": "09485081a2adf4a3e1280489445fdfa3a14e3847",
+  "checkout": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/jobs/jev-real-local-1/checkout",
+  "state": "verified",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1790130589.2450979
+    },
+    {
+      "state": "prepared",
+      "at": 1790130589.263789
+    },
+    {
+      "state": "working",
+      "at": 1790130589.2641249
+    },
+    {
+      "state": "verifying",
+      "at": 1790130609.6551769
+    },
+    {
+      "state": "reviewing",
+      "at": 1790130609.737659
+    },
+    {
+      "state": "failed",
+      "at": 1790130635.8021991
+    },
+    {
+      "state": "verifying",
+      "at": 1790130738.454526
+    },
+    {
+      "state": "reviewing",
+      "at": 1790130738.536991
+    },
+    {
+      "state": "verified",
+      "at": 1790130757.66149
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "node",
+        "check.mjs"
+      ],
+      "exit": 0,
+      "output": "attempt-6/check-0"
+    }
+  ],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    "check.mjs": "d69421be43012ae68b0b4806d5ffcccf25675ae9f65ef17d575529ac24967082:420",
+    "usage.mjs": "d986cf238463eaffba74576a6e313431f670ac084dd2097f073c8acfe8683970:420"
+  },
+  "process": {
+    "pid": 25071,
+    "command": [
+      "codex",
+      "exec",
+      "-m",
+      "gpt-6-astra",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "-s",
+      "read-only",
+      "-c",
+      "approval_policy=\"never\"",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/jobs/jev-real-local-1/attempt-6/review-schema.json",
+      "-o",
+      "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/jobs/jev-real-local-1/attempt-6/review.json",
+      "-"
+    ],
+    "evidence": "attempt-6/reviewer",
+    "exit": 0
+  },
+  "changed_files": [
+    "usage.mjs"
+  ],
+  "patch_sha256": "71b1a2b85f6a50c94d4169a187e24a923e9c152d8184aa7e75d7d732a7027a57",
+  "candidate": {
+    "check.mjs": "d69421be43012ae68b0b4806d5ffcccf25675ae9f65ef17d575529ac24967082:420",
+    "usage.mjs": "c25a0f4a36869068e326e35194039501888b4243c3ac760d0bfbe93970c60f32:420"
+  },
+  "review": {
+    "verdict": "approved",
+    "findings": []
+  },
+  "reason": "Actual allowed patch, unchanged candidate, trusted checks and independent review passed",
+  "artifacts": {
+    "attempt-6/reviewer.stderr": "84d08750767cc35796403190a4eaa355590e4ac4658d66ea71b80dd86602d9a0",
+    "attempt-6/candidate.patch": "71b1a2b85f6a50c94d4169a187e24a923e9c152d8184aa7e75d7d732a7027a57",
+    "attempt-6/reviewer.stdout": "ee76893899e4fa05f2403686f30ef88d96bfe2162d5ac91f92a4d94c87654305",
+    "attempt-6/check-0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-6/review-schema.json": "f926b0cfbc123dfc1921a1c1510f612748e8a628c0a1af0dcfdc9878dc702fc3",
+    "attempt-6/review.json": "e7dea117de885c52033e23b2d27eb9cdeec41baf56d5c987593d883dab020cef",
+    "attempt-6/check-0.stdout": "c14b2bb18a81922df2121f5c5282d72d3f852615d28c205fcfb4bc8e7e862688"
+  }
+}

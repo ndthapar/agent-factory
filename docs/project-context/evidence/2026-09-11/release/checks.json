@@ -1,0 +1,22 @@
+[
+  {
+    "name": "typecheck",
+    "exit": 0
+  },
+  {
+    "name": "lint",
+    "exit": 0
+  },
+  {
+    "name": "tests",
+    "exit": 0
+  },
+  {
+    "name": "runner",
+    "exit": 0
+  },
+  {
+    "name": "diff",
+    "exit": 0
+  }
+]

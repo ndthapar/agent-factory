@@ -1,89 +1,68 @@
-# Hosted runtime integration candidate
+# Hosted runtime setup and authentication
 
-This extends the frozen bootstrap with encrypted Durable Object authentication storage. It remains unreviewed and undeployed until the integration review succeeds. The original prototype report below is historical and describes its earlier ephemeral-only boundary.
+Reconciled 7 October 2026. Source is preserved on `codex/preserved-implementation-2026-10-07`, based on reviewed commit `09b22505bcb1915ee67bb383db4c6aead44e585b`. On `main`, this guide documents that separate source checkpoint; it does not mean the runtime source has been merged into main.
 
-The new Worker is agent-factory-hosted-runtime. All public routes require a dedicated RUNNER_ADMIN_TOKEN header. AUTH_ENCRYPTION_KEY is a separate 32-byte hexadecimal Worker secret. Neither secret is passed to the container. A fresh user-completed Codex device login stores credentials in a private hosted CODEX_HOME. The Worker encrypts that hosted auth.json using AES-GCM before Durable Object storage and restores it only into the same private hosted directory. No credential-export endpoint exists. Responses return only authentication state, device code or sanitized limit windows.
+The dedicated runtime was deployed on September 23 UTC. Hosted Node and Python checks passed. **Codex installation, hosted sign-in, actual authentication restore, usage reads and the React MVP remain incomplete.** The last registry probe timed out. Two installation repair cycles were used; another requires the pending user decision. See [status](../docs/CURRENT_STATUS_AND_NEXT_STEPS.md) and [deployment receipt](../docs/project-context/evidence/2026-09-23/hosted-runtime-deployment.json).
 
-Every successful authenticated status or rate-limit observation persists refreshed credentials. Failed persistence prevents a successful response. A new container restores persisted authentication and reinstalls the pinned Codex CLI when needed. Process lifetime is fifteen minutes and the container sleeps after two idle minutes. Live restart, remote installation and account access must still be verified. The runtime has no coding job or model-turn endpoint yet.
+## Components and pins
 
-No existing FACTORY_ADMIN_TOKEN is changed. No desktop auth cache is copied. The deployment uses existing account entitlement only; stop if Cloudflare requires a billing upgrade. The exact Sandbox image digest and matching SDK version are pinned. Public workers.dev access is enabled, with a fail-closed secret gate before any runtime starts.
-
----
-
-# Hosted Codex runtime prototype
-
-This isolated candidate implements fixed executable checks and fresh, user-completed device authentication in a hosted Sandbox. It is ready for independent review, not release acceptance. No container has been deployed or started. Offline tests use fake ports and app-server streams, not a model or live account.
-
-| Component | Pin |
+| Item | Recorded value |
 | --- | --- |
-| Sandbox package | 0.12.9 |
-| Public image | docker.io/cloudflare/sandbox:0.12.9-python |
-| Codex CLI installed inside container | 0.156.0 |
-| Wrangler | 4.129.0 |
-| Instance | basic, maximum 1 |
+| Worker | `agent-factory-hosted-runtime` |
+| Worker version | `ada67add-1b4c-44d7-a4a7-42f531466de9` |
+| Setup Workflow | `agent-factory-runtime-ops` |
+| Container application | `a0362ab6-1188-4771-8d6d-5f989168d444` |
+| Sandbox SDK | `0.12.9` |
+| Public image | `docker.io/cloudflare/sandbox@sha256:f3c089b1bbb9dd85eeca09e20d841e6900390f45fb4e84dfbef0e9d17ddac806` |
+| Requested Codex package | `@openai/codex@0.156.0`, not successfully installed in the hosted runtime |
+| Wrangler | `4.129.0` |
+| Capacity | Basic instance, maximum one |
+| Lifetime controls | Two-minute idle sleep; 15-minute bridge lifetime |
 
-Docker Hub metadata returned linux/amd64 digest `sha256:f3c089b1bbb9dd85eeca09e20d841e6900390f45fb4e84dfbef0e9d17ddac806` for that tag, last updated `2026-08-27T07:27:57.262345Z`. This is registry metadata evidence, not a pulled or executed image. The configuration uses the version tag; registry tags can move. The integration owner can pin the reviewed digest after verifying registry-reference support. Cloudflare documents Node 20, npm and git in the base and Python in the Python variant. Actual versions remain unverified. [Image documentation](https://developers.cloudflare.com/sandbox/configuration/dockerfile/).
+The image is digest-pinned. The source enables workers.dev and disables preview URLs. The earlier tag-only, undeployed, ephemeral-only prototype README is preserved as [historical source](../docs/project-context/implementation-originals/hosted-runtime/README.md); its operational instructions are superseded by the integrated source and this guide.
 
-The public registry reference avoids local Docker during deployment. Local container development still requires a compatible engine. [Deployment documentation](https://developers.cloudflare.com/sandbox/guides/deploy/).
+## API and control-plane contract
 
-## Endpoint contract
-
-Every route requires `Authorization: Bearer <RUNNER_ADMIN_TOKEN>`. This is a NEW dedicated secret, at least 32 characters, not FACTORY_ADMIN_TOKEN. No secret is generated or stored by this candidate. Never put it in a URL, browser bundle, prompt or command output. No public route, CORS access or proxy-to-container endpoint is provided. Request bodies and query strings are rejected.
+Every public route requires a dedicated `RUNNER_ADMIN_TOKEN` bearer header. Missing or invalid configuration fails closed before a container starts. Request bodies and query strings are rejected. No arbitrary shell, model-turn, repository execution, credential-export or public Workflow trigger is provided.
 
 | Method and path | Behavior |
 | --- | --- |
-| GET /status | Static capability report, no container start |
-| POST /bootstrap | Pinned npm install, then real checks |
-| POST /checks | Codex version, Node and Python assertions |
-| POST /auth/start | Start private bridge and fresh device flow |
-| GET /auth/status | ChatGPT authentication boolean only |
-| GET /account/rate-limits | Sanitized account-wide usage windows |
+| GET `/status` | Static capabilities; no container start |
+| POST `/bootstrap` | Fixed registry probe, pinned npm install, then checks |
+| POST `/checks` | Fixed Codex, Node and Python checks |
+| POST `/auth/start` | Fresh user-completed device flow |
+| GET `/auth/status` | Sanitized authentication state |
+| GET `/account/rate-limits` | Sanitized account-limit windows |
 
-Bootstrap installs `@openai/codex@0.156.0` with `--ignore-scripts`, `--no-audit`, `--no-fund` and an explicit npm registry. The published package metadata lists pinned optional platform binaries. Whether this installation succeeds inside the chosen image remains a hosted verification step. Checks execute the installed CLI, Node and Python with fixed literal commands. No model response is interpreted as execution evidence. No arbitrary shell, repository execution, model turn, reset-credit or email endpoint exists.
+Authenticated Wrangler Workflow operations expose only `bootstrap`, `checks`, `auth/start`, `auth/status` and `account/rate-limits`. They use Cloudflare account authorization. The Workflow step has no automatic retries. A Workflow status of complete is not sufficient: parse its returned operation status and data. The recorded bootstrap completed with operation status 502 and `registry_timeout`.
 
-Auth uses `codex app-server --listen stdio://` with `cli_auth_credentials_store="ephemeral"` and a fresh isolated `/tmp/hosted-codex-home`. The process initializes before sending account requests. Only the approved verification URL and user code leave the device-start response. Account identity, OAuth tokens, login IDs and raw errors are stripped. App-server stderr is discarded; stdout is parsed privately and never logged. Device codes appear only in the authenticated, noncached response. No auth.json or desktop credential is read or exported. [App-server protocol](https://developers.openai.com/codex/app-server), [ephemeral storage](https://developers.openai.com/codex/auth).
+Public HTTP from the prior execution path returned Cloudflare 1010. Wrangler control-plane commands worked. SSH returned WebSocket 400 twice. No protection was bypassed; repeating an unchanged attempt is not diagnosis.
 
-The user must complete authentication with an authorized account. Never use ndthapar@gmail.com. Do not access that account, its mailbox, settings or credentials. Shopify access remains prohibited without new specific consent.
+## Authentication and secrets
 
-## Process lifetime and network
+`RUNNER_ADMIN_TOKEN` and the separate 32-byte hexadecimal `AUTH_ENCRYPTION_KEY` are Worker secrets. The old original-controller `FACTORY_ADMIN_TOKEN` was not changed. The two new secrets were generated and uploaded during the authorized September runtime work; their private local source is described in [device handoff](../docs/DEVICE_HANDOFF.md).
 
-One named Durable Object serializes capability operations. The bridge uses a fixed `startProcess` command, `getProcess().getStatus()`, `waitForPort` and private `containerFetch`. It does not expose the bridge port publicly or fetch process logs. SDK types also provide `getProcessLogs(id)` and process `getLogs()`, but neither is used because auth output must not be collected.
+The bridge uses Codex app-server with file-based auth storage in a private hosted CODEX_HOME. No desktop auth cache was copied. The Worker encrypts hosted auth.json with AES-GCM before Durable Object storage, restores it into that private hosted directory, and persists refreshed state after successful authenticated observations. Persistence failures prevent a successful response. There is no auth export endpoint. Actual hosted login, refresh and restart restoration have not been tested because installation is blocked.
 
-The bridge exits after 15 minutes and kills its child. Credentials exist only in that child process's memory. Container sleep, restart, deployment or process expiry loses the login. `sleepAfter` is two minutes; background process behavior may keep the container active, so the explicit 15-minute lifetime matters. `max_instances: 1` is not a spending cap.
+Never execute generated project code in the credentialed container. A later coding adapter requires a separate credential-free build container and filesystem. The one-instance configuration is not proof that the two-container job contract has been implemented.
 
-Device-start retries return the same code within one bridge lifetime. Expired or failed device-flow restart is not yet a full recovery workflow. A stopped process record with the fixed ID may require container reset before restart. Auth bridge startup errors return a generic failure; process expiry bounds a process left running after a request failure. Hosted checks must verify restart behavior before claiming operational readiness.
+## Network and failure behavior
 
-Sandbox outbound traffic defaults to denied. Exact allowed hosts are registry.npmjs.org, auth.openai.com, chatgpt.com and api.openai.com. There are no wildcards or Shopify/email domains. `ContainerProxy` is exported as required for host policies. No runtime fetch targets are caller supplied. Additional auth redirect hosts, if required, must be reviewed rather than automatically enabled. Worker network policy remains a separate boundary. [Outbound controls](https://developers.cloudflare.com/sandbox/guides/outbound-traffic/).
+Sandbox internet access defaults to disabled with exact allowed hosts: registry.npmjs.org, auth.openai.com, chatgpt.com and api.openai.com. No wildcard, Shopify or email destination is allowed. Additional provider redirect hosts require review; do not widen the policy to hide an unexplained timeout.
 
-SDK exec timeouts do not terminate container commands. The fixed-command adapter attempts to destroy the sandbox after an execution exception and reports whether cleanup succeeded. [Command documentation](https://developers.cloudflare.com/sandbox/api/commands/).
+The registry diagnostic makes a fixed HTTPS request before install and reports an allowlisted status/error only. npm retries are disabled and its fetch timeout is bounded. SDK command timeouts do not themselves terminate commands, so execution exceptions attempt sandbox destruction and report whether cleanup is confirmed. Capacity and timeouts are not a hard billing cap.
 
-## Validation and release steps
+## Validation and remaining work
 
-Executed locally:
+The final September candidate recorded 22 component tests, typecheck, dry-run builds and independent offline reviews. These use synthetic ports or app-server streams. They establish neither real hosted authentication nor local Miniflare/workerd execution. Hosted Node/Python checks are separate live evidence. No fresh runtime test was run for the October documentation update.
+
+After the user authorizes resumed work, reinstall with the committed lockfile on the preservation branch. Offline component commands are:
 
 ```sh
-npm install --ignore-scripts --no-audit --no-fund
+cd hosted-runtime
+npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
-./node_modules/.bin/wrangler deploy --dry-run --outdir .test-build/worker
 ```
 
-Typecheck and 15 component tests passed. The Wrangler dry run built the Worker with the public image configuration and uploaded nothing. Tests cover access control, input rejection, fixed dispatch, failed execution, timeout cleanup, response filtering, protocol initialization, unsupported RPC methods, idempotent device start and unauthenticated usage rejection. No local Codex authentication or real container command ran.
-
-After independent review, the integration owner can provision the dedicated token securely and select an authorized route. `workers_dev: false` and `preview_urls: false` deliberately leave this candidate without a public endpoint until routing is explicitly chosen. Do not merge this standalone migration list over the existing factory migration history.
-
-The owner should run bootstrap, confirm all three check flags, start device auth, display only the verification URL/code, let the user finish in the permitted account, then check auth status and rate limits. Preserve null usage windows as unknown. A successful auth status does not prove a coding turn works.
-
-## Unfinished interfaces
-
-Ephemeral app-server credentials DO NOT authenticate a separate `codex exec` subprocess. Future coding must use the same resident app-server connection or a separately reviewed credential mechanism. This candidate exposes no thread or turn method. No hosted product build has been proven.
-
-Durable auth persistence remains unimplemented. Proposed design: a trusted host-side component retains sole access to a dedicated encryption key; encrypt credential state with authenticated encryption before writing a dedicated R2 object; bind ciphertext to account/runtime/version metadata; implement rotation, revocation and single-writer restore; never grant untrusted project code access to keys or credential plaintext. R2 storage encryption alone does not satisfy this boundary. Ephemeral mode intentionally has no export path, so adopting durable persistence needs a separate credential lifecycle design and security review. Do not add auth.json download, cleartext R2, mounted secret files in a coding workspace or desktop cache copying as a shortcut.
-
-Container billing requires Workers Paid eligibility. No plan or billing setting was inspected or changed. Container memory/disk/CPU, Workers, Durable Objects and logs can incur costs. [Pricing](https://developers.cloudflare.com/containers/platform/pricing/).
-
-## Scope and ownership
-
-Files remain only in this assigned prototype folder. Master chat and its designated coordinator own review/integration. No source/context checkout was edited. No deployment, provisioning, secret mutation, live login, model inference, Shopify access or email access occurred. Pending skills were not used.
-
-Shared weekly baseline is 14%, latest observed 27%, reset 1790698809. Warning above 24% was already issued by the owner; pause is 34%. Account-wide change includes concurrent work and is not attributed to this prototype. Task tokens are unavailable. One implementation/check pass was completed; independent review is pending.
+Future Worker changes additionally require compatible pinned Miniflare/workerd tests with actual input contracts and external services mocked or disabled, before deployment. Report specific unsupported local-runtime features rather than claiming a pass. A dry run alone is not that runtime validation. The next implementation boundary is the pending networking repair decision, followed by real install/auth/restart/usage checks and independently reviewed coding adapters.

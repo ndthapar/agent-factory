@@ -1,0 +1,54 @@
+{
+  "id": "job",
+  "fingerprint": "25aebd9101f281984bffa94d9156d30a66454ad6237c6232ea196d5de57261f1",
+  "base": "9bcab7296eeb3ad232da725d57198fb9b02c769b",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmpac3kfnis/evidence/job/checkout",
+  "state": "failed",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115564.301343
+    },
+    {
+      "state": "prepared",
+      "at": 1789115564.323749
+    },
+    {
+      "state": "working",
+      "at": 1789115564.3239832
+    },
+    {
+      "state": "verifying",
+      "at": 1789115564.3721988
+    },
+    {
+      "state": "failed",
+      "at": 1789115564.378647
+    }
+  ],
+  "checks": [],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65912,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "pass"
+    ],
+    "evidence": "attempt-0/worker",
+    "exit": 0
+  },
+  "changed_files": [],
+  "reason": "No deliverable or edits outside allowed files",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  }
+}

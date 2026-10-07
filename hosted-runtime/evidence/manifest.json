@@ -1,0 +1,65 @@
+{
+  "status": "frozen_for_independent_review",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "b3020e6afdad28ba5d834d15593862827762783c018a0287cd4661c0fad6b04f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f2bfd2d91274917126df3d28f07bab0ef01bfd37d41b8cd22e8b905ca8291d7f"
+    },
+    {
+      "path": "evidence/image-metadata.json",
+      "sha256": "c87cf802e8b5e558f8819b50412bf809831cd7c15a8200dcc6ffedb2995ebe3c"
+    },
+    {
+      "path": "evidence/validation.json",
+      "sha256": "6e146e5423c3ae3e291a0289b4eaf0012cd3a955e12a01a820e2b87ac8b3c419"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "4940fc6cba96354618ab1f68860b6fef3d4c7eeac05bf40f16388ede77a84f45"
+    },
+    {
+      "path": "package.json",
+      "sha256": "27cbb232e6c0a8195df9c2dbdbc146295c901bb0562ed1f3192108574c811418"
+    },
+    {
+      "path": "runtime/bridge.mjs",
+      "sha256": "f7debc924c9a97c914a5bd7ca7da88cf2765e89cd532024cdf2c57488f58cb0d"
+    },
+    {
+      "path": "src/assets.d.ts",
+      "sha256": "ea586377d86e4d2e00cdc652cfef1f644eda8f8ed13e00efbca66636d7258b10"
+    },
+    {
+      "path": "src/core.ts",
+      "sha256": "8ea6a46b291b8d970ab4f38abd3110edbe3e4f646b517ad3ad0174c94212abba"
+    },
+    {
+      "path": "src/index.ts",
+      "sha256": "07e84ac19852bdfea39ac68192c55f57786c2d7fa265f493bb356a58ca5be223"
+    },
+    {
+      "path": "test/bridge.test.mjs",
+      "sha256": "97a4669b31a458e6fce8c16e29607de46ae95b1beb0efb28946f14a2c103b680"
+    },
+    {
+      "path": "test/core.test.ts",
+      "sha256": "65c5a9e387beff59b9aed657da2318ca6653bd5377595126ef08651d29a9a038"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "e0d48037c19c99369535fc4a7b145324b39f4fce3e91cef258b287949974eb38"
+    },
+    {
+      "path": "tsconfig.test.json",
+      "sha256": "2f44edce23e9469b1d8e053ca4add6fdfeac153180c4a803d6f1215eac0d0780"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha256": "90ecb741286dd0ac6444235d3df3a2be1ef785be9370b54a191b240a2ef3c5bc"
+    }
+  ]
+}

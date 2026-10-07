@@ -1,0 +1,217 @@
+{
+  "id": "taxonomy-validation",
+  "fingerprint": "1ffe4ab82a2c2e1052eeafcecd985206cd826cf8bacbdd94c4d50f2dff31f977",
+  "base": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "checkout": "/Users/neelwork/Documents/Codex/agent-factory-work/jobs/taxonomy-validation/checkout",
+  "state": "verified",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115179.159277
+    },
+    {
+      "state": "prepared",
+      "at": 1789115179.193162
+    },
+    {
+      "state": "working",
+      "at": 1789115179.193423
+    },
+    {
+      "state": "verifying",
+      "at": 1789115251.034896
+    },
+    {
+      "state": "reviewing",
+      "at": 1789115253.507026
+    },
+    {
+      "state": "verified",
+      "at": 1789115283.2323258
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0,
+      "output": "attempt-0/check-0"
+    },
+    {
+      "args": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit": 0,
+      "output": "attempt-0/check-1"
+    },
+    {
+      "args": [
+        "npm",
+        "test"
+      ],
+      "exit": 0,
+      "output": "attempt-0/check-2"
+    }
+  ],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {
+    "AGENTS.md": "776c87a220be5598e86f4dc1297c7352eab4740c5f321c5f036b45ac908dc82c",
+    "tests/taxonomyRequest.test.ts": "94af82e8fbd545883c273b0ad7223d1dd0231fbac28ece50575dda7ca056e552",
+    "src/data/taxonomy.json": "ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825",
+    "tsconfig.json": "285faacaca227952142bcf3c5fd3ccc3303ae237d673aa5bb5848c16aad0f27b"
+  },
+  "initial": {
+    ".github/workflows/ci.yml": "a2a8dfc7b1d7d61077e9ca5ac886e36abf455ee1848ca8070da3899c3c6b4eb4:420",
+    ".gitignore": "c876b5d0ae0f8f6b273abc614e318410d0d15be773aeaa53c1949bb8bd2c9a60:420",
+    ".prettierrc": "17182153c3c918d4c0d3612ad1b6500e6408bdd6b488e29e451ab27f2087891a:420",
+    "AGENTS.md": "776c87a220be5598e86f4dc1297c7352eab4740c5f321c5f036b45ac908dc82c:420",
+    "README.md": "3acf20eb025feddd97065d08fa131d1857da218556f5e84cf65c268fdf1c654f:420",
+    "eslint.config.js": "61de7d5b26cef2000476d7f18b948dc4d6ed08a56b91e1edd72981b58b52df19:420",
+    "package-lock.json": "198cbf4520bac50c1a9720b9ed229934a6a7c7149d6c7cdb9d3b346eb32d5d0d:420",
+    "package.json": "244b1bf72e00835a9f815f552181be4e4d4b63471a3e157a728406c49c95a596:420",
+    "schema.snapshot.sql": "015cac7c073edfea1c17d4269b8de77720bbf5ed7f993e6db5f4e6a328b539b8:420",
+    "scripts/introspect.mjs": "37fdf0d74d93a3020306ab7fbf8e8a660064b22aab27c27b2b334310dfc98003:493",
+    "sql/fix-model-ids.sql": "38e9b6c121e33ea14814f0a5b8f27bf7b35b65c15a83c8fa849690ecce65bdda:420",
+    "sql/seed-after-deploy.sql": "47f3f1130a09ea5d3194fff46dffe7e523f6eb7695cf678fc3a8798bf9a60275:420",
+    "src/agents/FactoryAgent.ts": "3c9ce0443b3daa4bbcbf652f0d80dceeb57e0402a6b7f1ddd6e7fc862bc7409b:420",
+    "src/data/taxonomy.json": "ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825:420",
+    "src/index.ts": "fc3a6caf6b430285133fd87db638c76a92d0298eed999ee274c56905f317a616:420",
+    "src/lib/agentHealth.ts": "196fcd0411e2e0f3869cae925edddde05bf13ed05525ebb9923c7f69c8c7039c:420",
+    "src/lib/events.ts": "7ccc19685ba3d1732fdb284d82d72ea0856e802923b6f9ce380043b9d8743ecc:420",
+    "src/lib/facts.ts": "20fe3c3ea52cb77ecc2e0e6d78aa734596944ffc7430b1ff72b3433ad7f2d2cf:420",
+    "src/lib/lease.ts": "02f4b8e96e6f7709a1d1dd6dcd74b21c626fd3a634ed126ed35cd98f19f957b3:420",
+    "src/lib/prompt.ts": "acde382b7d79511fb3aa43f64182831e3e2b5a9a7716a5afe6f7f5dda062a5a1:420",
+    "src/lib/providers/anthropic.ts": "c81868c117e2ddf1685c24df313d1cb1aa63db05cd2ba49b43787499bfebd244:420",
+    "src/lib/providers/google.ts": "de6398202fed42715898eb92bb93118fc3ad950bf10b354aea0ec3709b15009a:420",
+    "src/lib/providers/openai.ts": "2062694038d8956836fe5b029c8edffac958f3706735bf7e7622eb1b3d052a0e:420",
+    "src/lib/providers/types.ts": "76de01c4b39bbd221cf608d86d5cf7c9111e0799c785b7ce17035c5f78bbe1fe:420",
+    "src/lib/providers/workersai.ts": "65975372af5113f4ca43bfd83fb232b71c5297e1ff8e3a20945e34e865aeaa94:420",
+    "src/lib/readout.ts": "d7095ce88d99726e03a9aaf055ab3ed6570c11c80c421b6a337d37bded00ad62:420",
+    "src/lib/review.ts": "35677eed0eac36949d380b1e706228d230993c88c45e0076765d953de217dac4:420",
+    "src/lib/router.ts": "357f6aa94c9dbf6074fda964902160aa990f24ddce2374acdf580f5025c7a12b:420",
+    "src/lib/sql.ts": "3d7c3f9321f5ae7525175d8ffa9f446e4879675b61c71c9ca9145a35fb2ec1fe:420",
+    "src/lib/usage.ts": "5f9c9767208502892a12f7709a85772384204db79b3d96c4c16f8d10a4288dcc:420",
+    "src/types/control-plane.ts": "034d4bbccb40dd713dfdd1e8a5e7ff26e31027ae0317d0a7e20b08c69cc4edb9:420",
+    "src/types/env.ts": "3d5613555611ede7882bbb325172c5e161a9a36ca68534f0738fd1d2134f89ce:420",
+    "src/workflows/controller.ts": "ead82bd9f31f72c9519afae9a921d34e064fe1d318dca9cd7327f9df69b0c458:420",
+    "tests/agentHealth.test.ts": "f0edf7a4b1ddd1e7ebead60494cc250831cf026ae935e2b36957e5be492b2faa:420",
+    "tests/controller.test.ts": "369afd470a9688485c986f0b1745962b1b906d97e9bf55de944a62de399e6c25:420",
+    "tests/fakeD1.ts": "d0245d72e5212bee19ca49eebf368f1658e2d48fa7c11b278321a7f0a8307abc:420",
+    "tests/guards.ts": "5b949c0d9480cb669e47fd22db26e95fdbd546758eecf32b59b3ca3433b3bffc:420",
+    "tests/lease.test.ts": "6c6f49ede7009bead2d5d5d764b8b377183a1ea064c3331b21c822732ce2fcdf:420",
+    "tests/prompt.test.ts": "24761a61f190639c861d1688fb067e6e9178947972030405dbee77ed05478857:420",
+    "tests/review.test.ts": "761704f362d0af034cfc0ebc04497858ac3a51a8daccb2eba966fc9c32a7f334:420",
+    "tests/router.test.ts": "91118bd473bb35c803c65c2bbd51233215221850787673104a5692a97288c927:420",
+    "tests/runCompletion.test.ts": "c4256668e05f8be595abd9897cc2fa26b4b79513bef80311e3bf3a95121546f7:420",
+    "tests/sql.test.ts": "105b877c7dd119d180ce7034e3579072e5d417cc3f667bb012102e9fc1f714ae:420",
+    "tests/taxonomyRequest.test.ts": "94af82e8fbd545883c273b0ad7223d1dd0231fbac28ece50575dda7ca056e552:420",
+    "tests/usage.test.ts": "1118303255b5fc80ed6d10bec99ca8f65cbd16201811e7a8a0a48702d10a597e:420",
+    "tests/workersai.test.ts": "1cb9a2a1e713e8fa32108dc61d5d04385ba3b86eddea3646b29c9e76119749c7:420",
+    "tsconfig.json": "285faacaca227952142bcf3c5fd3ccc3303ae237d673aa5bb5848c16aad0f27b:420",
+    "vitest.config.ts": "9383a5197893fe65fb9e9ced63eb32bd0c8d5bbeffe1cf0ad57c40c7038430c2:420",
+    "wrangler.jsonc": "814ed5e527f2fe024673ad7587b5291174eb60428718ef97fcd268b04fdca1ec:420"
+  },
+  "process": {
+    "pid": 64567,
+    "command": [
+      "codex",
+      "exec",
+      "-s",
+      "read-only",
+      "-c",
+      "approval_policy=\"never\"",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/Users/neelwork/Documents/Codex/agent-factory-work/jobs/taxonomy-validation/attempt-0/review-schema.json",
+      "-o",
+      "/Users/neelwork/Documents/Codex/agent-factory-work/jobs/taxonomy-validation/attempt-0/review.json",
+      "-"
+    ],
+    "evidence": "attempt-0/reviewer",
+    "exit": 0
+  },
+  "changed_files": [
+    "src/index.ts",
+    "src/lib/request.ts",
+    "src/types/env.ts"
+  ],
+  "patch_sha256": "a44b2b518b990aa84df83065177121dfbeb91b333ed38340e4c099a19461e256",
+  "candidate": {
+    ".github/workflows/ci.yml": "a2a8dfc7b1d7d61077e9ca5ac886e36abf455ee1848ca8070da3899c3c6b4eb4:420",
+    ".gitignore": "c876b5d0ae0f8f6b273abc614e318410d0d15be773aeaa53c1949bb8bd2c9a60:420",
+    ".prettierrc": "17182153c3c918d4c0d3612ad1b6500e6408bdd6b488e29e451ab27f2087891a:420",
+    "AGENTS.md": "776c87a220be5598e86f4dc1297c7352eab4740c5f321c5f036b45ac908dc82c:420",
+    "README.md": "3acf20eb025feddd97065d08fa131d1857da218556f5e84cf65c268fdf1c654f:420",
+    "eslint.config.js": "61de7d5b26cef2000476d7f18b948dc4d6ed08a56b91e1edd72981b58b52df19:420",
+    "package-lock.json": "198cbf4520bac50c1a9720b9ed229934a6a7c7149d6c7cdb9d3b346eb32d5d0d:420",
+    "package.json": "244b1bf72e00835a9f815f552181be4e4d4b63471a3e157a728406c49c95a596:420",
+    "schema.snapshot.sql": "015cac7c073edfea1c17d4269b8de77720bbf5ed7f993e6db5f4e6a328b539b8:420",
+    "scripts/introspect.mjs": "37fdf0d74d93a3020306ab7fbf8e8a660064b22aab27c27b2b334310dfc98003:493",
+    "sql/fix-model-ids.sql": "38e9b6c121e33ea14814f0a5b8f27bf7b35b65c15a83c8fa849690ecce65bdda:420",
+    "sql/seed-after-deploy.sql": "47f3f1130a09ea5d3194fff46dffe7e523f6eb7695cf678fc3a8798bf9a60275:420",
+    "src/agents/FactoryAgent.ts": "3c9ce0443b3daa4bbcbf652f0d80dceeb57e0402a6b7f1ddd6e7fc862bc7409b:420",
+    "src/data/taxonomy.json": "ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825:420",
+    "src/index.ts": "e065eae97d03a0589a04c41c10def81523b5dea7977a9f0851f0a2b769074026:420",
+    "src/lib/agentHealth.ts": "196fcd0411e2e0f3869cae925edddde05bf13ed05525ebb9923c7f69c8c7039c:420",
+    "src/lib/events.ts": "7ccc19685ba3d1732fdb284d82d72ea0856e802923b6f9ce380043b9d8743ecc:420",
+    "src/lib/facts.ts": "20fe3c3ea52cb77ecc2e0e6d78aa734596944ffc7430b1ff72b3433ad7f2d2cf:420",
+    "src/lib/lease.ts": "02f4b8e96e6f7709a1d1dd6dcd74b21c626fd3a634ed126ed35cd98f19f957b3:420",
+    "src/lib/prompt.ts": "acde382b7d79511fb3aa43f64182831e3e2b5a9a7716a5afe6f7f5dda062a5a1:420",
+    "src/lib/providers/anthropic.ts": "c81868c117e2ddf1685c24df313d1cb1aa63db05cd2ba49b43787499bfebd244:420",
+    "src/lib/providers/google.ts": "de6398202fed42715898eb92bb93118fc3ad950bf10b354aea0ec3709b15009a:420",
+    "src/lib/providers/openai.ts": "2062694038d8956836fe5b029c8edffac958f3706735bf7e7622eb1b3d052a0e:420",
+    "src/lib/providers/types.ts": "76de01c4b39bbd221cf608d86d5cf7c9111e0799c785b7ce17035c5f78bbe1fe:420",
+    "src/lib/providers/workersai.ts": "65975372af5113f4ca43bfd83fb232b71c5297e1ff8e3a20945e34e865aeaa94:420",
+    "src/lib/readout.ts": "d7095ce88d99726e03a9aaf055ab3ed6570c11c80c421b6a337d37bded00ad62:420",
+    "src/lib/request.ts": "9c04529052f434dde7aae258100ceee11284423559a885e865817d535610954b:420",
+    "src/lib/review.ts": "35677eed0eac36949d380b1e706228d230993c88c45e0076765d953de217dac4:420",
+    "src/lib/router.ts": "357f6aa94c9dbf6074fda964902160aa990f24ddce2374acdf580f5025c7a12b:420",
+    "src/lib/sql.ts": "3d7c3f9321f5ae7525175d8ffa9f446e4879675b61c71c9ca9145a35fb2ec1fe:420",
+    "src/lib/usage.ts": "5f9c9767208502892a12f7709a85772384204db79b3d96c4c16f8d10a4288dcc:420",
+    "src/types/control-plane.ts": "034d4bbccb40dd713dfdd1e8a5e7ff26e31027ae0317d0a7e20b08c69cc4edb9:420",
+    "src/types/env.ts": "4dd3df6de10d903922741da5808bf0fdfdce48da22113cc2753e563cfa7b55f7:420",
+    "src/workflows/controller.ts": "ead82bd9f31f72c9519afae9a921d34e064fe1d318dca9cd7327f9df69b0c458:420",
+    "tests/agentHealth.test.ts": "f0edf7a4b1ddd1e7ebead60494cc250831cf026ae935e2b36957e5be492b2faa:420",
+    "tests/controller.test.ts": "369afd470a9688485c986f0b1745962b1b906d97e9bf55de944a62de399e6c25:420",
+    "tests/fakeD1.ts": "d0245d72e5212bee19ca49eebf368f1658e2d48fa7c11b278321a7f0a8307abc:420",
+    "tests/guards.ts": "5b949c0d9480cb669e47fd22db26e95fdbd546758eecf32b59b3ca3433b3bffc:420",
+    "tests/lease.test.ts": "6c6f49ede7009bead2d5d5d764b8b377183a1ea064c3331b21c822732ce2fcdf:420",
+    "tests/prompt.test.ts": "24761a61f190639c861d1688fb067e6e9178947972030405dbee77ed05478857:420",
+    "tests/review.test.ts": "761704f362d0af034cfc0ebc04497858ac3a51a8daccb2eba966fc9c32a7f334:420",
+    "tests/router.test.ts": "91118bd473bb35c803c65c2bbd51233215221850787673104a5692a97288c927:420",
+    "tests/runCompletion.test.ts": "c4256668e05f8be595abd9897cc2fa26b4b79513bef80311e3bf3a95121546f7:420",
+    "tests/sql.test.ts": "105b877c7dd119d180ce7034e3579072e5d417cc3f667bb012102e9fc1f714ae:420",
+    "tests/taxonomyRequest.test.ts": "94af82e8fbd545883c273b0ad7223d1dd0231fbac28ece50575dda7ca056e552:420",
+    "tests/usage.test.ts": "1118303255b5fc80ed6d10bec99ca8f65cbd16201811e7a8a0a48702d10a597e:420",
+    "tests/workersai.test.ts": "1cb9a2a1e713e8fa32108dc61d5d04385ba3b86eddea3646b29c9e76119749c7:420",
+    "tsconfig.json": "285faacaca227952142bcf3c5fd3ccc3303ae237d673aa5bb5848c16aad0f27b:420",
+    "vitest.config.ts": "9383a5197893fe65fb9e9ced63eb32bd0c8d5bbeffe1cf0ad57c40c7038430c2:420",
+    "wrangler.jsonc": "814ed5e527f2fe024673ad7587b5291174eb60428718ef97fcd268b04fdca1ec:420"
+  },
+  "review": {
+    "verdict": "approved",
+    "findings": []
+  },
+  "artifacts": {
+    "attempt-0/reviewer.stderr": "e5d21311910dc7bd7b6c5253b5a8fb134ede2ca28121f0a760ff4c3d6d044fc3",
+    "attempt-0/check-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/candidate.patch": "a44b2b518b990aa84df83065177121dfbeb91b333ed38340e4c099a19461e256",
+    "attempt-0/check-1.stdout": "a358920d625bfcb6420a87a3000ec4851a7cb5ac72ce807bb5dd86be73502399",
+    "attempt-0/reviewer.stdout": "0c4105a8d42e58e41c8806dcadfd017fee1cd018eea27c16cd73deeaba01e7eb",
+    "attempt-0/check-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/worker.stdout": "9790ddd2422c5387ad232e38951cbb4512595f4fa3a3760ae8042d43671ee089",
+    "attempt-0/check-0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/review-schema.json": "e3831e3c240dd6d89ceff1abb7a7345e3c46c7ff3d02d9fba7c04bb14c43a7f4",
+    "attempt-0/worker.stderr": "ab83a0795c9218b185222230515e2e7528b447018769184f851e7845b72cc5f5",
+    "attempt-0/review.json": "e7dea117de885c52033e23b2d27eb9cdeec41baf56d5c987593d883dab020cef",
+    "attempt-0/check-0.stdout": "d7a053b0c38776d3c3a2ea14557047e716477116a8b42d333fae346280f4031e",
+    "attempt-0/check-2.stdout": "fd9bce50337814ac1c3bc8f531269e4914a8f66113346326359841d6899c0b3d"
+  },
+  "reason": "Actual allowed patch, unchanged candidate, trusted checks and independent review passed"
+}

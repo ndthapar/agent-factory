@@ -1,0 +1,22 @@
+[
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/hosted-review-cycle-1/review/independent-review.md",
+    "destination": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-23/hosted-review-cycle-1.md",
+    "sha256": "12aa51a3e412234c604c3987b6b08ff848e109ea4c4a0af6d4e9907ad83adecc"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/hosted-review-cycle-2/review/independent-review.md",
+    "destination": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-23/hosted-review-cycle-2.md",
+    "sha256": "4c0f09daa73a5a27cb553c7cd2244c8a3450c2b31093bf6e84959799e935eeaf"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/hosted-install-repair-1/review/independent-review.md",
+    "destination": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-23/hosted-install-repair-1.md",
+    "sha256": "f80dfff0c9f9e9fee5d00240434eb4d8e1a4415611a6e4b2f9d06cda0abc6898"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/hosted-install-repair-2/review/independent-review.md",
+    "destination": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-23/hosted-install-repair-2.md",
+    "sha256": "af5232adec39fefa51df559da2f6bc20b2081527edb57f4b8786464d0532e105"
+  }
+]

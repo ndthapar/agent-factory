@@ -1,5 +1,7 @@
 # Offline task preparation
 
+Current location, 7 October 2026: this feature is preserved on `codex/preserved-implementation-2026-10-07`. It is not part of the September 11 application baseline on `main`. Read [current status](CURRENT_STATUS_AND_NEXT_STEPS.md) and [device handoff](DEVICE_HANDOFF.md) before execution. Test results below are dated evidence, not October reruns.
+
 Prepare one already-scoped task without hand-formatting the job JSON. The integration owner or session assistant writes the goal, task brief and acceptance criteria as ordinary UTF-8 text files, then supplies explicit scope and an operator-owned policy. This command does not decompose a broad goal, choose models, call a provider, submit a job or execute a coding assignment.
 
 ```sh
