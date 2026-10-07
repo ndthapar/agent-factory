@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"path\": \"Cloudflare connector standard fetch; no credential, proxy override or header spoofing\",\n  \"checks\": [\n    {\n      \"path\": \"/health\",\n      \"status\": 403,\n      \"body\": \"Forbidden: requests to agent-factory.ndthapar.workers.dev are not allowed\"\n    },\n    {\n      \"path\": \"/tasks?project_id=agent-mesh&category_id=0.0&taxonomy_version=swe-qa-pro-2603.16124v1\",\n      \"status\": 403,\n      \"body\": \"Forbidden: requests to agent-factory.ndthapar.workers.dev are not allowed\"\n    }\n  ]\n}"
+    }
+  ]
+}

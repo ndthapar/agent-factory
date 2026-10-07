@@ -1,0 +1,91 @@
+
+> agent-factory@0.1.0 test
+> vitest run --run tests/taxonomyRequest.test.ts
+
+
+ RUN  v5.0.0 /private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/agent-factory-checkout-preflight-vt__mpsw/checkout
+
+ ❯ tests/taxonomyRequest.test.ts (25 tests | 20 failed) 26ms
+   ❯ fixed request acceptance (25)
+     × rejects null body before writes or dispatch 3ms
+     × rejects number project before writes or dispatch 1ms
+     × rejects blank goal before writes or dispatch 0ms
+     × rejects object goal before writes or dispatch 0ms
+     × rejects null task before writes or dispatch 0ms
+     × rejects blank brief before writes or dispatch 0ms
+     × rejects numeric brief before writes or dispatch 0ms
+     × rejects bad scope type before writes or dispatch 0ms
+     × rejects bad budget before writes or dispatch 0ms
+     × rejects unsupported role before writes or dispatch 0ms
+     × rejects unapproved project before writes or dispatch 0ms
+     × rejects unknown label before writes or dispatch 0ms
+     × rejects bad taxonomy version before writes or dispatch 0ms
+     × rejects missing taxonomy in v1 before writes or dispatch 0ms
+     × rejects empty labeled before writes or dispatch 0ms
+     × rejects unmapped with labels before writes or dispatch 0ms
+     × rejects nonarray labels before writes or dispatch 0ms
+     × rejects unsupported contract before writes or dispatch 0ms
+     × rejects second invalid task before writes or dispatch 0ms
+     × fails closed for absent approved configuration 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects null body before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects null task before writes or dispatch
+AssertionError: expected [ 400, 403 ] to include 500
+ ❯ tests/taxonomyRequest.test.ts:52:24
+     50|   it.each(invalid)('rejects %s before writes or dispatch', async (_nam…
+     51|     const { response, writes, create } = await submit(body);
+     52|     expect([400, 403]).toContain(response.status); expect(writes).toEq…
+       |                        ^
+     53|   });
+     54|   it('fails closed for absent approved configuration', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects number project before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects blank goal before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects object goal before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects blank brief before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects numeric brief before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects bad scope type before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects bad budget before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects unsupported role before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects unapproved project before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects unknown label before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects bad taxonomy version before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects missing taxonomy in v1 before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects empty labeled before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects unmapped with labels before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects nonarray labels before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects unsupported contract before writes or dispatch
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > rejects second invalid task before writes or dispatch
+AssertionError: expected [ 400, 403 ] to include 200
+ ❯ tests/taxonomyRequest.test.ts:52:24
+     50|   it.each(invalid)('rejects %s before writes or dispatch', async (_nam…
+     51|     const { response, writes, create } = await submit(body);
+     52|     expect([400, 403]).toContain(response.status); expect(writes).toEq…
+       |                        ^
+     53|   });
+     54|   it('fails closed for absent approved configuration', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  tests/taxonomyRequest.test.ts > fixed request acceptance > fails closed for absent approved configuration
+AssertionError: expected 200 to be greater than or equal to 400
+ ❯ tests/taxonomyRequest.test.ts:56:29
+     54|   it('fails closed for absent approved configuration', async () => {
+     55|     const { response, writes, create } = await submit(valid(), {});
+     56|     expect(response.status).toBeGreaterThanOrEqual(400); expect(writes…
+       |                             ^
+     57|   });
+     58| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  20 failed | 5 passed (25)
+   Start at  04:23:11
+   Duration  208ms (transform 54%, tests 28%, import 14%, worker 3%)
+

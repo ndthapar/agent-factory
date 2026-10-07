@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: Cloudflare API error: 10057: inherit binding 'AGENT' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'AI' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'AI_GATEWAY_BASE' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'ARTIFACTS' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'BROWSER' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'CONTROLLER' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'CONTROL_DB' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'FACTORY_ADMIN_TOKEN' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'REPORT_EMAIL' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API, 10057: inherit binding 'TOKEN_METRICS' is invalid: 'version_id' value '70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7' is invalid, only the literal 'latest' is supported by this API"
+    }
+  ],
+  "isError": true
+}

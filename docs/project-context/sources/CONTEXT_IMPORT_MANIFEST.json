@@ -1,0 +1,339 @@
+{
+  "imported_at": "2026-09-11T07:04:37.721919+00:00",
+  "source_task_title": "Cloudflare architect",
+  "source_task_id": "01a0856d-4bc2-7b62-bc06-20a46379759e",
+  "destination": "/Users/neelwork/Documents/ChatGPT/agent factory",
+  "scope": "Local context consolidation only; no live resource validation or publication.",
+  "copies": [
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/AGENTS.md",
+      "destination": "sources/prior-context/ORIGINAL_AGENT_RULES.md",
+      "sha256": "33c78bdc8eced5c2bf21246e76b0cbf57a28433f7f1141e35b507eb86327a284",
+      "bytes": 14686
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/README.md",
+      "destination": "sources/prior-context/README.md",
+      "sha256": "8ae78ba984bd44afd52347b0f446c3b08cee12d959cb48984243504ff92f0013",
+      "bytes": 2817
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/ARCHITECTURE.md",
+      "destination": "docs/ARCHITECTURE.md",
+      "sha256": "c294157a335d30c438e4b9954ad0161b6aaf564908847b491235175cdf4103ec",
+      "bytes": 10447
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/CONVERSATION_CONTEXT.md",
+      "destination": "docs/CONVERSATION_CONTEXT.md",
+      "sha256": "d7743c7fcafd98bb59e64e5cce23e353de6470a5c4061bc1ee902c1135fce7d2",
+      "bytes": 10046
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/GROUND_TRUTH_CATALOG.md",
+      "destination": "docs/GROUND_TRUTH_CATALOG.md",
+      "sha256": "c065e0eaffba14f520cf1eaaeabd7fc10e6221b9d0087fafaf9c602235fdf064",
+      "bytes": 6830
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/PROJECT_MEMORY.md",
+      "destination": "docs/ARCHITECT_HANDOFF_2026-09-11.md",
+      "sha256": "abb97732f4f9c25421dc6a4eea6e81fd21f9bef3a4ce5393cedc9573aac54792",
+      "bytes": 8192
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/SKILLS_AND_MEMORY.md",
+      "destination": "docs/SKILLS_AND_MEMORY.md",
+      "sha256": "f240596c9c13f5afae245049a49b25f4480cc8df83ffd24ac773f1a14839995c",
+      "bytes": 7984
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/COPY_MANIFEST.json",
+      "destination": "evidence/2026-09-11/COPY_MANIFEST.json",
+      "sha256": "75ac39129f57ffead3ffcf5a0e453ae004bc92cf6d6f3b58f13f8fdad692bca7",
+      "bytes": 9779
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/agent-factory-failure-status-verification.md",
+      "destination": "evidence/2026-09-11/agent-factory-failure-status-verification.md",
+      "sha256": "1656307f74b617079a1220ddca5e191aef243ebad499a3c7ddb6b35317c8984e",
+      "bytes": 1698
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/agent-factory-release-2026-09-11.json",
+      "destination": "evidence/2026-09-11/agent-factory-release-2026-09-11.json",
+      "sha256": "0b08b9c51f9859250faf9045be4d51c5a06e3ef7356c3201780007fd2d6fa1e7",
+      "bytes": 5082
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/ASSESSMENT.md",
+      "destination": "evidence/2026-09-11/audit/ASSESSMENT.md",
+      "sha256": "74123089776dab43f9dc149bd2a216cc6cb2805ab6d4ee888d0143bcb828cb77",
+      "bytes": 15216
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/SHA256_MANIFEST.json",
+      "destination": "evidence/2026-09-11/audit/SHA256_MANIFEST.json",
+      "sha256": "cb8585017a8f7ca21c418b1376443131c9894791183c0953000730d537d4ce9b",
+      "bytes": 2807
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/cloudflare-resource-inventory.json",
+      "destination": "evidence/2026-09-11/audit/evidence/cloudflare-resource-inventory.json",
+      "sha256": "ed691d374f9598f04200db08ed686885dc0a456f0a5f2239e70692cd64dd65a0",
+      "bytes": 4847
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/database-counts.json",
+      "destination": "evidence/2026-09-11/audit/evidence/database-counts.json",
+      "sha256": "779d163e5e258ca4a511bb6ed0d3d6926493c0d41162a1fc712f0e8a2e3ebfe7",
+      "bytes": 1728
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/database-records.json",
+      "destination": "evidence/2026-09-11/audit/evidence/database-records.json",
+      "sha256": "7b4df112237bbf620bbc399b74380242116252b2eda91930b8dd3a7cd8a0c622",
+      "bytes": 10067
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/database-routing-schema.json",
+      "destination": "evidence/2026-09-11/audit/evidence/database-routing-schema.json",
+      "sha256": "7cc2f29564d111e1f4b2d5b321f447459c1234525495a020a1cdc7a5b81a6f88",
+      "bytes": 4309
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/deployed-code-scan.json",
+      "destination": "evidence/2026-09-11/audit/evidence/deployed-code-scan.json",
+      "sha256": "8b28d088fd368eb8ddb6faaa2826b6578ab60be4f91c9492b9053989ab033b8a",
+      "bytes": 1884
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/deployed-core-sections.json",
+      "destination": "evidence/2026-09-11/audit/evidence/deployed-core-sections.json",
+      "sha256": "12e40a8d9495c4b420804fa144966175796ed240c42c5278bf306a977aa3b16a",
+      "bytes": 17987
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/deployed-review-tail.json",
+      "destination": "evidence/2026-09-11/audit/evidence/deployed-review-tail.json",
+      "sha256": "5c44efefb32d003e297ccad2d38c48ecf0b8cea71ab1f7a8d6e20c60e639b369",
+      "bytes": 2117
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/deployed-version.json",
+      "destination": "evidence/2026-09-11/audit/evidence/deployed-version.json",
+      "sha256": "9c2bf18b7578a63aa73d914007996b5a298a3d614539cb3f4b97f436c0cf1f67",
+      "bytes": 967
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/extra-resources.json",
+      "destination": "evidence/2026-09-11/audit/evidence/extra-resources.json",
+      "sha256": "410021aa44cd1f2452e58c3732ef4b5ee917ddcd91379931604c06ec8dea904b",
+      "bytes": 154
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/github-state.json",
+      "destination": "evidence/2026-09-11/audit/evidence/github-state.json",
+      "sha256": "129a604db370692db924bca0cca6707de936c46e77db896f1c14b579745f85b8",
+      "bytes": 1689
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/grounding-verification-result.json",
+      "destination": "evidence/2026-09-11/audit/evidence/grounding-verification-result.json",
+      "sha256": "511f187f92ee4c17d2e7d5b62475ce3c19971ef8db39b7a932b51773fb874998",
+      "bytes": 367
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/http-probes.json",
+      "destination": "evidence/2026-09-11/audit/evidence/http-probes.json",
+      "sha256": "c8c797c2b91feef147b6cfff54250ffa0f00becd4737384313a51498a4abb093",
+      "bytes": 516
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/live-settings-deployments.json",
+      "destination": "evidence/2026-09-11/audit/evidence/live-settings-deployments.json",
+      "sha256": "8b318480d4689be99f12a93d9a4ead975d27408e6c17d35116e3e6ea433a643d",
+      "bytes": 4740
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/.github/workflows/ci.yml",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/.github/workflows/ci.yml",
+      "sha256": "dcb94bb02e363b257b090d5a0e1b15fcb72aed09667d4e8d16deb3aa18efa0b5",
+      "bytes": 595
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/README.md",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/README.md",
+      "sha256": "490492109a477c1bc462c531b9ec68c76427a036323485157336e589b0cefaf3",
+      "bytes": 5869
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/agents/FactoryAgent.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/agents/FactoryAgent.ts",
+      "sha256": "84bc25af31d609c452138fd08a18a37c5f20cfec90b77ec34ba0cfc4816bb8d1",
+      "bytes": 2388
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/index.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/index.ts",
+      "sha256": "7b1c2b85001f333a279e26b67644f7ef479da80f09e258f10703aa1dd4f4bdc0",
+      "bytes": 6438
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/lib/facts.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/lib/facts.ts",
+      "sha256": "d99c92e060375bddd16785844bc7bb7e9b541c76773d98264217d1e26e8ff195",
+      "bytes": 3337
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/lib/lease.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/lib/lease.ts",
+      "sha256": "9f98e3fcfbd4023a67b2bef88aaa766aa26c819ac82796895ef0e99e603e556e",
+      "bytes": 1153
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/lib/prompt.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/lib/prompt.ts",
+      "sha256": "0ee14730926fdf0c86edb394535195dd8012a9f5b9c65f556693742c71f0733d",
+      "bytes": 2900
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/lib/review.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/lib/review.ts",
+      "sha256": "53a4a0f4d1ffd73bf98e925d80190c0ff51bbd9c1dd6449f81b84618ee4ba7d1",
+      "bytes": 8489
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/lib/usage.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/lib/usage.ts",
+      "sha256": "1adc8d329373cb8c3b3e828897b0cac4e1a75397d73cad5ffaa2e296c34ad802",
+      "bytes": 3053
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/src/workflows/controller.ts",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/src/workflows/controller.ts",
+      "sha256": "6cf9818638069cef4388aa02cb045153da07c7b6a9854d6b1d1990887b998c41",
+      "bytes": 8845
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/wrangler.jsonc",
+      "destination": "evidence/2026-09-11/audit/evidence/repository/wrangler.jsonc",
+      "sha256": "08af841a331a5d6fca5f5967cd7e00b287f3c1f9a9baafe11dbd61e1aab203d5",
+      "bytes": 1484
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/verify-grounding.mjs",
+      "destination": "evidence/2026-09-11/audit/verify-grounding.mjs",
+      "sha256": "c594e86f4024bf9dec8cd1c6006c6521c1716f8601429c8d710d426f4ada7166",
+      "bytes": 1572
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/IMPORT_MANIFEST.json",
+      "destination": "sources/IMPORT_MANIFEST.json",
+      "sha256": "71afd9fa9338b936d6e94b2319d9d7f3efe34b3eca73aee121d42f1434b93c5d",
+      "bytes": 3171
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/IMPORT_NOTES.md",
+      "destination": "sources/IMPORT_NOTES.md",
+      "sha256": "b679e2162b74188800d1c3baf86a7b2ae2caa4dae3d0f355b87b51e6fce49e1f",
+      "bytes": 2303
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/AGENT_MESH_ARCHITECTURE.md",
+      "destination": "sources/wealth/AGENT_MESH_ARCHITECTURE.md",
+      "sha256": "4d60dd4a95283ad22b5957e34c96bf0e833217bead6bcbfb01391682d7528d77",
+      "bytes": 9487
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/ALWAYS_ON_FACTORY_PLAN.md",
+      "destination": "sources/wealth/ALWAYS_ON_FACTORY_PLAN.md",
+      "sha256": "4d35b086007adbe38a0a32001071ce2acdb84b893662467306f30f095af47225",
+      "bytes": 22839
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/CLAUDE_CODE_BOOTSTRAP_PROMPT.md",
+      "destination": "sources/wealth/CLAUDE_CODE_BOOTSTRAP_PROMPT.md",
+      "sha256": "168749110d054a68fe4b60c25551dfff69ed69b22b25e9fbe3975931427ba73b",
+      "bytes": 11261
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/CONTROL_PLANE_V2.md",
+      "destination": "sources/wealth/CONTROL_PLANE_V2.md",
+      "sha256": "5db2c3c68b08b588206dcf34d770d0094335d21b78a0b1fbd7ae4ac1cfa4e63f",
+      "bytes": 13517
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/GROUNDING_AND_KNOWLEDGE_BASE.md",
+      "destination": "sources/wealth/GROUNDING_AND_KNOWLEDGE_BASE.md",
+      "sha256": "729e9d1d062eec91875f8d02d291f4f0bfb646789ad737931d321059007af278",
+      "bytes": 11663
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/cloudflare-inventory.md",
+      "destination": "sources/wealth/cloudflare-inventory.md",
+      "sha256": "46f0cd3f8c77c834f4c773b9dbebe95f6742c9d020e760a9ebd7d3fc4fac03a5",
+      "bytes": 7469
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/factory-source-import.json.txt",
+      "destination": "sources/wealth/factory-source-import.json.txt",
+      "sha256": "ae399313643d2d6ccaeca7a108702e335b69af3731b78ba75a21de90fab1f2b0",
+      "bytes": 77332
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/agent-factory-overview.md",
+      "destination": "sources/cloudflare-architect/agent-factory-overview.md",
+      "sha256": "f008bdb9f98e10544dc0d0d50065c7e7898ce63b9bde1e1c9a3ad9bdecf986db",
+      "bytes": 1724
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/cloudflare-release-acceptance.md",
+      "destination": "sources/cloudflare-architect/cloudflare-release-acceptance.md",
+      "sha256": "75fd537d36016aebf65333d8fb05331304bc3d96f4929899d35e6c89740c2d6c",
+      "bytes": 5071
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/focused-sessions-maintenance-status.md",
+      "destination": "sources/cloudflare-architect/focused-sessions-maintenance-status.md",
+      "sha256": "72af7d24eb93efc30603b26a3d4c93cb305b03d587178cd2e5f551d6b55660c5",
+      "bytes": 3388
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/uat-final.md",
+      "destination": "sources/cloudflare-architect/uat-final.md",
+      "sha256": "1ee56f27acfa4f16951b5c4c26a57493119d1c0150ac6ad0860fcbf535816c40",
+      "bytes": 4391
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/evidence-manifest.json",
+      "destination": "sources/cloudflare-architect/evidence-manifest.json",
+      "sha256": "355addd4f303573904507b04342b2923f81b5261f3ad9a7ca01342fb747a84b8",
+      "bytes": 3261
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/live-api-results.json",
+      "destination": "sources/cloudflare-architect/live-api-results.json",
+      "sha256": "805ef0ba11cde4561f829960c8fd2a53fe1bb644e7bec27755e73b1ed2441743",
+      "bytes": 2191
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_ARCHITECTURE.md",
+      "destination": "sources/mint-city-reference/CLOUDFLARE_ARCHITECTURE.md",
+      "sha256": "e7d3fae54e86526a1144dd656c406a741a5b1123c5f65b474550463ed19e8639",
+      "bytes": 7929
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_MVP.md",
+      "destination": "sources/mint-city-reference/CLOUDFLARE_MVP.md",
+      "sha256": "7f9fb9b53d01ce354b47f1f25ec752b2d014e658312d78481bb43197ce0ffb54",
+      "bytes": 6112
+    },
+    {
+      "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_RELEASE_ACCEPTANCE.md",
+      "destination": "sources/mint-city-reference/CLOUDFLARE_RELEASE_ACCEPTANCE.md",
+      "sha256": "3768f9f46aeb3f9338af722d077940876a67cf052670ac5c393317b3625e8fd9",
+      "bytes": 5155
+    }
+  ]
+}

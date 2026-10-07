@@ -1,0 +1,20 @@
+{
+  "id": "bootstrap-20260923-03",
+  "params": {
+    "action": "bootstrap"
+  },
+  "versionId": "60f6726b-0976-4876-8897-24c63b246058",
+  "start": "2026-09-23T03:08:24.247Z",
+  "end": "2026-09-23T03:08:38.056Z",
+  "success": true,
+  "status": "complete",
+  "output": "{\"status\":502,\"data\":{\"error\":\"registry_unavailable\",\"phase\":\"registry_probe\",\"registry\":\"registry_timeout\"}}",
+  "operation_result": {
+    "status": 502,
+    "data": {
+      "error": "registry_unavailable",
+      "phase": "registry_probe",
+      "registry": "registry_timeout"
+    }
+  }
+}

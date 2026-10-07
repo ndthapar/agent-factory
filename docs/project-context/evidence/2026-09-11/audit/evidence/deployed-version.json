@@ -1,0 +1,53 @@
+{
+  "success": true,
+  "id": "5fd48085-f1d1-4b4d-ab1d-f47d349c7b06",
+  "number": 5,
+  "created_on": "2026-09-06T13:40:53.217678Z",
+  "source": "wrangler",
+  "bindings": [
+    {
+      "name": "AGENT",
+      "type": "durable_object_namespace"
+    },
+    {
+      "name": "AI",
+      "type": "ai"
+    },
+    {
+      "name": "AI_GATEWAY_BASE",
+      "type": "plain_text"
+    },
+    {
+      "name": "ARTIFACTS",
+      "type": "r2_bucket"
+    },
+    {
+      "name": "BROWSER",
+      "type": "browser"
+    },
+    {
+      "name": "CONTROL_DB",
+      "type": "d1"
+    },
+    {
+      "name": "CONTROLLER",
+      "type": "workflow"
+    },
+    {
+      "name": "FACTORY_ADMIN_TOKEN",
+      "type": "secret_text"
+    },
+    {
+      "name": "REPORT_EMAIL",
+      "type": "plain_text"
+    },
+    {
+      "name": "TOKEN_METRICS",
+      "type": "analytics_engine",
+      "dataset": "agent_factory_tokens"
+    }
+  ],
+  "annotations": {
+    "workers/triggered_by": "version_upload"
+  }
+}

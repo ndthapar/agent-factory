@@ -1,0 +1,16 @@
+diff --git a/value.py b/value.py
+index 533d1af..0b128a6 100644
+--- a/value.py
++++ b/value.py
+@@ -1 +1 @@
+-value = 0
++value=1
+\ No newline at end of file
+diff --git a/new.txt b/new.txt
+new file mode 100644
+index 0000000..af768de
+--- /dev/null
++++ b/new.txt
+@@ -0,0 +1 @@
++deliverable
+\ No newline at end of file

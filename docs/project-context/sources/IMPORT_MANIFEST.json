@@ -1,0 +1,62 @@
+[
+  {
+    "file": "AGENT_MESH_ARCHITECTURE.md",
+    "sha256": "4d60dd4a95283ad22b5957e34c96bf0e833217bead6bcbfb01391682d7528d77",
+    "lines": 155,
+    "bytes": 9487,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/AGENT_MESH_ARCHITECTURE.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  },
+  {
+    "file": "ALWAYS_ON_FACTORY_PLAN.md",
+    "sha256": "4d35b086007adbe38a0a32001071ce2acdb84b893662467306f30f095af47225",
+    "lines": 212,
+    "bytes": 22839,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/ALWAYS_ON_FACTORY_PLAN.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  },
+  {
+    "file": "CONTROL_PLANE_V2.md",
+    "sha256": "5db2c3c68b08b588206dcf34d770d0094335d21b78a0b1fbd7ae4ac1cfa4e63f",
+    "lines": 188,
+    "bytes": 13517,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/CONTROL_PLANE_V2.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  },
+  {
+    "file": "GROUNDING_AND_KNOWLEDGE_BASE.md",
+    "sha256": "729e9d1d062eec91875f8d02d291f4f0bfb646789ad737931d321059007af278",
+    "lines": 135,
+    "bytes": 11663,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/GROUNDING_AND_KNOWLEDGE_BASE.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  },
+  {
+    "file": "cloudflare-inventory.md",
+    "sha256": "46f0cd3f8c77c834f4c773b9dbebe95f6742c9d020e760a9ebd7d3fc4fac03a5",
+    "lines": 78,
+    "bytes": 7469,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/cloudflare-inventory.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  },
+  {
+    "file": "CLAUDE_CODE_BOOTSTRAP_PROMPT.md",
+    "sha256": "168749110d054a68fe4b60c25551dfff69ed69b22b25e9fbe3975931427ba73b",
+    "lines": 98,
+    "bytes": 11261,
+    "source_project": "https://claude.ai/cowork/project/019fc4f0-a9dd-72ec-8b2f-1d98465bb250",
+    "source_context_path": "claude/CLAUDE_CODE_BOOTSTRAP_PROMPT.md",
+    "method": "Native Claude Desktop code-view line extraction; all displayed line numbers covered; formatting normalized; original-byte equivalence not established",
+    "import_date": "2026-09-10"
+  }
+]

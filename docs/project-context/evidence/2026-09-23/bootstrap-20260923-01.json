@@ -1,0 +1,19 @@
+{
+  "id": "bootstrap-20260923-01",
+  "params": {
+    "action": "bootstrap"
+  },
+  "versionId": "6d85e984-484e-4f3a-b15c-5b05ef9a9662",
+  "start": "2026-09-23T02:55:44.615Z",
+  "end": "2026-09-23T02:57:51.625Z",
+  "success": true,
+  "status": "complete",
+  "output": "{\"status\":502,\"data\":{\"error\":\"runtime_failed\",\"cleanup\":\"destroyed\"}}",
+  "operation_result": {
+    "status": 502,
+    "data": {
+      "error": "runtime_failed",
+      "cleanup": "destroyed"
+    }
+  }
+}

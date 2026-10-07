@@ -1,0 +1,12 @@
+{
+  "recorded_utc": "2026-09-11T16:28:50.950765+00:00",
+  "source": "User report relayed by task 01a09140-812d-7413-9e30-c8ba1f3370bd",
+  "verbatim": "okay true, version zero point one point oh, tables twenty",
+  "interpreted_response": {
+    "ok": true,
+    "version": "0.1.0",
+    "tables": 20
+  },
+  "independently_observed": false,
+  "conclusion": "The health endpoint is reachable from the user normal browser. Earlier failures are specific to agent execution/browser paths. This does not complete authenticated smoke tests."
+}

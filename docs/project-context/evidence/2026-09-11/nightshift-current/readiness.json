@@ -1,0 +1,25 @@
+{
+  "mcp": "pass",
+  "terminal": "pass, exit 0",
+  "file_probes": "pass, cleaned",
+  "baseline": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "writer": "current coordinator; bounded CLI worker in disposable fixture",
+  "fixture": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-11/nightshift-current/cli-smoke",
+  "smoke_baseline_exit": 1,
+  "isolated_checks": "pass: typecheck, lint, 72 tests",
+  "worker_initial": "failed assignment interpretation, zero exit but no deliverable; not counted as pass",
+  "worker_corrected": "pass: real CLI edit, exit 0, unchanged tests independently passed",
+  "reviewer": "pass: separate read-only CLI, exit 0, no findings, candidate hashes unchanged",
+  "cli_mcp": "unavailable; initial worker mistakenly tried disconnected Linear, no substitute accepted",
+  "cli": "0.153.4, ChatGPT login reported",
+  "power": "AC connected, AC sleep 0, battery sleep 10",
+  "runner_recovery": "not yet implemented",
+  "phone_push": "unavailable/unverified",
+  "skills": "held/pending recipes not executed",
+  "allowed_checks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test",
+    "node --test sum.test.cjs"
+  ]
+}

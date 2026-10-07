@@ -1,0 +1,13 @@
+
+> agent-factory@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.0 /Users/neelwork/Documents/Codex/agent-factory-work/jobs/taxonomy-validation/checkout
+
+
+ Test Files  11 passed (11)
+      Tests  97 passed (97)
+   Start at  04:27:33
+   Duration  264ms (transform 68%, import 17%, tests 11%, worker 4%)
+

@@ -1,0 +1,58 @@
+{
+  "state": "published; user-reported health passes; agent authenticated smoke verification blocked",
+  "source_commit": "9fa67bbde16f47279aeb84d0cdf222b9ae7411ba",
+  "documentation_commit": "6fd3dc4e73c978c1cec22e35aa065bdf39b04369",
+  "repository": "https://github.com/ndthapar/agent-factory",
+  "worker_url": "https://agent-factory.ndthapar.workers.dev/health",
+  "cloudflare_version": "c8c30e62-c66e-476f-9185-582223d92b99",
+  "deployment_id": "e50b4006-f44d-4f86-a1f1-f2c2e35d81a7",
+  "deployed_at": "2026-09-11T16:21:04.479983Z",
+  "deployed_bundle_sha256": "04946f067b77a7bc81ec24b047b450d6af883c37e03275b0d1fb4483b7a6d776",
+  "exact_bundle_match": true,
+  "migration": "0001-task-taxonomy.sql",
+  "migration_recorded": true,
+  "existing_tasks_unchanged": 9,
+  "ci": "https://github.com/ndthapar/agent-factory/actions/runs/34621331454",
+  "ci_result": "success",
+  "application_tests": 109,
+  "runner_recovery_tests": 15,
+  "required_user_action": "Run the prepared smoke script in the user normal environment with the existing FACTORY_ADMIN_TOKEN supplied through an authorized local secret mechanism, and share only its JSON outcome. Do not send the token in chat.",
+  "blocker_evidence": {
+    "http": "403 Cloudflare 1010 before application handling",
+    "in_app_browser": "net::ERR_BLOCKED_BY_CLIENT",
+    "phone_push": "no available authorized phone push tool; delivery unverified",
+    "connector_fetch": "Standard fetch from Cloudflare connector returns Forbidden: requests to agent-factory.ndthapar.workers.dev are not allowed",
+    "credential": "FACTORY_ADMIN_TOKEN not present in task environment; implementation .env and .dev.vars absent. No existing authorized secret mechanism found in available tools."
+  },
+  "preserved": [
+    "existing Worker and D1 targets",
+    "bindings including FACTORY_ADMIN_TOKEN",
+    "scope_allow projects and existing role routes",
+    "no local runner connection to hosted lease",
+    "no Shopify or email-account access"
+  ],
+  "first_upload": "Rejected because live API only accepts inherit version_id latest; no deployment changed. Corrected literal with same-baseline check, then succeeded.",
+  "documentation_ci": {
+    "url": "https://github.com/ndthapar/agent-factory/actions/runs/34621604575",
+    "result": "success"
+  },
+  "user_reported_health": {
+    "recorded_utc": "2026-09-11T16:28:50.950765+00:00",
+    "source": "User report relayed by task 01a09140-812d-7413-9e30-c8ba1f3370bd",
+    "verbatim": "okay true, version zero point one point oh, tables twenty",
+    "interpreted_response": {
+      "ok": true,
+      "version": "0.1.0",
+      "tables": 20
+    },
+    "independently_observed": false,
+    "conclusion": "The health endpoint is reachable from the user normal browser. Earlier failures are specific to agent execution/browser paths. This does not complete authenticated smoke tests."
+  },
+  "smoke_script": {
+    "path": "/Users/neelwork/Documents/Codex/agent-factory-work/verify-hosted-release.mjs",
+    "receipt": "smoke-script-receipt.json",
+    "review": "approved",
+    "offline_tests": 24,
+    "live_execution": "not yet run"
+  }
+}

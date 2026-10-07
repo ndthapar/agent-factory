@@ -1,0 +1,80 @@
+[
+  {
+    "file": "browser-console.json",
+    "sha256": "16f973ded2b79406c398b78a465c0883bad794bc9974b12c1f2014afe71f3cb3",
+    "bytes": 809,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/browser-console.json"
+  },
+  {
+    "file": "live-api-results.json",
+    "sha256": "805ef0ba11cde4561f829960c8fd2a53fe1bb644e7bec27755e73b1ed2441743",
+    "bytes": 2191,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/live-api-results.json"
+  },
+  {
+    "file": "live-api-uat.py",
+    "sha256": "d0b65dea429f2d8cc3657c0012842c755c8c68030a789675e37502bfdcdab542",
+    "bytes": 5037,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/live-api-uat.py"
+  },
+  {
+    "file": "login-error-mobile.png",
+    "sha256": "627ff4b9c4090da5a5f409241a14b6b2167005a288ab9acaf4cec8f8bb54e404",
+    "bytes": 41997,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/login-error-mobile.png"
+  },
+  {
+    "file": "map-mobile.png",
+    "sha256": "256204f078fe3f6b039002f99cbde653f2df2b3ab1ec102151f2e9701c508582",
+    "bytes": 93103,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/map-mobile.png"
+  },
+  {
+    "file": "order-mobile.png",
+    "sha256": "dc0f217e361cbcda84e4650e9624a63849cec5c2fe8fefccbeefe42d9a4cc82f",
+    "bytes": 46319,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/order-mobile.png"
+  },
+  {
+    "file": "receipt-mobile.png",
+    "sha256": "ff9812bb17b4d90c08003beb60c8ab003a1f83af65d5de600fe17ccf76ce5ce1",
+    "bytes": 43305,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/receipt-mobile.png"
+  },
+  {
+    "file": "replay-mobile.png",
+    "sha256": "2368f0652de76a0c86e94149cc0500c512593cfcf06ee9c1f4dede6eeb64aa6e",
+    "bytes": 53990,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/replay-mobile.png"
+  },
+  {
+    "file": "reveal-mobile.png",
+    "sha256": "ccb5b87dc4cc36bfc1ce3eac3dcb708ccab6bd2805c74e3514c08e88ffae8a77",
+    "bytes": 42670,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/reveal-mobile.png"
+  },
+  {
+    "file": "rip-mobile.png",
+    "sha256": "839800fa31749899f1724463b798062e8172331432220c03c8c22b248634c9d2",
+    "bytes": 54253,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/rip-mobile.png"
+  },
+  {
+    "file": "signup-desktop.png",
+    "sha256": "2c14179ad5e693d4967717d58b3a2d76f81b9ca878a4037dacfac1278389ab65",
+    "bytes": 57073,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/signup-desktop.png"
+  },
+  {
+    "file": "signup-mobile.png",
+    "sha256": "f52be31a136e747aec4ac248a99d2e43b6ba6e3bf7296651b8152b22ba205c01",
+    "bytes": 43011,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/signup-mobile.png"
+  },
+  {
+    "file": "uat-final.md",
+    "sha256": "1ee56f27acfa4f16951b5c4c26a57493119d1c0150ac6ad0860fcbf535816c40",
+    "bytes": 4391,
+    "original_path": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-uat/outputs/uat-final.md"
+  }
+]

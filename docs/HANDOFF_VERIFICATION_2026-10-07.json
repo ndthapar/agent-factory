@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-07",
+  "manifest_entries": 521,
+  "files_screened": 1184,
+  "private_values_checked_without_disclosure": 3,
+  "current_relative_links_checked": 170,
+  "errors": [],
+  "limits": "Static patterns and known-private-value exclusion are not a guarantee of absence of secrets. Historical absolute links retain provenance. No application runtime tests or cloud calls performed.",
+  "additional_git_blobs_screened": 37,
+  "git_blob_screen_findings": [],
+  "staged_manifest_coverage": "All 500 shared and 21 recovery-only destination files present in their Git indices; no gitlinks.",
+  "whitespace": "Current files pass staged diff --check. Historical archive retains original whitespace to preserve source hashes."
+}

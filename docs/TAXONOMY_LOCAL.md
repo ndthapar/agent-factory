@@ -1,6 +1,8 @@
 # Local task taxonomy integration
 
-This document records the original local implementation. The later authorized [release](RELEASE_2026-09-11.md) pushed and deployed it, including the migration and configuration. Public HTTP smoke verification remains blocked. Existing hosted trust, lease renewal and retry findings are not resolved by these changes.
+Reconciled 7 October 2026. Taxonomy shipped on September 11. [Current status](CURRENT_STATUS_AND_NEXT_STEPS.md) distinguishes that release from later local preparation and hosted-runtime work.
+
+This document records the original local implementation. The later authorized [release](RELEASE_2026-09-11.md) pushed and deployed it, including the migration and configuration. Authenticated HTTP smoke remains incomplete. September 17 health and unauthenticated rejection passed; later September 23 public access again varied by execution path. Existing hosted trust, lease renewal and retry findings are not resolved by these changes.
 
 The shared reference at `src/data/taxonomy.json` preserves the 48 SWE-QA-Pro categories, ten groups, definitions, attribution, source version, license and twelve optional investigation intentions. Source SHA-256 is `ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825`. Intentions are reference material, not mandatory job fields.
 
@@ -10,7 +12,7 @@ Server configuration `REQUEST_POLICY_JSON` must contain operator-approved `proje
 
 Complexity, risk, uncertainty and required tools are separate fields. The model-call runtime does not provide repository/tool execution and rejects any required tools. It passes topic context and comparable-attempt counts into routing evidence while retaining the approved role route. Assignments stay provisional and review remains required. Category matches and prior successes never select a model, approve a skill, confer permissions or waive review.
 
-The local migration `sql/migrations/0001-task-taxonomy.sql` adds `tasks.metadata_json` and the append-only `task_attempts` table. It is a one-time migration candidate, not an idempotent script to rerun blindly. Local SQLite tests apply it to the historical schema fixture. Hosted activation requires separately authorized deployment, versioned migration application and approved configuration. The historical schema snapshot is preserved.
+The local migration `sql/migrations/0001-task-taxonomy.sql` adds `tasks.metadata_json` and the append-only `task_attempts` table. It was applied and recorded in the September 11 release; it is not an idempotent script to rerun blindly. Local SQLite tests apply it to the historical schema fixture. The recorded release applied hosted configuration and migration. Any future migration change requires new validation and authorization. The historical schema snapshot is preserved.
 
 Attempt records retain taxonomy and separate dimensions, runtime, model identifiers available from dispatch, primary/fallback outcomes, result pointers and failures. The model identifier is the configured provider ID string, not a claimed immutable provider revision. Checks and review are explicitly `not_run` for model-call attempts because this harness does not run coding tests. Existing UI reviews are returned as task-level evidence rather than attributed to an exact attempt. The local coding runner separately retains actual test and independent-review evidence for its coding job.
 

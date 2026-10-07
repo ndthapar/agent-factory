@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-09-17T21:21:06.890Z",
+  "origin": "https://agent-factory.ndthapar.workers.dev",
+  "tokenPresent": false,
+  "probes": [
+    {
+      "name": "health",
+      "status": 200,
+      "cloudflare1010": false,
+      "applicationUnauthorized": false
+    },
+    {
+      "name": "unauthenticated task retrieval",
+      "status": 401,
+      "cloudflare1010": false,
+      "applicationUnauthorized": true
+    }
+  ],
+  "authenticatedSmoke": {
+    "state": "blocked",
+    "reason": "Supply the existing FACTORY_ADMIN_TOKEN through your authorized local secret mechanism; never paste it in chat.",
+    "checks": []
+  },
+  "scope": "GET-only; no login, credential change or job submission",
+  "weeklyBaseline": 41,
+  "weeklyObserved": 50
+}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp4srr_9yk/evidence/job/checkout/check.py", line 2, in <module>
+    assert value == 1
+           ^^^^^^^^^^
+AssertionError

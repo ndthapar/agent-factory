@@ -1,0 +1,7 @@
+{
+  "unchanged_production_candidate": true,
+  "only_changed_file": [
+    "tests/taxonomyLifecycle.test.ts"
+  ],
+  "change": "Added three review authorization regressions; no production code or prior test assertions changed."
+}

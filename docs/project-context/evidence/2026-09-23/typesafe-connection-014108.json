@@ -1,0 +1,57 @@
+{
+  "checked_at_utc": "2026-09-23T01:41:08.030861+00:00",
+  "endpoint_host": "api.typesafe.ai",
+  "credential_source": "/Users/neelwork/Documents/ChatGPT/agent factory/.env.typesafe.local",
+  "request_limit": {
+    "model_list_get": 1,
+    "inference_post": 1,
+    "automatic_retries": 0
+  },
+  "documentation": [
+    "https://docs.typesafe.ai/api.md",
+    "https://docs.typesafe.ai/models.md",
+    "https://docs.typesafe.ai/primitives/noul.md"
+  ],
+  "account_owner_identity_verified": false,
+  "model_listing": {
+    "http_status": 200,
+    "elapsed_seconds": 0.905,
+    "available_models": [
+      "jev-latest",
+      "jev-preview"
+    ]
+  },
+  "inference": {
+    "http_status": 200,
+    "elapsed_seconds": 0.511,
+    "synthetic_request": {
+      "model": "jev-latest",
+      "state": "The parcel has been delivered.",
+      "questions": {
+        "delivery_confirmed": {
+          "type": "noul",
+          "instructions": "Does the state say the parcel has been delivered?"
+        }
+      }
+    },
+    "model": "jev-1.13.0",
+    "answer": {
+      "type": "noul",
+      "probability_yes": 0.92
+    },
+    "typed_answer_valid": true,
+    "usage": {
+      "input_tokens": 282,
+      "output_tokens": 23
+    }
+  },
+  "connection_verified": true,
+  "credential_accepted": true,
+  "account_usage": {
+    "weekly_baseline_percent": 14,
+    "latest_observed_percent": 21,
+    "shared_delta_percentage_points": 7,
+    "reset_at_utc": "2026-09-29T16:20:09Z",
+    "task_attribution": "unavailable"
+  }
+}

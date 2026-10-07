@@ -1,0 +1,9 @@
+{
+  "mcp": "pass",
+  "terminal": "pass, exit 0",
+  "file_probes": "pass, cleaned",
+  "baseline": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "writer": "current coordinator; bounded CLI worker in disposable fixture",
+  "fixture": "/Users/neelwork/Documents/ChatGPT/agent factory/evidence/2026-09-11/nightshift-current/cli-smoke",
+  "smoke_baseline_exit": 1
+}

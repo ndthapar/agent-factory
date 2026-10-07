@@ -1,0 +1,190 @@
+{
+  "commit": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "githubBranch": "main",
+  "ci": "https://github.com/ndthapar/agent-factory/actions/runs/34570806814",
+  "ciConclusion": "success",
+  "deployment": {
+    "success": true,
+    "status": 200,
+    "errors": [],
+    "result": {
+      "created_on": "2026-09-06T12:46:50.883872Z",
+      "modified_on": "2026-09-11T06:40:04.580974Z",
+      "id": "agent-factory",
+      "tag": "39772ddb5a96494796b9ddd485cb7510",
+      "entry_point": "index.js",
+      "tags": [],
+      "deployment_id": "70f61b3edfa948668ffe81ff78d6b1b7",
+      "tail_consumers": [],
+      "logpush": false,
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": false,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": false,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "has_assets": false,
+      "has_modules": true,
+      "etag": "6d72102b68902dd18428fcf32e1ca83e16aa30207fda4e831a25a47a7fa7bfaa",
+      "handlers": [
+        "fetch",
+        "scheduled"
+      ],
+      "named_handlers": [
+        {
+          "name": "FactoryAgent",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "ControllerWorkflow",
+          "handlers": [
+            "__workflow_entrypoint",
+            "run",
+            "reviewTask",
+            "executeTask",
+            "consolidate",
+            "report"
+          ]
+        }
+      ],
+      "last_deployed_from": "api",
+      "migration_tag": "v1",
+      "compatibility_date": "2026-09-06",
+      "compatibility_flags": [
+        "nodejs_compat"
+      ],
+      "usage_model": "standard",
+      "startup_time_ms": 63
+    },
+    "bundle_sha256": "ddace0546edd3e1a9245658f39d1d09a761996bf763c104212a31327b191d9b5"
+  },
+  "verification": {
+    "matchesTestedBundle": true,
+    "sha256": "ddace0546edd3e1a9245658f39d1d09a761996bf763c104212a31327b191d9b5",
+    "deployment": {
+      "id": "c51ab817-a102-4dc2-875a-ebb060f7801d",
+      "source": "api",
+      "strategy": "percentage",
+      "author_email": "ndthapar@gmail.com",
+      "annotations": {
+        "workers/message": "Automatic deployment on upload.",
+        "workers/triggered_by": "upload"
+      },
+      "versions": [
+        {
+          "version_id": "70f61b3e-dfa9-4866-8ffe-81ff78d6b1b7",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-09-11T06:40:04.580974Z"
+    },
+    "bindings": [
+      {
+        "name": "AGENT",
+        "type": "durable_object_namespace",
+        "namespace_id": "db0eab1b6cc84722869eeadd1c15246d"
+      },
+      {
+        "name": "AI",
+        "type": "ai"
+      },
+      {
+        "name": "AI_GATEWAY_BASE",
+        "type": "plain_text"
+      },
+      {
+        "name": "ARTIFACTS",
+        "type": "r2_bucket",
+        "bucket_name": "agent-factory-artifacts"
+      },
+      {
+        "name": "BROWSER",
+        "type": "browser"
+      },
+      {
+        "name": "CONTROL_DB",
+        "type": "d1",
+        "database_id": "f7c41072-0d4d-4329-abf2-f735de8c59ac"
+      },
+      {
+        "name": "CONTROLLER",
+        "type": "workflow",
+        "workflow_name": "agent-factory-controller"
+      },
+      {
+        "name": "FACTORY_ADMIN_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "REPORT_EMAIL",
+        "type": "plain_text"
+      },
+      {
+        "name": "TOKEN_METRICS",
+        "type": "analytics_engine"
+      }
+    ],
+    "workflow": {
+      "name": "agent-factory-controller",
+      "id": "f0c39786-4068-413c-bbb9-591f17849457",
+      "script_name": "agent-factory",
+      "created_on": "2026-09-06T12:46:53.625Z",
+      "modified_on": "2026-09-06T13:42:17.639Z",
+      "triggered_on": "2026-09-06T13:42:17.562Z",
+      "instances": {
+        "queued": 0,
+        "running": 0,
+        "paused": 0,
+        "errored": 0,
+        "terminated": 0,
+        "complete": 3,
+        "unknown": 0,
+        "waitingForPause": 0,
+        "waiting": 0,
+        "rollingBack": 0
+      },
+      "class_name": "ControllerWorkflow"
+    },
+    "observability": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "redact_query_string": false,
+      "logs": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "persist": true,
+        "invocation_logs": true
+      },
+      "traces": {
+        "enabled": false,
+        "persist": true,
+        "head_sampling_rate": 1
+      }
+    }
+  },
+  "schedules": {
+    "success": true,
+    "result": {
+      "schedules": [
+        {
+          "cron": "*/15 * * * *",
+          "created_on": "2026-09-06T12:46:52.859379Z",
+          "modified_on": "2026-09-06T13:40:55.64403Z"
+        }
+      ]
+    }
+  },
+  "method": "Authorized Cloudflare connector upload. SHA-256 verified exact equality to local tested Wrangler build before and after upload. Existing bindings retained. No new live test job submitted; historical run rows unchanged."
+}

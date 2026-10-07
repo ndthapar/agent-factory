@@ -1,0 +1,208 @@
+{
+  "checked_at": "2026-09-11T06:19:52.035Z",
+  "account_id": "d9144eaf15753b4efcf763ef7d796d4d",
+  "services": [
+    {
+      "service": "workers",
+      "success": true,
+      "result": [
+        {
+          "id": "agent-factory",
+          "tag": "39772ddb5a96494796b9ddd485cb7510",
+          "created_on": "2026-09-06T12:46:50.883872Z",
+          "modified_on": "2026-09-06T13:40:55.333421Z"
+        },
+        {
+          "id": "mint-city-auth-mock",
+          "tag": "8abe71ee115344f2872f6005570383f1",
+          "created_on": "2026-09-09T08:51:00.695793Z",
+          "modified_on": "2026-09-09T14:54:46.31632Z"
+        }
+      ]
+    },
+    {
+      "service": "d1",
+      "success": true,
+      "result": [
+        {
+          "uuid": "aef3fc76-5f85-45d5-b56e-2f9aa11f6aef",
+          "name": "mint-city-auth-mock",
+          "created_at": "2026-09-09T06:43:37.632Z",
+          "file_size": 188416
+        },
+        {
+          "uuid": "f7c41072-0d4d-4329-abf2-f735de8c59ac",
+          "name": "agentcontrolplane1",
+          "created_at": "2026-09-06T10:11:48.886Z",
+          "file_size": 212992
+        },
+        {
+          "uuid": "3ca45dda-c2d5-4636-b457-e0214ac9a30a",
+          "name": "financejarvisdatabase1",
+          "created_at": "2026-09-06T08:44:29.980Z",
+          "file_size": 98304
+        }
+      ],
+      "result_info": {
+        "count": 3,
+        "page": 1,
+        "per_page": 100,
+        "total_count": 3
+      }
+    },
+    {
+      "service": "r2",
+      "success": true,
+      "result": {
+        "buckets": [
+          {
+            "name": "agent-factory-artifacts",
+            "creation_date": "2026-09-06T12:46:46.039Z"
+          },
+          {
+            "name": "finance-jarvis-catalog-1",
+            "creation_date": "2026-09-06T08:43:22.222Z"
+          },
+          {
+            "name": "financejarvisbucket1",
+            "creation_date": "2026-09-06T08:42:47.446Z"
+          }
+        ]
+      }
+    },
+    {
+      "service": "kv",
+      "success": true,
+      "result": [
+        {
+          "id": "0c4dffdeffda4b64bd2760c8206c0146",
+          "title": "financejarivsworkspace1"
+        }
+      ],
+      "result_info": {
+        "count": 1,
+        "page": 1,
+        "per_page": 20,
+        "total_count": 1,
+        "total_pages": 1
+      }
+    },
+    {
+      "service": "durable_objects",
+      "success": true,
+      "result": [
+        {
+          "id": "db0eab1b6cc84722869eeadd1c15246d",
+          "name": "agent-factory_FactoryAgent",
+          "script": "agent-factory",
+          "class": "FactoryAgent",
+          "use_sqlite": true
+        }
+      ],
+      "result_info": {
+        "page": 1,
+        "per_page": 20,
+        "count": 1,
+        "total_count": 1
+      }
+    },
+    {
+      "service": "workflows",
+      "success": true,
+      "result": [
+        {
+          "id": "f0c39786-4068-413c-bbb9-591f17849457",
+          "name": "agent-factory-controller",
+          "script_name": "agent-factory",
+          "class_name": "ControllerWorkflow",
+          "instances": {
+            "queued": 0,
+            "running": 0,
+            "paused": 0,
+            "errored": 0,
+            "terminated": 0,
+            "complete": 3,
+            "unknown": 0,
+            "waitingForPause": 0,
+            "waiting": 0,
+            "rollingBack": 0
+          },
+          "created_on": "2026-09-06T12:46:53.625Z",
+          "modified_on": "2026-09-06T13:42:17.639Z"
+        }
+      ],
+      "result_info": {
+        "count": 1,
+        "page": 1,
+        "per_page": 10,
+        "total_count": 1,
+        "total_pages": 1
+      }
+    },
+    {
+      "service": "queues",
+      "success": true,
+      "result": [],
+      "result_info": {
+        "page": 1,
+        "per_page": 100,
+        "count": 0,
+        "total_count": 0,
+        "total_pages": 0
+      }
+    },
+    {
+      "service": "pages",
+      "success": true,
+      "result": [],
+      "result_info": {
+        "page": 1,
+        "per_page": 10,
+        "count": 0,
+        "total_count": 0,
+        "total_pages": 0
+      }
+    },
+    {
+      "service": "hyperdrive",
+      "success": true,
+      "result": [],
+      "result_info": {
+        "page": 1,
+        "per_page": 20,
+        "count": 0,
+        "total_count": 0,
+        "total_pages": 0
+      }
+    },
+    {
+      "service": "ai_gateways",
+      "success": true,
+      "result": [],
+      "result_info": {
+        "count": 0,
+        "page": 1,
+        "per_page": 20,
+        "total_count": 0
+      }
+    },
+    {
+      "service": "build_triggers",
+      "success": true,
+      "result": []
+    },
+    {
+      "service": "builds",
+      "success": true,
+      "result": [],
+      "result_info": {
+        "next_page": false,
+        "page": 1,
+        "per_page": 50,
+        "count": 0,
+        "total_count": 0,
+        "total_pages": 0
+      }
+    }
+  ]
+}

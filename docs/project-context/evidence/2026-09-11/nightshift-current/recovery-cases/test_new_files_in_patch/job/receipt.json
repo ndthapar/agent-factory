@@ -1,0 +1,88 @@
+{
+  "id": "job",
+  "fingerprint": "93333011c0d7fef5cf34075a2893418ae76e26ef6e4e9bc79a3859e1a33558c4",
+  "base": "22e66d31b177145fe5d57f0ddb2c3ee63274aa40",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmpjq1cf4xf/evidence/job/checkout",
+  "state": "verified",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115562.556813
+    },
+    {
+      "state": "prepared",
+      "at": 1789115562.577813
+    },
+    {
+      "state": "working",
+      "at": 1789115562.578027
+    },
+    {
+      "state": "verifying",
+      "at": 1789115562.628288
+    },
+    {
+      "state": "reviewing",
+      "at": 1789115562.709715
+    },
+    {
+      "state": "verified",
+      "at": 1789115562.7691891
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "check.py"
+      ],
+      "exit": 0,
+      "output": "attempt-0/check-0"
+    }
+  ],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65737,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "from pathlib import Path; (max(Path('/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmpjq1cf4xf/evidence/job').glob('attempt-*'), key=lambda p: int(p.name.split('-')[1])) / 'review.json').write_text('{\"verdict\":\"approved\",\"findings\":[]}')"
+    ],
+    "evidence": "attempt-0/reviewer",
+    "exit": 0
+  },
+  "changed_files": [
+    "new.txt",
+    "value.py"
+  ],
+  "patch_sha256": "82dbff76e6171e8eee4fa184d6eed0850f95ad01a337c7b25f4f107eb1af3855",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "new.txt": "52b17ce40d15aaf61d2c4658048e50797ef60a077f1d0dbaf1b9d8dff3dc9461:420",
+    "value.py": "a777d5a2d0a4836c7b44b4514048e97ef61b5b127fb8b6479f0337d0b160fe0b:420"
+  },
+  "review": {
+    "verdict": "approved",
+    "findings": []
+  },
+  "artifacts": {
+    "attempt-0/reviewer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/candidate.patch": "82dbff76e6171e8eee4fa184d6eed0850f95ad01a337c7b25f4f107eb1af3855",
+    "attempt-0/reviewer.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/worker.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/check-0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/review-schema.json": "e3831e3c240dd6d89ceff1abb7a7345e3c46c7ff3d02d9fba7c04bb14c43a7f4",
+    "attempt-0/worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-0/review.json": "e7dea117de885c52033e23b2d27eb9cdeec41baf56d5c987593d883dab020cef",
+    "attempt-0/check-0.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reason": "Actual allowed patch, unchanged candidate, trusted checks and independent review passed"
+}

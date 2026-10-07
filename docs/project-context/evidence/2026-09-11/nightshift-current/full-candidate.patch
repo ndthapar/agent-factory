@@ -1,0 +1,1847 @@
+diff --git a/src/index.ts b/src/index.ts
+index 4e38205..4bc0b22 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -1,8 +1,10 @@
++import { taskMetadata, retrieveByCategory } from './lib/taxonomyLifecycle';
+ import { q, run as sqlRun } from './lib/sql';
+ import { buildReadout } from './lib/readout';
+ import { logEvent } from './lib/events';
+ import { forwardToAgent, parseAgentPath } from './lib/agentHealth';
+ import { reviewUI, visionKeyMissing } from './lib/review';
++import { TAXONOMY, TAXONOMY_VERSION, parseRequestPolicy, validateRunRequest } from './lib/request';
+ import type { Env } from './types/env';
+ 
+ export { ControllerWorkflow } from './workflows/controller';
+@@ -10,16 +12,6 @@ export { FactoryAgent } from './agents/FactoryAgent';
+ 
+ export const VERSION = '0.1.0';
+ 
+-interface TaskSpec {
+-  agent_key: string;
+-  role: string;
+-  brief: string;
+-  scope_in?: string | null;
+-  scope_out?: string | null;
+-  output_contract?: string | null;
+-  call_budget?: number | null;
+-}
+-
+ /** Constant-time-ish compare so the admin token cannot be probed byte by byte. */
+ function tokenOk(header: string | null, secret: string | undefined): boolean {
+   if (!secret) return false;
+@@ -76,19 +68,35 @@ export default {
+         return Response.json(await buildReadout(env.CONTROL_DB));
+       }
+ 
++      if (request.method === 'GET' && url.pathname === '/tasks') {
++        if (!tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)) return new Response('unauthorized', { status: 401 });
++        const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
++        if (!policy.ok) return Response.json({ error: policy.error }, { status: policy.status });
++        const projectId = url.searchParams.get('project_id') ?? '';
++        if (!policy.value.projects.includes(projectId)) return Response.json({ error: 'Project is not allowed' }, { status: 403 });
++        const category = url.searchParams.get('category_id') ?? '';
++        if (url.searchParams.get('taxonomy_version') !== TAXONOMY_VERSION || !TAXONOMY.categories.some(c => c.id === category)) {
++          return Response.json({ error: 'Unsupported taxonomy version or category' }, { status: 400 });
++        }
++        return Response.json({ tasks: await retrieveByCategory(env.CONTROL_DB, projectId, category) });
++      }
++
+       if (request.method === 'POST' && url.pathname === '/run') {
+         if (!tokenOk(request.headers.get('authorization'), env.FACTORY_ADMIN_TOKEN)) {
+           return new Response('unauthorized', { status: 401 });
+         }
+ 
+-        const body = (await request.json()) as {
+-          project_id?: string;
+-          goal?: string;
+-          tasks?: TaskSpec[];
+-        };
+-        if (!body.project_id || !body.goal || !Array.isArray(body.tasks) || !body.tasks.length) {
+-          return Response.json({ error: 'project_id, goal and a non-empty tasks[] are required' }, { status: 400 });
++        let input: unknown;
++        try {
++          input = await request.json();
++        } catch {
++          return Response.json({ error: 'Malformed JSON request body' }, { status: 400 });
+         }
++        const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
++        if (!policy.ok) return Response.json({ error: policy.error }, { status: policy.status });
++        const validated = validateRunRequest(input, policy.value);
++        if (!validated.ok) return Response.json({ error: validated.error }, { status: validated.status });
++        const body = validated.value;
+ 
+         const runId = crypto.randomUUID();
+         await sqlRun(
+@@ -103,12 +111,12 @@ export default {
+             env.CONTROL_DB,
+             `INSERT INTO tasks
+                (task_id, run_id, agent_key, role, brief, scope_in, scope_out,
+-                output_contract, call_budget, status, attempts)
+-             VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0)`,
++                output_contract, call_budget, metadata_json, status, attempts)
++             VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', 0)`,
+             [
+               crypto.randomUUID(), runId, t.agent_key, t.role, t.brief,
+               t.scope_in ?? null, t.scope_out ?? null,
+-              t.output_contract ?? null, t.call_budget ?? null,
++              t.output_contract ?? null, t.call_budget ?? null, JSON.stringify(taskMetadata(t)),
+             ],
+           );
+         }
+diff --git a/src/lib/review.ts b/src/lib/review.ts
+index 359f04a..f9fa18d 100644
+--- a/src/lib/review.ts
++++ b/src/lib/review.ts
+@@ -1,3 +1,5 @@
++import { parseRequestPolicy } from './request';
++import { readMetadata } from './taxonomyLifecycle';
+ import { q, run } from './sql';
+ import { callModel, findRoute, keyFor, loadRoutes, normalizeProvider } from './router';
+ import { getSkill, asData } from './prompt';
+@@ -107,7 +109,14 @@ export async function reviewUI(
+   taskId: string,
+ ): Promise<ReviewVerdict> {
+   const task = (await q<TaskRow>(env.CONTROL_DB, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
+-  if (!task) throw new Error(`no task ${taskId}`);
++  if (!task || task.run_id !== runId) throw new Error(`no task ${taskId} in run ${runId}`);
++  const projectId = (await q<{ project_id: string }>(env.CONTROL_DB, 'SELECT project_id FROM runs WHERE run_id=?', [runId]))[0]?.project_id;
++  const policy = parseRequestPolicy(env.REQUEST_POLICY_JSON);
++  if (!projectId || !task.role || !policy.ok || !policy.value.projects.includes(projectId) ||
++      !policy.value.roles.includes(task.role) || !policy.value.roles.includes(VISION_ROLE)) {
++    throw new Error('Review project or role is not currently allowed');
++  }
++  const metadata = readMetadata(task);
+ 
+   const shot = await quickAction(env, 'screenshot', {
+     url,
+@@ -159,7 +168,7 @@ export async function reviewUI(
+         ].join('\n\n'),
+       },
+     ],
+-    { run_id: runId, task_id: taskId, agent_key: 'reviewer', imageBase64 },
++    { run_id: runId, task_id: taskId, project_id: projectId, agent_key: 'reviewer', imageBase64 },
+   );
+ 
+   const verdict = parseReview(res.text);
+@@ -186,12 +195,12 @@ export async function reviewUI(
+       env.CONTROL_DB,
+       `INSERT INTO tasks
+          (task_id, run_id, agent_key, role, brief, scope_in, scope_out,
+-          output_contract, call_budget, status, attempts)
+-       VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0)`,
++          output_contract, call_budget, metadata_json, status, attempts)
++       VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', 0)`,
+       [
+         fixTaskId, runId, task.agent_key, task.role,
+         `Apply these review fixes to ${url}:\n- ${verdict.fixes.join('\n- ')}`,
+-        task.scope_in, task.scope_out, task.output_contract, task.call_budget,
++        task.scope_in, task.scope_out, task.output_contract, task.call_budget, JSON.stringify(metadata),
+       ],
+     );
+   }
+@@ -201,11 +210,11 @@ export async function reviewUI(
+   await run(
+     env.CONTROL_DB,
+     `INSERT INTO reviews
+-       (run_id, task_id, artifact_uri, builder_family, reviewer_family, reviewer_model,
++       (run_id, task_id, project_id, artifact_uri, builder_family, reviewer_family, reviewer_model,
+         rubric_id, verdict, score, findings, fix_task_id, created_at)
+-     VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
++     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
+     [
+-      runId, taskId, pngKey,
++      runId, taskId, projectId, pngKey,
+       builder[0]?.provider_id ?? null,
+       res.provider,
+       res.model,
+diff --git a/src/lib/router.ts b/src/lib/router.ts
+index 67359c6..0216e10 100644
+--- a/src/lib/router.ts
++++ b/src/lib/router.ts
+@@ -1,3 +1,4 @@
++import type { RoutingContext, ModelAttempt } from './taxonomyLifecycle';
+ import { q } from './sql';
+ import { record } from './usage';
+ import { callAnthropic } from './providers/anthropic';
+@@ -74,6 +75,8 @@ export function keyFor(env: Env, provider: string): string | undefined {
+ }
+ 
+ export interface CallOpts {
++  routing_context?: RoutingContext;
++  onAttempt?: (attempt: ModelAttempt) => void;
+   run_id?: string | null;
+   task_id?: string | null;
+   project_id?: string | null;
+@@ -132,6 +135,7 @@ export async function callModel(
+   messages: ChatMessage[],
+   opts: CallOpts = {},
+ ): Promise<CallResult> {
++  if (opts.routing_context?.required_tools.length) throw new Error('Model-call runtime cannot supply required tools');
+   const { routes, rates } = await loadRoutes(env.CONTROL_DB);
+   const route = findRoute(routes, role);
+   if (!route) throw new Error(`no model_routes row for role ${role}`);
+@@ -142,8 +146,19 @@ export async function callModel(
+   let usedFallback = false;
+   let result: ProviderResult;
+ 
++  const invoke = async (options: CallOpts): Promise<ProviderResult> => {
++    opts.onAttempt?.({ provider, model, status: 'started' });
++    try {
++      const response = await dispatch(env, provider, model, messages, options);
++      opts.onAttempt?.({ provider, model, status: 'succeeded' });
++      return response;
++    } catch (error) {
++      opts.onAttempt?.({ provider, model, status: 'failed' });
++      throw error;
++    }
++  };
+   try {
+-    result = await dispatch(env, provider, model, messages, { ...opts, maxTokens: opts.maxTokens ?? route.max_tokens ?? undefined });
++    result = await invoke({ ...opts, maxTokens: opts.maxTokens ?? route.max_tokens ?? undefined });
+   } catch (err) {
+     const retryable = err instanceof ProviderError ? err.retryable || err.status === 401 : true;
+     if (!retryable || !route.fallback_provider_id || !route.fallback_model) throw err;
+@@ -151,7 +166,7 @@ export async function callModel(
+     provider = route.fallback_provider_id;
+     model = route.fallback_model;
+     usedFallback = true;
+-    result = await dispatch(env, provider, model, messages, opts);
++    result = await invoke(opts);
+   }
+ 
+   const latency_ms = Date.now() - started;
+@@ -166,7 +181,9 @@ export async function callModel(
+       provider_id: provider,
+       model,
+       latency_ms,
+-      router_reason: usedFallback ? 'fallback' : 'primary',
++      router_reason: opts.routing_context
++        ? JSON.stringify({ route: usedFallback ? 'fallback' : 'primary', context: opts.routing_context })
++        : usedFallback ? 'fallback' : 'primary',
+     },
+     result.usage,
+     findRate(rates, provider, model),
+diff --git a/src/types/control-plane.ts b/src/types/control-plane.ts
+index 402270c..2a4fc51 100644
+--- a/src/types/control-plane.ts
++++ b/src/types/control-plane.ts
+@@ -38,6 +38,7 @@ export interface RunRow {
+ }
+ 
+ export interface TaskRow {
++  metadata_json?: string | null;
+   task_id: string;
+   run_id: string;
+   agent_key: string;
+@@ -201,8 +202,9 @@ export const REQUIRED_COLUMNS: Record<string, string[]> = {
+   tasks: [
+     'task_id', 'run_id', 'agent_key', 'role', 'brief', 'scope_in', 'scope_out',
+     'output_contract', 'call_budget', 'status', 'lease_owner', 'lease_expires_at',
+-    'attempts', 'started_at', 'ended_at', 'result_ref', 'error',
++    'attempts', 'started_at', 'ended_at', 'result_ref', 'error', 'metadata_json',
+   ],
++  task_attempts: ['attempt_id', 'task_id', 'run_id', 'project_id', 'status', 'metadata_json', 'provider', 'model', 'runtime', 'routing_json', 'model_attempts_json', 'checks_json', 'review_json', 'result_ref', 'error', 'created_at'],
+   facts: [
+     'run_id', 'task_id', 'project_id', 'agent_key', 'subject', 'claim', 'value_num',
+     'unit', 'as_of', 'confidence', 'source_url', 'source_quote', 'grounding',
+diff --git a/src/types/env.ts b/src/types/env.ts
+index 174cd90..00d0de6 100644
+--- a/src/types/env.ts
++++ b/src/types/env.ts
+@@ -14,7 +14,10 @@ export interface Env {
+   AI_GATEWAY_BASE: string;
+   REPORT_EMAIL: string;
+ 
+-  // Secrets. Only FACTORY_ADMIN_TOKEN and ANTHROPIC_API_KEY are required for a
++  // Trusted local project and role allowlists; /run fails closed when absent.
++  REQUEST_POLICY_JSON?: string;
++
++  // Secrets. FACTORY_ADMIN_TOKEN and ANTHROPIC_API_KEY are required for a
+   // run to succeed; the rest gate their own routes off when absent.
+   FACTORY_ADMIN_TOKEN?: string;
+   ANTHROPIC_API_KEY?: string;
+diff --git a/src/workflows/controller.ts b/src/workflows/controller.ts
+index 898d6c6..8c55b3c 100644
+--- a/src/workflows/controller.ts
++++ b/src/workflows/controller.ts
+@@ -1,3 +1,5 @@
++import { readMetadata, routingContext, recordAttempt, type TaskMetadata, type RoutingContext, type ModelAttempt } from '../lib/taxonomyLifecycle';
++import { parseRequestPolicy } from '../lib/request';
+ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
+ import { q, run } from '../lib/sql';
+ import { callModel } from '../lib/router';
+@@ -96,6 +98,10 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
+     const db = this.env.CONTROL_DB;
+     const task = (await q<TaskRow>(db, 'SELECT * FROM tasks WHERE task_id = ?', [taskId]))[0];
+     if (!task) return null;
++    let metadata: TaskMetadata | null = null;
++    let routing: RoutingContext | null = null;
++    const models: ModelAttempt[] = [];
++    let projectId: string | null = null;
+ 
+     try {
+       // tasks.role is nullable in the schema, but a task with no role cannot be
+@@ -105,10 +111,22 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
+ 
+       // facts and token_usage both carry project_id, but tasks does not; it
+       // lives on the parent run.
+-      const projectId =
++      projectId =
+         (await q<{ project_id: string }>(db, 'SELECT project_id FROM runs WHERE run_id = ?', [task.run_id]))[0]
+           ?.project_id ?? null;
+ 
++      metadata = readMetadata(task);
++      if (!projectId) throw new Error('Task project is missing');
++      const policy = parseRequestPolicy(this.env.REQUEST_POLICY_JSON);
++      if (!policy.ok || !policy.value.projects.includes(projectId) || !policy.value.roles.includes(task.role)) {
++        throw new Error('Task project or role is not currently allowed');
++      }
++      if (metadata) {
++        routing = await routingContext(db, projectId, metadata);
++        // This runtime makes model calls only. Labels never grant repository or tool access.
++        if (metadata.required_tools.length) throw new Error('Model-call runtime cannot supply required tools');
++      }
++
+       const skills = await retrieveSkills(db, task);
+       const messages = buildPrompt({
+         role: task.role,
+@@ -125,6 +143,8 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
+         task_id: task.task_id,
+         project_id: projectId,
+         agent_key: task.agent_key,
++        routing_context: routing ?? undefined,
++        onAttempt: metadata ? attempt => { models.push(attempt); } : undefined,
+       });
+ 
+       // Raw output to R2, pointer row in D1. D1 stays small; the bytes live in R2.
+@@ -154,6 +174,12 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
+         );
+       }
+ 
++      if (metadata && projectId) {
++        await recordAttempt(db, task, projectId, metadata, routing, models, {
++          status: 'succeeded', provider: res.provider, model: res.model, result_ref: key,
++        });
++      }
++
+       await run(
+         db,
+         `UPDATE tasks SET status='done', ended_at=datetime('now'), result_ref=?,
+@@ -168,6 +194,11 @@ export class ControllerWorkflow extends WorkflowEntrypoint<Env, ControllerParams
+         review_url: wantsReview(task.output_contract) ? extractReviewUrl(res.text) : null,
+       };
+     } catch (err) {
++      if (metadata && projectId) {
++        await recordAttempt(db, task, projectId, metadata, routing, models, {
++          status: 'failed', error: String(err instanceof Error ? err.message : err).slice(0, 2000),
++        });
++      }
+       await run(
+         db,
+         `UPDATE tasks SET status='failed', ended_at=datetime('now'), error=?,
+diff --git a/tsconfig.json b/tsconfig.json
+index d806877..d68ba08 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -1,17 +1,25 @@
+ {
+   "compilerOptions": {
+     "target": "es2022",
+-    "lib": ["es2022"],
++    "lib": [
++      "es2022"
++    ],
+     "module": "es2022",
+     "moduleResolution": "bundler",
+-    "types": ["@cloudflare/workers-types"],
++    "types": [
++      "@cloudflare/workers-types"
++    ],
+     "strict": true,
+     "noUncheckedIndexedAccess": true,
+     "noEmit": true,
+     "isolatedModules": true,
+     "esModuleInterop": true,
+     "skipLibCheck": true,
+-    "forceConsistentCasingInFileNames": true
++    "forceConsistentCasingInFileNames": true,
++    "resolveJsonModule": true
+   },
+-  "include": ["src/**/*.ts", "tests/**/*.ts"]
++  "include": [
++    "src/**/*.ts",
++    "tests/**/*.ts"
++  ]
+ }
+diff --git a/docs/TAXONOMY_LOCAL.md b/docs/TAXONOMY_LOCAL.md
+new file mode 100644
+index 0000000..b026e80
+--- /dev/null
++++ b/docs/TAXONOMY_LOCAL.md
+@@ -0,0 +1,19 @@
++# Local task taxonomy integration
++
++This implementation is local. No hosted migration, Worker deployment, request submission, remote push or account access was performed. Existing hosted trust, lease renewal and retry findings are not resolved by these changes.
++
++The shared reference at `src/data/taxonomy.json` preserves the 48 SWE-QA-Pro categories, ten groups, definitions, attribution, source version, license and twelve optional investigation intentions. Source SHA-256 is `ca85994af7c69c733c56aefa18b8a1c66c63bc63c5cdb3fa91e71b47d7ce5825`. Intentions are reference material, not mandatory job fields.
++
++`src/lib/request.ts` exports the pure request validator for preparation clients and the server. Contract version `1` requires each prepared task to carry a taxonomy with version `swe-qa-pro-2603.16124v1`, status `labeled` with one or more unique known category IDs, or `unmapped` with an empty list. Multiple labels are retained. Unversioned legacy requests may omit taxonomy and normalize to explicit unmapped. Unsupported versions, invalid field types and empty briefs fail validation before writes or workflow dispatch. This validator checks prepared tasks; it does not perform natural-language planning.
++
++Server configuration `REQUEST_POLICY_JSON` must contain operator-approved `projects` and `roles` arrays. Missing or malformed configuration fails closed. Project registration, categories and request body fields do not grant scope. Every task rechecks current role/project permission before model execution, including legacy rows. Rows without metadata are treated as explicitly unmapped at read time; their stored data is not silently backfilled. Review-generated repair tasks inherit metadata, and review execution also checks current project and role approval.
++
++Complexity, risk, uncertainty and required tools are separate fields. The model-call runtime does not provide repository/tool execution and rejects any required tools. It passes topic context and comparable-attempt counts into routing evidence while retaining the approved role route. Assignments stay provisional and review remains required. Category matches and prior successes never select a model, approve a skill, confer permissions or waive review.
++
++The local migration `sql/task-taxonomy.sql` adds `tasks.metadata_json` and the append-only `task_attempts` table. It is a one-time migration candidate, not an idempotent script to rerun blindly. Local SQLite tests apply it to the historical schema fixture. Hosted activation requires separately authorized deployment, versioned migration application and approved configuration. The historical schema snapshot is preserved.
++
++Attempt records retain taxonomy and separate dimensions, runtime, model identifiers available from dispatch, primary/fallback outcomes, result pointers and failures. The model identifier is the configured provider ID string, not a claimed immutable provider revision. Checks and review are explicitly `not_run` for model-call attempts because this harness does not run coding tests. Existing UI reviews are returned as task-level evidence rather than attributed to an exact attempt. The local coding runner separately retains actual test and independent-review evidence for its coding job.
++
++Authenticated `GET /tasks?project_id=...&category_id=...&taxonomy_version=swe-qa-pro-2603.16124v1` retrieves at most 100 matching tasks in an approved project with metadata, attempts and task-level review evidence. Unknown categories and versions fail validation. Categories without matches return an empty list. Retrieval is scoped to the project and exact source version.
++
++Verification consists of fixed API acceptance tests, real in-memory SQLite lifecycle tests, offline mocked provider-routing tests, existing regression tests and independent review of the source candidate. These do not establish hosted D1 compatibility, live provider availability or autonomous product delivery. No local coding runner is connected to the hosted twenty-minute lease.
+diff --git a/scripts/local_runner/README.md b/scripts/local_runner/README.md
+new file mode 100644
+index 0000000..74ff191
+--- /dev/null
++++ b/scripts/local_runner/README.md
+@@ -0,0 +1,31 @@
++# Local single-task coding runner
++
++This is a local, trusted-operator runner. The parent prepares a detached Git worktree, starts one Codex CLI writer under `workspace-write` with noninteractive approval handling, checks its actual changes, runs fixed commands and invokes a separate `read-only` reviewer. It never publishes or connects to the hosted workflow lease.
++
++Run with Python 3 on macOS or another Unix environment with `fcntl`, Git, `ps` and Codex CLI:
++
++```sh
++python3 -B scripts/local_runner/runner.py /absolute/path/assignment.json --evidence /absolute/path/jobs
++```
++
++The operator-owned assignment supplies `id`, `repository`, an explicit `base` commit/ref, `prompt`, explicit `allowed_files`, fixed argv arrays in `checks`, and optionally `trusted_files` mapping destination paths to local acceptance inputs. Do not accept assignments or check commands directly from an untrusted model or public request. Check commands execute with parent permissions. Source refs are checked without fetching. Existing integration changes are not copied implicitly; work starts from the named commit.
++
++The repository lock prevents simultaneous runner jobs against the same source repository. Worker processes inherit ownership. Ordinary descendants are terminated before verification, with escalation when necessary. Workers must not create detached sessions or background services. This is not containment for deliberately hostile executables. Git worktrees separate changes; the OS sandbox supplies a separate boundary. The optional node_modules link reuses existing dependencies and is not an isolation boundary.
++
++`verified` requires an actual allowed patch, every trusted check passing, unchanged candidate files through checks/review, and a structured independent approval with no unresolved findings. Zero CLI exit or a final prose claim cannot satisfy that gate. Tests and other trusted overlays are hashed and kept separate from the deliverable patch. New deliverable files are included. Each attempt retains its own logs, patch and review artifacts. A verified repeat validates candidate and evidence hashes before returning the existing receipt.
++
++After interruption or failure, inspect `receipt.json`, the working copy and attempt logs. Explicit recovery rechecks the preserved candidate without automatically launching another writer:
++
++```sh
++python3 -B scripts/local_runner/runner.py /absolute/path/assignment.json --evidence /absolute/path/jobs --resume
++```
++
++A changed assignment or trusted input cannot reuse the same job identity. Concrete repairs are made by the integration owner or a separately authorized bounded repair assignment, followed by fresh checks and review. Failed attempts remain evidence. Receipts and hashes detect changes relative to their recorded digests; they are not immutable storage.
++
++Recovery tests use controlled local subprocesses and a fake reviewer response. They establish runner gate behavior, not real model quality. The separate smoke evidence and taxonomy job use the actual installed Codex CLI and reviewer.
++
++```sh
++python3 -B scripts/local_runner/test_runner.py
++```
++
++No Shopify, prohibited email account, remote push, hosted migration, deployment, provider purchase or credit reset is authorized by invoking this runner. Child desktop MCP availability must be checked independently and unavailable tools reported accurately. Held or pending skills remain unavailable.
+diff --git a/scripts/local_runner/runner.py b/scripts/local_runner/runner.py
+new file mode 100644
+index 0000000..8d60f32
+--- /dev/null
++++ b/scripts/local_runner/runner.py
+@@ -0,0 +1,243 @@
++"""Parent-owned, local one-job Codex harness. Assignments are trusted operator input."""
++import argparse
++import fcntl
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import signal
++import subprocess
++import sys
++import time
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def save(path, value):
++    tmp = path.with_suffix('.tmp')
++    tmp.write_text(json.dumps(value, indent=2) + '\n')
++    os.replace(tmp, path)
++
++
++def git(repo, *args):
++    return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.PIPE)
++
++
++def snapshot(repo, trusted=()):
++    names = git(repo, 'ls-files', '-co', '--exclude-standard', '-z').decode().split('\0')
++    result = {}
++    for name in sorted((set(names) | set(trusted)) - {''}):
++        p = repo / name
++        if name == 'node_modules':
++            continue  # Explicit dependency link, not candidate source.
++        if p.is_symlink():
++            result[name] = 'symlink:' + os.readlink(p)
++        elif p.is_file():
++            result[name] = digest(p.read_bytes()) + ':' + str(p.stat().st_mode & 0o777)
++    return result
++
++
++def cleanup_group(pgid):
++    """Reap ordinary worker descendants before verifying or releasing ownership.
++
++    Detached session escape is forbidden by the worker contract; this is not a
++    substitute for OS containment against deliberately hostile executables.
++    """
++    def live_members():
++        rows = subprocess.check_output(['ps', '-axo', 'pgid=,stat='], text=True)
++        return any(int(parts[0]) == pgid and not parts[1].startswith('Z')
++                   for line in rows.splitlines() if len(parts := line.split()) >= 2)
++    for sig in (signal.SIGTERM, signal.SIGKILL):
++        if not live_members():
++            return
++        try:
++            os.killpg(pgid, sig)
++        except ProcessLookupError:
++            return
++        until = time.monotonic() + 2
++        while time.monotonic() < until:
++            if not live_members():
++                return
++            time.sleep(.02)
++    if live_members():
++        raise RuntimeError('worker process group still active; manual cleanup required')
++
++
++def execute(assignment, evidence, resume=False, worker_command=None, reviewer_command=None):
++    """Command overrides exist only for parent-owned recovery tests, never job JSON."""
++    repo = Path(assignment['repository']).resolve()
++    base = git(repo, 'rev-parse', assignment['base'] + '^{commit}').decode().strip()
++    # Revalidate refs without fetching or printing remotes/credentials.
++    git(repo, 'status', '--porcelain')
++    git(repo, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads', 'refs/remotes')
++    job_id = assignment['id']
++    if not re.fullmatch('[a-zA-Z0-9_-]{1,80}', job_id):
++        raise ValueError('invalid job id')
++    allowed = set(assignment['allowed_files'])
++    if not allowed or any(Path(p).is_absolute() or '..' in Path(p).parts for p in allowed):
++        raise ValueError('allowed_files must be explicit relative file paths')
++    if any(p.startswith(('.git/', 'node_modules/')) or p in ('.git', 'node_modules') for p in allowed):
++        raise ValueError('Git and dependency paths cannot be edited')
++    trusted_bytes = {name: Path(source).read_bytes() for name, source in assignment.get('trusted_files', {}).items()}
++    trusted_hashes = {name: digest(data) for name, data in trusted_bytes.items()}
++    fingerprint = digest(json.dumps({**assignment, 'resolved_base': base, 'trusted_hashes': trusted_hashes}, sort_keys=True).encode())
++    def snap(path):
++        return snapshot(path, trusted_hashes)
++    common = Path(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir').decode().strip())
++    evidence = Path(evidence).resolve()
++    evidence.mkdir(parents=True, exist_ok=True)
++    job = evidence / job_id
++    with (common / 'local-runner.lock').open('a+') as lock:
++        try:
++            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            return {'id': job_id, 'state': 'busy', 'reason': 'Another runner or its child still holds repository ownership'}
++        job.mkdir(exist_ok=True)
++        receipt = job / 'receipt.json'
++        state = json.loads(receipt.read_text()) if receipt.exists() else None
++        if state and state['fingerprint'] != fingerprint:
++            raise ValueError('job id already belongs to a different assignment')
++        if state and state['state'] == 'verified':
++            if snap(Path(state['checkout'])) != state['candidate']:
++                raise ValueError('verified candidate changed; prior receipt cannot be reused')
++            for name, expected in state.get('artifacts', {}).items():
++                artifact = job / name
++                if not artifact.is_file() or digest(artifact.read_bytes()) != expected:
++                    raise ValueError('verified evidence missing or changed: ' + name)
++            if not state.get('artifacts'):
++                raise ValueError('verified receipt has no artifact manifest')
++            return state
++        if state and not resume:
++            return {**state, 'reason': 'Inspect persisted state and use explicit --resume; no worker restarted'}
++        checkout = Path(state['checkout']) if state else job / 'checkout'
++        if not state:
++            state = {'id': job_id, 'fingerprint': fingerprint, 'base': base, 'checkout': str(checkout),
++                     'state': 'preparing', 'history': [], 'checks': [], 'runtime': sys.version, 'trusted_hashes': trusted_hashes}
++        attempt = job / ('attempt-' + str(len(state['history'])))
++        attempt.mkdir()
++        def transition(status, **extra):
++            state.update(extra, state=status)
++            state['history'].append({'state': status, 'at': time.time()})
++            save(receipt, state)
++        def command(args, name, stdin=None):
++            with (attempt / (name + '.stdout')).open('w') as out, (attempt / (name + '.stderr')).open('w') as err:
++                proc = subprocess.Popen(args, cwd=checkout, stdin=subprocess.PIPE if stdin else subprocess.DEVNULL,
++                                        stdout=out, stderr=err, start_new_session=True, pass_fds=(lock.fileno(),))
++                state['process'] = {'pid': proc.pid, 'command': args, 'evidence': str(attempt.relative_to(job) / name)}
++                save(receipt, state)
++                try:
++                    proc.communicate(stdin.encode() if stdin else None)
++                except BaseException:
++                    cleanup_group(proc.pid)
++                    proc.wait(timeout=5)
++                    raise
++                cleanup_group(proc.pid)
++                state['process']['exit'] = proc.returncode
++                save(receipt, state)
++                return proc.returncode
++        try:
++            if not checkout.exists():
++                transition('preparing')
++                subprocess.run(['git', '-C', str(repo), 'worktree', 'add', '--detach', str(checkout), base], check=True, capture_output=True)
++                deps = repo / 'node_modules'
++                if deps.exists():
++                    (checkout / 'node_modules').symlink_to(deps, target_is_directory=True)
++                for relative, data in trusted_bytes.items():
++                    path = Path(relative)
++                    if path.is_absolute() or '..' in path.parts or relative in allowed:
++                        raise ValueError('invalid trusted file path')
++                    target = checkout / path
++                    target.parent.mkdir(parents=True, exist_ok=True)
++                    target.write_bytes(data)
++                state['initial'] = snap(checkout)
++                save(job / 'assignment.json', assignment)
++                transition('prepared')
++            elif 'initial' not in state:
++                raise ValueError('incomplete setup requires operator inspection; existing checkout preserved')
++            if not resume:
++                transition('working')
++                prompt = assignment['prompt'] + '\nYou ARE the coding worker. Do not delegate. Edit only: ' + ', '.join(sorted(allowed)) + '. Do not edit tests or Git metadata. Do not launch background processes or detach processes from the worker process group. Parent runs independent review. Follow AGENTS.md; do not access accounts, Shopify or deploy. Do not use held/pending skills. Run terminal preflight and exact desktop Codex MCP preflight if available; otherwise report unavailable without substituting connectors.'
++                args = worker_command or ['codex', 'exec', '-s', 'workspace-write', '-c', 'approval_policy="never"', '--ephemeral', '--json', '-']
++                code = command(args, 'worker', prompt)
++                if code:
++                    transition('blocked', reason='Worker exited unsuccessfully; inspect worker evidence before recovery')
++                    return state
++            # Resume intentionally verifies existing edits; never silently relaunches a writer.
++            transition('verifying')
++            current = snap(checkout)
++            changed = {p for p in current.keys() | state['initial'].keys() if current.get(p) != state['initial'].get(p)}
++            state['changed_files'] = sorted(changed)
++            if not changed or changed - allowed:
++                transition('failed', reason='No deliverable or edits outside allowed files', candidate=current)
++                return state
++            if git(checkout, 'rev-parse', 'HEAD').decode().strip() != base:
++                raise ValueError('worker changed Git HEAD')
++            patch = git(checkout, 'diff', '--binary', base, '--', *sorted(changed))
++            tracked = set(git(checkout, 'ls-files', '-z').decode().split('\0'))
++            for name in sorted(changed - tracked):
++                p = checkout / name
++                if p.is_symlink():
++                    raise ValueError('new symlinks cannot be deliverables')
++                diff = subprocess.run(['git', 'diff', '--no-index', '--binary', '--', '/dev/null', name], cwd=checkout, capture_output=True)
++                if diff.returncode not in (0, 1):
++                    raise ValueError('failed to package new file')
++                patch += diff.stdout
++            (attempt / 'candidate.patch').write_bytes(patch)
++            state['patch_sha256'] = digest(patch)
++            state['candidate'] = current
++            state['checks'] = []
++            for i, args in enumerate(assignment['checks']):
++                code = command(args, 'check-' + str(i))
++                state['checks'].append({'args': args, 'exit': code, 'output': str(attempt.relative_to(job) / ('check-' + str(i)))})
++                if snap(checkout) != current:
++                    raise ValueError('verification mutated candidate')
++                if code:
++                    transition('failed', reason='Trusted acceptance check failed')
++                    return state
++            if not state['checks']:
++                raise ValueError('no trusted checks supplied')
++            transition('reviewing')
++            schema = {'type': 'object', 'properties': {'verdict': {'type': 'string', 'enum': ['approved', 'changes_required']}, 'findings': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['verdict', 'findings'], 'additionalProperties': False}
++            save(attempt / 'review-schema.json', schema)
++            review_path = attempt / 'review.json'
++            if review_path.exists():
++                review_path.unlink()
++            args = reviewer_command or ['codex', 'exec', '-s', 'read-only', '-c', 'approval_policy="never"', '--ephemeral', '--json', '--output-schema', str(attempt / 'review-schema.json'), '-o', str(review_path), '-']
++            prompt = 'You ARE the independent read-only reviewer. Do not delegate or edit. Follow AGENTS.md and all account/skill boundaries. Run terminal preflight; exact Codex desktop MCP if present, otherwise report unavailable, no substitute connector. Review this exact candidate against the assignment below using actual files and git diff, including untracked allowed files. Return approved only without unresolved findings. Assignment: ' + json.dumps(assignment)
++            code = command(args, 'reviewer', prompt)
++            if snap(checkout) != current:
++                raise ValueError('review mutated candidate')
++            if code or not review_path.exists():
++                transition('blocked', reason='Independent reviewer did not produce required evidence')
++                return state
++            review = json.loads(review_path.read_text())
++            state['review'] = review
++            if review.get('verdict') != 'approved' or review.get('findings') != []:
++                transition('failed', reason='Independent review has unresolved findings')
++                return state
++            state['artifacts'] = {str(p.relative_to(job)): digest(p.read_bytes()) for p in attempt.iterdir() if p.is_file()}
++            transition('verified', reason='Actual allowed patch, unchanged candidate, trusted checks and independent review passed')
++        except (KeyboardInterrupt, SystemExit):
++            transition('interrupted', reason='Execution interrupted; edits preserved; inspect then explicitly resume verification')
++        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError) as exc:
++            transition('blocked', reason=str(exc))
++        return state
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('assignment')
++    parser.add_argument('--evidence', required=True)
++    parser.add_argument('--resume', action='store_true', help='Inspect first. Reverify existing candidate without relaunching worker.')
++    args = parser.parse_args()
++    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
++    result = execute(json.loads(Path(args.assignment).read_text()), args.evidence, args.resume)
++    print(json.dumps(result, indent=2))
++    return 0 if result['state'] == 'verified' else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/scripts/local_runner/test_runner.py b/scripts/local_runner/test_runner.py
+new file mode 100644
+index 0000000..de3477f
+--- /dev/null
++++ b/scripts/local_runner/test_runner.py
+@@ -0,0 +1,163 @@
++import importlib.util
++import json
++import multiprocessing
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++
++spec = importlib.util.spec_from_file_location('runner', Path(__file__).with_name('runner.py'))
++runner = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(runner)
++
++
++class RunnerTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.root = Path(self.temp.name)
++        self.repo = self.root / 'repo'
++        self.repo.mkdir()
++        (self.repo / 'value.py').write_text('value = 0\n')
++        (self.repo / 'check.py').write_text('from value import value\nassert value == 1\n')
++        (self.repo / '.gitignore').write_text('__pycache__/\n')
++        for args in [('init',), ('add', '.'), ('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'baseline')]:
++            subprocess.run(['git', *args], cwd=self.repo, check=True, capture_output=True)
++        self.assignment = {'id': 'job', 'repository': str(self.repo), 'base': runner.git(self.repo, 'rev-parse', 'HEAD').decode().strip(), 'prompt': 'Make value equal 1', 'allowed_files': ['value.py'], 'checks': [[sys.executable, '-B', 'check.py']]}
++        self.evidence = self.root / 'evidence'
++        self.good = [sys.executable, '-c', "from pathlib import Path; Path('value.py').write_text('value = 1\\n')"]
++        review_file = self.evidence / 'job'
++        self.review = [sys.executable, '-c', f"from pathlib import Path; (max(Path({str(review_file)!r}).glob('attempt-*'), key=lambda p: int(p.name.split('-')[1])) / 'review.json').write_text('{{\"verdict\":\"approved\",\"findings\":[]}}')"]
++
++    def tearDown(self):
++        self.temp.cleanup()
++
++    def run_job(self, worker=None, reviewer=None, resume=False):
++        return runner.execute(self.assignment, self.evidence, resume, worker or self.good, reviewer or self.review)
++
++    def test_success_repeat_and_changed_input(self):
++        result = self.run_job()
++        self.assertEqual(result['state'], 'verified')
++        self.assertEqual(self.run_job(worker=['missing-tool'])['history'], result['history'])
++        self.assignment['prompt'] = 'Different assignment'
++        with self.assertRaisesRegex(ValueError, 'different assignment'):
++            self.run_job()
++
++    def test_failed_check(self):
++        result = self.run_job([sys.executable, '-c', "from pathlib import Path; Path('value.py').write_text('value = 2\\n')"])
++        self.assertEqual(result['state'], 'failed')
++        self.assertEqual(result['checks'][0]['exit'], 1)
++
++    def test_zero_exit_no_deliverable(self):
++        self.assertEqual(self.run_job([sys.executable, '-c', 'pass'])['state'], 'failed')
++
++    def test_missing_tool(self):
++        result = self.run_job(['/nonexistent/worker'])
++        self.assertEqual(result['state'], 'blocked')
++        self.assertIn('No such file', result['reason'])
++
++    def test_denied_tool(self):
++        tool = self.root / 'denied'
++        tool.write_text('denied')
++        result = self.run_job([str(tool)])
++        self.assertEqual(result['state'], 'blocked')
++        self.assertIn('Permission denied', result['reason'])
++
++    def test_unauthorized_edits(self):
++        result = self.run_job([sys.executable, '-c', "from pathlib import Path; Path('check.py').write_text('pass'); Path('value.py').write_text('value=1')"])
++        self.assertEqual(result['state'], 'failed')
++        self.assertIn('check.py', result['changed_files'])
++
++    def test_review_missing_or_findings(self):
++        self.assertEqual(self.run_job(reviewer=[sys.executable, '-c', 'pass'])['state'], 'blocked')
++        review_file = self.evidence / 'job'
++        reviewer = [sys.executable, '-c', f"from pathlib import Path; (max(Path({str(review_file)!r}).glob('attempt-*'), key=lambda p: int(p.name.split('-')[1])) / 'review.json').write_text('{{\"verdict\":\"changes_required\",\"findings\":[\"bug\"]}}')"]
++        self.assertEqual(self.run_job(reviewer=reviewer, resume=True)['state'], 'failed')
++
++    def test_new_files_in_patch(self):
++        self.assignment['allowed_files'].append('new.txt')
++        worker = [sys.executable, '-c', "from pathlib import Path; Path('value.py').write_text('value=1'); Path('new.txt').write_text('deliverable')"]
++        self.assertEqual(self.run_job(worker)['state'], 'verified')
++        self.assertIn('deliverable', next((self.evidence / 'job').glob('attempt-*/candidate.patch')).read_text())
++
++    def test_candidate_mutation_rejected_on_repeat(self):
++        result = self.run_job()
++        (Path(result['checkout']) / 'value.py').write_text('value=2')
++        with self.assertRaisesRegex(ValueError, 'candidate changed'):
++            self.run_job()
++
++    def test_trusted_input_contents_bind_identity(self):
++        source = self.root / 'trusted.txt'
++        source.write_text('original')
++        self.assignment['trusted_files'] = {'trusted.txt': str(source)}
++        self.assertEqual(self.run_job()['state'], 'verified')
++        source.write_text('changed')
++        with self.assertRaisesRegex(ValueError, 'different assignment'):
++            self.run_job()
++
++    def test_missing_evidence_rejected(self):
++        self.run_job()
++        next((self.evidence / 'job').glob('attempt-*/candidate.patch')).unlink()
++        with self.assertRaisesRegex(ValueError, 'evidence missing'):
++            self.run_job()
++
++    def test_trusted_overlay_not_in_deliverable_patch(self):
++        source = self.root / 'check.py'
++        source.write_text('from value import value\nassert value == 1\n# fixed acceptance\n')
++        self.assignment['trusted_files'] = {'check.py': str(source)}
++        self.assertEqual(self.run_job()['state'], 'verified')
++        self.assertNotIn('fixed acceptance', next((self.evidence / 'job').glob('attempt-*/candidate.patch')).read_text())
++
++    def test_ignored_trusted_file_is_protected(self):
++        source = self.root / 'trusted.py'
++        source.write_text('assert True')
++        self.assignment['trusted_files'] = {'__pycache__/trusted.py': str(source)}
++        worker = [sys.executable, '-c', "from pathlib import Path; Path('value.py').write_text('value=1'); Path('__pycache__/trusted.py').write_text('pass')"]
++        self.assertEqual(self.run_job(worker)['state'], 'failed')
++
++    def test_background_descendant_cleaned(self):
++        worker = [sys.executable, '-c', "import subprocess,sys; from pathlib import Path; Path('value.py').write_text('value=1'); subprocess.Popen([sys.executable,'-c', 'import time; from pathlib import Path; time.sleep(1); Path(\"late.txt\").write_text(\"bad\")'],close_fds=True)"]
++        result = self.run_job(worker)
++        self.assertEqual(result['state'], 'verified')
++        time.sleep(1.1)
++        self.assertFalse((Path(result['checkout']) / 'late.txt').exists())
++
++    def test_duplicate_interrupt_and_resume(self):
++        worker = [sys.executable, '-c', "from pathlib import Path; import time,signal; signal.signal(signal.SIGTERM,signal.SIG_IGN); Path('value.py').write_text('value=1'); time.sleep(120)"]
++        def run_child():
++            signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
++            self.run_job(worker)
++        context = multiprocessing.get_context('fork')
++        process = context.Process(target=run_child)
++        process.start()
++        receipt = self.evidence / 'job/receipt.json'
++        try:
++            deadline = time.monotonic() + 10
++            while time.monotonic() < deadline:
++                if receipt.exists():
++                    state = json.loads(receipt.read_text())
++                    path = Path(state['checkout']) / 'value.py'
++                    if state['state'] == 'working' and path.exists() and path.read_text() == 'value=1':
++                        break
++                time.sleep(.02)
++            else:
++                self.fail('worker did not start')
++            self.assertEqual(self.run_job()['state'], 'busy')
++            os.kill(process.pid, signal.SIGTERM)
++            process.join(10)
++            self.assertFalse(process.is_alive())
++            state = json.loads(receipt.read_text())
++            self.assertEqual(state['state'], 'interrupted')
++            self.assertEqual(self.run_job()['state'], 'interrupted')
++            self.assertEqual(self.run_job(worker=['missing-tool'], resume=True)['state'], 'verified')
++        finally:
++            if process.is_alive():
++                process.terminate()
++                process.join()
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
+diff --git a/sql/task-taxonomy.sql b/sql/task-taxonomy.sql
+new file mode 100644
+index 0000000..6b75846
+--- /dev/null
++++ b/sql/task-taxonomy.sql
+@@ -0,0 +1,23 @@
++-- Local migration candidate. Apply once through a versioned deployment migration.
++-- This file has not been applied to hosted D1.
++ALTER TABLE tasks ADD COLUMN metadata_json TEXT;
++CREATE TABLE task_attempts (
++  attempt_id TEXT PRIMARY KEY,
++  task_id TEXT NOT NULL,
++  run_id TEXT NOT NULL,
++  project_id TEXT NOT NULL,
++  status TEXT NOT NULL CHECK(status IN ('succeeded','failed')),
++  metadata_json TEXT NOT NULL,
++  provider TEXT,
++  model TEXT,
++  runtime TEXT NOT NULL,
++  routing_json TEXT NOT NULL,
++  model_attempts_json TEXT NOT NULL,
++  checks_json TEXT NOT NULL,
++  review_json TEXT NOT NULL,
++  result_ref TEXT,
++  error TEXT,
++  created_at TEXT NOT NULL DEFAULT (datetime('now'))
++);
++CREATE INDEX task_attempts_task ON task_attempts(task_id, created_at);
++CREATE INDEX task_attempts_project ON task_attempts(project_id, created_at);
+diff --git a/src/data/taxonomy.json b/src/data/taxonomy.json
+new file mode 100644
+index 0000000..bed3c67
+--- /dev/null
++++ b/src/data/taxonomy.json
+@@ -0,0 +1,472 @@
++{
++  "title": "SWE-QA-Pro taxonomy reference",
++  "source": "https://arxiv.org/html/2603.16124v1",
++  "source_version": "arXiv 2603.16124v1, 17 March 2026",
++  "retrieved": "2026-09-11",
++  "attribution": "Songcheng Cai and coauthors, SWE-QA-Pro: A Representative Benchmark and Scalable Training Recipe for Repository-Level Code Understanding",
++  "license": "CC BY 4.0",
++  "license_url": "https://creativecommons.org/licenses/by/4.0/",
++  "adaptation": "Table 7 names and definitions joined by source row order to Table 9 identifiers and counts; blank parent labels expanded. Original Table 9 label variants retained separately. Table 8 intentions preserved. No difficulty or model assignment inferred.",
++  "categories": [
++    {
++      "id": "0.0",
++      "group": "Input / Parsing / Data Conversion",
++      "name": "Unicode / formatting / parsing / data validation",
++      "definition": "Character encoding, string normalization, and file format sanitization; focuses on correctness of raw text and low-level input structure.",
++      "statistics_label": "Unicode / formatting / parsing / data validation",
++      "question_count": 5
++    },
++    {
++      "id": "0.1",
++      "group": "Input / Parsing / Data Conversion",
++      "name": "SQL / structured grammar / templating engine",
++      "definition": "SQL syntax, AST grammars, and templating systems; covers grammar rules and templated string generation.",
++      "statistics_label": "SQL / structured grammar / templating Engine",
++      "question_count": 6
++    },
++    {
++      "id": "0.2",
++      "group": "Input / Parsing / Data Conversion",
++      "name": "CLI args / syntax / regex / command completion",
++      "definition": "Argument parsing, Bash/Zsh completion, and regex issues; applies when user input must be parsed or matched interactively.",
++      "statistics_label": "CLI args / syntax / regex / command completion",
++      "question_count": 8
++    },
++    {
++      "id": "0.3",
++      "group": "Input / Parsing / Data Conversion",
++      "name": "File import/export / metadata / sorting / recurrence",
++      "definition": "File loading, metadata extraction, sorting logic, and recurrence handling for structured data transfer.",
++      "statistics_label": "file import/export / metadata / sorting / recurrence",
++      "question_count": 6
++    },
++    {
++      "id": "1.0",
++      "group": "Data / Array / Image / Coordinate",
++      "name": "Data formats / FITS / Astropy / units / WCS",
++      "definition": "Scientific data formats and astronomy-specific coordinate systems, including units and world coordinate systems.",
++      "statistics_label": "data formats / FITS / Astropy / units / WCS",
++      "question_count": 4
++    },
++    {
++      "id": "1.1",
++      "group": "Data / Array / Image / Coordinate",
++      "name": "Pandas / parquet / datetime / Dask / table schema",
++      "definition": "Tabular data manipulation, schema handling, and time-indexed datasets.",
++      "statistics_label": "pandas / parquet / datetime / Dask / table schema",
++      "question_count": 5
++    },
++    {
++      "id": "1.2",
++      "group": "Data / Array / Image / Coordinate",
++      "name": "NumPy / Dask arrays / dtype / serialization / parallel",
++      "definition": "Numerical array operations, data types, chunking strategies, and array serialization.",
++      "statistics_label": "numpy / dask arrays / dtype / array serialization / parallel",
++      "question_count": 6
++    },
++    {
++      "id": "1.3",
++      "group": "Data / Array / Image / Coordinate",
++      "name": "Coordinate transform / image processing / IO / precision",
++      "definition": "Geometric transformations, image IO, and precision-sensitive numerical processing.",
++      "statistics_label": "coordinate transform / image processing / IO / numeric precision",
++      "question_count": 4
++    },
++    {
++      "id": "2.0",
++      "group": "Schema / Types / Validation / Static Analysis",
++      "name": "Protocol serialization / encoding / headers / API compatibility",
++      "definition": "Structured message formats and wire-level compatibility for APIs and protocols.",
++      "statistics_label": "protocol serialization / encoding / headers / API compatibility",
++      "question_count": 4
++    },
++    {
++      "id": "2.1",
++      "group": "Schema / Types / Validation / Static Analysis",
++      "name": "Dependency injection / config / attrs / API design",
++      "definition": "Software design patterns controlling configuration, object construction, and API structure.",
++      "statistics_label": "dependency injection / config / attrs / API design",
++      "question_count": 9
++    },
++    {
++      "id": "2.2",
++      "group": "Schema / Types / Validation / Static Analysis",
++      "name": "Dataclass / schema validation / enums / OpenAPI",
++      "definition": "Structured field validation, enum constraints, and OpenAPI specifications.",
++      "statistics_label": "dataclass / schema validation / enums / OpenAPI",
++      "question_count": 7
++    },
++    {
++      "id": "2.3",
++      "group": "Schema / Types / Validation / Static Analysis",
++      "name": "Type and attribute errors / initialization / CLI workflow",
++      "definition": "Runtime failures due to incorrect initialization, attribute access, or object lifecycle misuse.",
++      "statistics_label": "type and attribute errors / initialization / CLI workflow",
++      "question_count": 7
++    },
++    {
++      "id": "2.4",
++      "group": "Schema / Types / Validation / Static Analysis",
++      "name": "Type hints / mypy / typing system / code generation",
++      "definition": "Static typing, type checking, and auto-generated type stubs.",
++      "statistics_label": "type hints / mypy / typing system / code generation",
++      "question_count": 7
++    },
++    {
++      "id": "3.0",
++      "group": "Packaging / Dependency / Build",
++      "name": "Python version / imports / deprecation / conflicts",
++      "definition": "Import errors, deprecated APIs, and Python version compatibility issues.",
++      "statistics_label": "Python version / imports / deprecation / conflicts",
++      "question_count": 5
++    },
++    {
++      "id": "3.1",
++      "group": "Packaging / Dependency / Build",
++      "name": "Install / virtual env / OS / hardware / cloud deploy",
++      "definition": "Environment setup, package installation, OS and hardware requirements, and deployment.",
++      "statistics_label": "install / virtual env / OS / hardware requirements / cloud deploy",
++      "question_count": 5
++    },
++    {
++      "id": "3.2",
++      "group": "Packaging / Dependency / Build",
++      "name": "Artifacts / distribution format / repository management",
++      "definition": "Wheels, source distributions, repository layout, and post-install package state.",
++      "statistics_label": "artifacts / distribution format / repository management / post-install state",
++      "question_count": 4
++    },
++    {
++      "id": "3.3",
++      "group": "Packaging / Dependency / Build",
++      "name": "Extensibility / configuration framework / plugin architecture",
++      "definition": "Plugin discovery, extension mechanisms, and dynamic component loading.",
++      "statistics_label": "extensibility / configuration framework / plugin architecture",
++      "question_count": 9
++    },
++    {
++      "id": "4.0",
++      "group": "Docs / CI / Release / Workflow",
++      "name": "Version control / Docker / build cache",
++      "definition": "Git workflows, containerization strategies, and build cache management.",
++      "statistics_label": "version control / Docker / build cache",
++      "question_count": 4
++    },
++    {
++      "id": "4.1",
++      "group": "Docs / CI / Release / Workflow",
++      "name": "Release management / changelog / license / community",
++      "definition": "Release cycles, licensing policies, and community governance.",
++      "statistics_label": "release management / changelog / license / community",
++      "question_count": 4
++    },
++    {
++      "id": "4.2",
++      "group": "Docs / CI / Release / Workflow",
++      "name": "Documentation / MkDocs / user tutorials",
++      "definition": "Systems for generating and maintaining user-facing documentation.",
++      "statistics_label": "documentation / MkDocs / user tutorials",
++      "question_count": 4
++    },
++    {
++      "id": "4.3",
++      "group": "Docs / CI / Release / Workflow",
++      "name": "Async refactor / migration / logging / i18n",
++      "definition": "Large-scale refactoring, logging infrastructure, and internationalization.",
++      "statistics_label": "async refactor / migration / logging infra / i18n",
++      "question_count": 5
++    },
++    {
++      "id": "4.4",
++      "group": "Docs / CI / Release / Workflow",
++      "name": "CI pipelines / coverage / lint / GitHub Actions",
++      "definition": "Automated testing, linting, security checks, and CI execution.",
++      "statistics_label": "CI pipelines / coverage / lint / GitHub Actions / security checks",
++      "question_count": 8
++    },
++    {
++      "id": "5.0",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Asyncio / async context / resource cleanup",
++      "definition": "Coroutine scheduling, event loops, async contexts, and cooperative concurrency.",
++      "statistics_label": "asyncio / async context / resource cleanup",
++      "question_count": 7
++    },
++    {
++      "id": "5.1",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Multiprocessing / advanced runtime / heterogeneous compute",
++      "definition": "Process pools, CPU/GPU scheduling, and multi-backend execution.",
++      "statistics_label": "multiprocessing / advanced runtime / concurrency / heterogeneous compute",
++      "question_count": 7
++    },
++    {
++      "id": "5.2",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Runtime error handling / transactions / retry / logging",
++      "definition": "Exception handling, rollback mechanisms, and retry strategies.",
++      "statistics_label": "runtime error handling / DB transactions / retry / logging system",
++      "question_count": 8
++    },
++    {
++      "id": "5.3",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Threading / execution limits / scheduling / memory",
++      "definition": "OS-level threading, memory constraints, and timeout behavior.",
++      "statistics_label": "threading / execution limits / scheduling / memory / timeout",
++      "question_count": 5
++    },
++    {
++      "id": "5.4",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Connection lifecycle / protocol handling / failures",
++      "definition": "Socket errors, TLS issues, and low-level network failures.",
++      "statistics_label": "connection lifecycle / protocol handling / low-level failures",
++      "question_count": 4
++    },
++    {
++      "id": "5.5",
++      "group": "Runtime / Async / Errors / Resources",
++      "name": "Parallel execution / distributed frameworks / task graphs",
++      "definition": "Distributed execution models such as Ray or Dask.",
++      "statistics_label": "parallel execution / distributed frameworks / task graphs",
++      "question_count": 4
++    },
++    {
++      "id": "6.0",
++      "group": "Build Env / Testing / Toolchain",
++      "name": "File paths / filesystem / permissions / env config",
++      "definition": "OS-level filesystem configuration and environment-dependent behavior.",
++      "statistics_label": "file paths / filesystem permissions / symlinks / env config / cache system",
++      "question_count": 8
++    },
++    {
++      "id": "6.1",
++      "group": "Build Env / Testing / Toolchain",
++      "name": "Unit testing / mocking / test automation",
++      "definition": "Test frameworks, mocks, and automated verification pipelines.",
++      "statistics_label": "unit testing / mocking / test automation",
++      "question_count": 5
++    },
++    {
++      "id": "6.2",
++      "group": "Build Env / Testing / Toolchain",
++      "name": "Build pipeline / doc building / Sphinx / provisioning",
++      "definition": "Automated build systems, documentation compilation, and provisioning.",
++      "statistics_label": "build pipeline / doc building / Sphinx / cloud provisioning",
++      "question_count": 5
++    },
++    {
++      "id": "6.3",
++      "group": "Build Env / Testing / Toolchain",
++      "name": "Compiler toolchain / cross-compile / static analysis",
++      "definition": "Compiler behavior, environment variables, and code quality analysis.",
++      "statistics_label": "compiler toolchain / cross-compile / env vars / code quality analysis",
++      "question_count": 6
++    },
++    {
++      "id": "7.0",
++      "group": "API / Cloud / Auth / Network",
++      "name": "API integration / SDK / performance / DB",
++      "definition": "External API usage, SDK integration, and performance considerations.",
++      "statistics_label": "API integration / sync / performance / DB / SDK",
++      "question_count": 7
++    },
++    {
++      "id": "7.1",
++      "group": "API / Cloud / Auth / Network",
++      "name": "Media download / playlist / metadata / proxy",
++      "definition": "Media fetching, metadata extraction, and proxy configuration.",
++      "statistics_label": "media download / playlist / metadata / client-side proxy config",
++      "question_count": 5
++    },
++    {
++      "id": "7.2",
++      "group": "API / Cloud / Auth / Network",
++      "name": "Auth systems / deployment / cloud plugins",
++      "definition": "Authentication services and cloud runtime behavior.",
++      "statistics_label": "auth systems / deployment / extension plugins / cloud services",
++      "question_count": 5
++    },
++    {
++      "id": "7.3",
++      "group": "API / Cloud / Auth / Network",
++      "name": "AWS / Azure / Kubernetes / IAM",
++      "definition": "Infrastructure orchestration and cloud security policies.",
++      "statistics_label": "AWS / Azure / K8s / container security / IAM policy",
++      "question_count": 4
++    },
++    {
++      "id": "7.4",
++      "group": "API / Cloud / Auth / Network",
++      "name": "Reverse proxy / routing / websocket / CDN",
++      "definition": "URL routing, real-time transport, and CDN integration.",
++      "statistics_label": "reverse proxy / URL routing / websocket / CDN / streaming",
++      "question_count": 5
++    },
++    {
++      "id": "7.5",
++      "group": "API / Cloud / Auth / Network",
++      "name": "OAuth / JWT / SSL / access control",
++      "definition": "Token-based authentication, certificates, and session lifecycle.",
++      "statistics_label": "OAuth / JWT / SSL / access control / user sessions/ token lifecycle",
++      "question_count": 4
++    },
++    {
++      "id": "8.0",
++      "group": "ML / Algorithms / Performance",
++      "name": "Tensors / training / GPU / experiment logging",
++      "definition": "Model training, GPU execution, and ML experiment management.",
++      "statistics_label": "tensors / training / GPU / ML experiment logging / tuning",
++      "question_count": 4
++    },
++    {
++      "id": "8.1",
++      "group": "ML / Algorithms / Performance",
++      "name": "ML visualization / Fourier / calibration",
++      "definition": "Analytical visualization and mathematical interpretation of models.",
++      "statistics_label": "ML analytical visualization / Fourier / ML animation / calibration",
++      "question_count": 4
++    },
++    {
++      "id": "8.2",
++      "group": "ML / Algorithms / Performance",
++      "name": "Time series / feature engineering / explainability",
++      "definition": "Feature extraction, behavioral analysis, and computational semantics.",
++      "statistics_label": "time series / feature engineering / explainability methods / behavioral analysis / computational semantics",
++      "question_count": 6
++    },
++    {
++      "id": "8.3",
++      "group": "ML / Algorithms / Performance",
++      "name": "Data parallel / compression / ML plugins",
++      "definition": "Distributed training and compressed data or model representations.",
++      "statistics_label": "data parallel / compression / ML plugin / indexing",
++      "question_count": 4
++    },
++    {
++      "id": "8.4",
++      "group": "ML / Algorithms / Performance",
++      "name": "Bayesian models / MCMC / statistics",
++      "definition": "Probabilistic modeling and uncertainty-aware inference.",
++      "statistics_label": "bayesian models / MCMC / statistics / reproducibility",
++      "question_count": 5
++    },
++    {
++      "id": "8.5",
++      "group": "ML / Algorithms / Performance",
++      "name": "ML APIs / metrics / optimization strategies",
++      "definition": "Model interfaces, evaluation metrics, and optimization behavior.",
++      "statistics_label": "ML APIs / decorators / metrics / optimization strategies",
++      "question_count": 5
++    },
++    {
++      "id": "9.0",
++      "group": "Visualization / UI / Rendering",
++      "name": "UI layout / CSS / markdown / frontend security",
++      "definition": "Layout, formatting, and security of user-facing content.",
++      "statistics_label": "UI layout / CSS / markdown / table extraction / frontend security",
++      "question_count": 4
++    },
++    {
++      "id": "9.1",
++      "group": "Visualization / UI / Rendering",
++      "name": "Plotting systems / widgets / maps / animation",
++      "definition": "Charts, interactive widgets, and UI animations.",
++      "statistics_label": "plotting systems / widgets / maps / UI animation / usability",
++      "question_count": 5
++    },
++    {
++      "id": "9.2",
++      "group": "Visualization / UI / Rendering",
++      "name": "Runtime UI config / permissions / uploads",
++      "definition": "UI customization, permission control, and file upload handling.",
++      "statistics_label": "runtime UI config / UI permission management / upload handling / customization / user-facing runtime extensibility",
++      "question_count": 4
++    },
++    {
++      "id": "9.3",
++      "group": "Visualization / UI / Rendering",
++      "name": "3D rendering / legends / color mapping",
++      "definition": "Rendering pipelines, color schemes, and legend formatting.",
++      "statistics_label": "3D rendering / legends / color mapping / visualization formatting",
++      "question_count": 4
++    }
++  ],
++  "question_intentions": [
++    {
++      "type": "What",
++      "name": "Architecture exploration",
++      "definition": "Identify components or structural organization of the system."
++    },
++    {
++      "type": "What",
++      "name": "Concept / Definition",
++      "definition": "Understand the meaning or semantics of code elements."
++    },
++    {
++      "type": "What",
++      "name": "Dependency tracing",
++      "definition": "Identify relationships or dependencies among code elements."
++    },
++    {
++      "type": "Why",
++      "name": "Design rationale",
++      "definition": "Explain why certain design decisions are made."
++    },
++    {
++      "type": "Why",
++      "name": "Purpose exploration",
++      "definition": "Understand the intended purpose of a function or component."
++    },
++    {
++      "type": "Why",
++      "name": "Performance",
++      "definition": "Understand performance considerations or trade-offs."
++    },
++    {
++      "type": "Where",
++      "name": "Data / Control-flow",
++      "definition": "Localize variables, data flow, or control statements."
++    },
++    {
++      "type": "Where",
++      "name": "Feature location",
++      "definition": "Identify where a specific feature is implemented."
++    },
++    {
++      "type": "Where",
++      "name": "Identifier location",
++      "definition": "Find where an identifier is defined or referenced."
++    },
++    {
++      "type": "How",
++      "name": "System design",
++      "definition": "Explain overall system behavior or execution workflow."
++    },
++    {
++      "type": "How",
++      "name": "Algorithm implementation",
++      "definition": "Understand algorithmic steps or logic implemented in code."
++    },
++    {
++      "type": "How",
++      "name": "API / Framework support",
++      "definition": "Show how APIs or frameworks are used within the system."
++    }
++  ],
++  "source_extracts": [
++    {
++      "file": "table-7.html",
++      "sha256": "24aea8997bdd9a034f74b66a6f0005c24ef7a9375f9162a13bf79128c50f55df"
++    },
++    {
++      "file": "table-8.html",
++      "sha256": "4793d0f922ceff5f927c3aac4ff83f99f00fdce3e327633668dcabc173cc0c60"
++    },
++    {
++      "file": "table-9.html",
++      "sha256": "2b4e2a785d3a9e96d1007cfe2e799957e8d6c699c1d9ae2115237136637258fe"
++    }
++  ]
++}
+diff --git a/src/lib/request.ts b/src/lib/request.ts
+new file mode 100644
+index 0000000..6e7ae8f
+--- /dev/null
++++ b/src/lib/request.ts
+@@ -0,0 +1,158 @@
++import taxonomySource from '../data/taxonomy.json';
++
++export const CONTRACT_VERSION = '1' as const;
++export const TAXONOMY_VERSION = 'swe-qa-pro-2603.16124v1' as const;
++// Keep the full definitions and provenance available to request preparation clients.
++export const TAXONOMY = taxonomySource;
++const categoryIds = new Set(taxonomySource.categories.map(category => category.id));
++
++export interface TaskTaxonomy {
++  version: typeof TAXONOMY_VERSION;
++  status: 'labeled' | 'unmapped';
++  category_ids: string[];
++}
++
++export interface TaskSpec {
++  agent_key: string;
++  role: string;
++  brief: string;
++  scope_in?: string | null;
++  scope_out?: string | null;
++  output_contract?: string | null;
++  call_budget?: number | null;
++  taxonomy: TaskTaxonomy;
++  // Descriptive metadata only, independent of taxonomy and authorization.
++  complexity?: string;
++  risk?: string;
++  uncertainty?: string;
++  required_tools?: string[];
++}
++
++export interface RunRequest {
++  contract_version: typeof CONTRACT_VERSION;
++  project_id: string;
++  goal: string;
++  tasks: TaskSpec[];
++}
++
++export interface RequestPolicy {
++  projects: string[];
++  roles: string[];
++}
++
++export type ValidationResult<T> =
++  | { ok: true; value: T }
++  | { ok: false; status: 400 | 403 | 503; error: string };
++
++function record(value: unknown): value is Record<string, unknown> {
++  return typeof value === 'object' && value !== null && !Array.isArray(value);
++}
++
++function nonblank(value: unknown): value is string {
++  return typeof value === 'string' && value.trim().length > 0;
++}
++
++function strings(value: unknown): value is string[] {
++  return Array.isArray(value) && value.every(nonblank);
++}
++
++function validPolicy(value: unknown): value is RequestPolicy {
++  return record(value) && strings(value.projects) && strings(value.roles);
++}
++
++/** Parse trusted server configuration only. Empty allowlists deny every request. */
++export function parseRequestPolicy(json: unknown): ValidationResult<RequestPolicy> {
++  if (typeof json === 'string') {
++    try {
++      const value: unknown = JSON.parse(json);
++      if (validPolicy(value)) {
++        return { ok: true, value: { projects: [...value.projects], roles: [...value.roles] } };
++      }
++    } catch { /* Invalid configuration fails closed below. */ }
++  }
++  return { ok: false, status: 503, error: 'REQUEST_POLICY_JSON is missing or malformed' };
++}
++
++function validateTaxonomy(value: unknown, legacy: boolean): ValidationResult<TaskTaxonomy> {
++  if (value === undefined && legacy) {
++    return { ok: true, value: { version: TAXONOMY_VERSION, status: 'unmapped', category_ids: [] } };
++  }
++  if (!record(value) || value.version !== TAXONOMY_VERSION ||
++      (value.status !== 'labeled' && value.status !== 'unmapped') ||
++      !strings(value.category_ids) ||
++      value.category_ids.some(id => !categoryIds.has(id)) ||
++      new Set(value.category_ids).size !== value.category_ids.length ||
++      (value.status === 'labeled' ? value.category_ids.length === 0 : value.category_ids.length !== 0)) {
++    return { ok: false, status: 400, error: 'Invalid task taxonomy' };
++  }
++  return {
++    ok: true,
++    value: { version: TAXONOMY_VERSION, status: value.status, category_ids: [...value.category_ids] },
++  };
++}
++
++/** Pure validation and normalization for server and client preparation reuse.
++ * The server must supply its own trusted policy, never one from the request.
++ * This does not plan tasks, authorize tools, or persist metadata.
++ */
++export function validateRunRequest(input: unknown, policy: unknown): ValidationResult<RunRequest> {
++  if (!validPolicy(policy)) {
++    return { ok: false, status: 503, error: 'Request policy is missing or malformed' };
++  }
++  const invalid = (error: string): ValidationResult<RunRequest> => ({ ok: false, status: 400, error });
++  if (!record(input)) return invalid('Request body must be an object');
++  if (input.contract_version !== undefined && input.contract_version !== CONTRACT_VERSION) {
++    return invalid('Unsupported contract_version');
++  }
++  if (!nonblank(input.project_id) || !nonblank(input.goal) ||
++      !Array.isArray(input.tasks) || input.tasks.length === 0) {
++    return invalid('project_id, goal and a non-empty tasks[] are required');
++  }
++
++  const tasks: TaskSpec[] = [];
++  for (const [index, task] of input.tasks.entries()) {
++    if (!record(task) || !nonblank(task.agent_key) || !nonblank(task.role) || !nonblank(task.brief)) {
++      return invalid(`tasks[${index}] requires nonblank agent_key, role and brief strings`);
++    }
++    const taxonomy = validateTaxonomy(task.taxonomy, input.contract_version === undefined);
++    if (!taxonomy.ok) return invalid(`tasks[${index}]: ${taxonomy.error}`);
++    const normalized: TaskSpec = {
++      agent_key: task.agent_key, role: task.role, brief: task.brief, taxonomy: taxonomy.value,
++    };
++    for (const key of ['scope_in', 'scope_out', 'output_contract'] as const) {
++      const value = task[key];
++      if (value !== undefined) {
++        if (value !== null && !nonblank(value)) return invalid(`tasks[${index}].${key} must be a nonblank string or null`);
++        normalized[key] = value;
++      }
++    }
++    if (task.call_budget !== undefined) {
++      if (task.call_budget !== null &&
++          (typeof task.call_budget !== 'number' || !Number.isSafeInteger(task.call_budget) || task.call_budget <= 0)) {
++        return invalid(`tasks[${index}].call_budget must be a positive integer or null`);
++      }
++      normalized.call_budget = task.call_budget;
++    }
++    // No vocabulary or scale is inferred from category IDs.
++    for (const key of ['complexity', 'risk', 'uncertainty'] as const) {
++      const value = task[key];
++      if (value !== undefined) {
++        if (!nonblank(value)) return invalid(`tasks[${index}].${key} must be a nonblank string`);
++        normalized[key] = value;
++      }
++    }
++    if (task.required_tools !== undefined) {
++      if (!strings(task.required_tools)) return invalid(`tasks[${index}].required_tools must be an array of nonblank strings`);
++      normalized.required_tools = [...task.required_tools];
++    }
++    tasks.push(normalized);
++  }
++
++  if (!policy.projects.includes(input.project_id) || tasks.some(task => !policy.roles.includes(task.role))) {
++    return { ok: false, status: 403, error: 'Project or role is not allowed by request policy' };
++  }
++  return {
++    ok: true,
++    value: { contract_version: CONTRACT_VERSION, project_id: input.project_id, goal: input.goal, tasks },
++  };
++}
+diff --git a/src/lib/taxonomyLifecycle.ts b/src/lib/taxonomyLifecycle.ts
+new file mode 100644
+index 0000000..e6ae16c
+--- /dev/null
++++ b/src/lib/taxonomyLifecycle.ts
+@@ -0,0 +1,92 @@
++import { q, run } from './sql';
++import { TAXONOMY_VERSION, validateRunRequest } from './request';
++import type { TaskSpec, TaskTaxonomy } from './request';
++import type { TaskRow } from '../types/control-plane';
++
++export interface TaskMetadata {
++  taxonomy: TaskTaxonomy;
++  complexity: string | null;
++  risk: string | null;
++  uncertainty: string | null;
++  required_tools: string[];
++}
++export interface RoutingContext extends TaskMetadata {
++  review_required: true;
++  provisional: true;
++  comparable_attempts: number;
++  policy: 'approved-role-only';
++}
++export interface ModelAttempt {
++  provider: string;
++  model: string;
++  status: 'started' | 'succeeded' | 'failed';
++}
++export const RUNTIME = 'agent-factory-model-call/v1';
++const notRun = () => ({ status: 'not_run', evidence: [] });
++
++export function taskMetadata(task: TaskSpec): TaskMetadata {
++  return { taxonomy: task.taxonomy, complexity: task.complexity ?? null, risk: task.risk ?? null,
++    uncertainty: task.uncertainty ?? null, required_tools: task.required_tools ?? [] };
++}
++
++/** Legacy rows are explicitly unmapped at read time; no topic labels are invented. */
++export function readMetadata(task: TaskRow): TaskMetadata | null {
++  if (task.metadata_json == null) return { taxonomy: { version: TAXONOMY_VERSION, status: 'unmapped', category_ids: [] }, complexity: null, risk: null, uncertainty: null, required_tools: [] };
++  const value: unknown = JSON.parse(task.metadata_json);
++  if (typeof value !== 'object' || value === null) throw new Error('Invalid stored task metadata');
++  const metadata = value as Record<string, unknown>;
++  const input = { ...task, taxonomy: metadata.taxonomy,
++    complexity: metadata.complexity ?? undefined, risk: metadata.risk ?? undefined,
++    uncertainty: metadata.uncertainty ?? undefined, required_tools: metadata.required_tools };
++  const result = validateRunRequest({ contract_version: '1', project_id: 'stored', goal: 'stored', tasks: [input] }, { projects: ['stored'], roles: [task.role] });
++  if (!result.ok) throw new Error('Invalid stored task metadata: ' + result.error);
++  return taskMetadata(result.value.tasks[0]!);
++}
++
++export async function routingContext(db: D1Database, projectId: string, metadata: TaskMetadata): Promise<RoutingContext> {
++  const rows = await q<{ n: number }>(db,
++    `SELECT COUNT(*) AS n FROM task_attempts a
++     WHERE a.project_id=? AND json_extract(a.metadata_json,'$.taxonomy.version')=?
++       AND EXISTS (SELECT 1 FROM json_each(a.metadata_json,'$.taxonomy.category_ids') j
++                   WHERE j.value IN (SELECT value FROM json_each(?)))`,
++    [projectId, metadata.taxonomy.version, JSON.stringify(metadata.taxonomy.category_ids)]);
++  // Comparable topic counts are context, not evidence of capability or permission.
++  return { ...metadata, review_required: true, provisional: true,
++    comparable_attempts: rows[0]?.n ?? 0, policy: 'approved-role-only' };
++}
++
++export async function recordAttempt(db: D1Database, task: TaskRow, projectId: string, metadata: TaskMetadata,
++  routing: RoutingContext | null, models: ModelAttempt[], result: { status: 'succeeded' | 'failed'; provider?: string; model?: string; result_ref?: string; error?: string }) {
++  await run(db,
++    `INSERT INTO task_attempts (attempt_id,task_id,run_id,project_id,status,metadata_json,provider,model,
++      runtime,routing_json,model_attempts_json,checks_json,review_json,result_ref,error)
++     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
++    [crypto.randomUUID(), task.task_id, task.run_id, projectId, result.status, JSON.stringify(metadata),
++      result.provider ?? models.at(-1)?.provider ?? null, result.model ?? models.at(-1)?.model ?? null,
++      RUNTIME, JSON.stringify(routing), JSON.stringify(models), JSON.stringify(notRun()), JSON.stringify(notRun()),
++      result.result_ref ?? null, result.error ?? null]);
++}
++
++interface AttemptRow {
++  status: string; provider: string | null; model: string | null; runtime: string;
++  metadata_json: string; routing_json: string; model_attempts_json: string;
++  checks_json: string; review_json: string; error: string | null;
++  [key: string]: unknown;
++}
++
++export async function retrieveByCategory(db: D1Database, projectId: string, categoryId: string) {
++  const tasks = await q<TaskRow>(db,
++    `SELECT t.* FROM tasks t JOIN runs r ON r.run_id=t.run_id
++      WHERE r.project_id=? AND json_extract(t.metadata_json,'$.taxonomy.version')=?
++        AND EXISTS (SELECT 1 FROM json_each(t.metadata_json,'$.taxonomy.category_ids') WHERE value=?)
++      ORDER BY t.rowid DESC LIMIT 100`, [projectId, TAXONOMY_VERSION, categoryId]);
++  return Promise.all(tasks.map(async task => {
++    const attempts = await q<AttemptRow>(db, 'SELECT * FROM task_attempts WHERE task_id=? AND project_id=? ORDER BY rowid', [task.task_id, projectId]);
++    const reviews = await q(db, 'SELECT v.* FROM reviews v JOIN tasks t ON t.task_id=v.task_id JOIN runs r ON r.run_id=t.run_id WHERE v.task_id=? AND v.run_id=t.run_id AND r.project_id=? ORDER BY v.review_id', [task.task_id, projectId]);
++    return { task_id: task.task_id, run_id: task.run_id, status: task.status, ...readMetadata(task),
++      attempts: attempts.map(row => ({ ...row, metadata: JSON.parse(row.metadata_json), routing: JSON.parse(row.routing_json),
++        model_attempts: JSON.parse(row.model_attempts_json), checks: JSON.parse(row.checks_json), review: JSON.parse(row.review_json) })),
++      // Historical UI reviews are task-level evidence; do not misattribute them to a coding attempt.
++      task_reviews: reviews };
++  }));
++}
+diff --git a/tests/taxonomyLifecycle.test.ts b/tests/taxonomyLifecycle.test.ts
+new file mode 100644
+index 0000000..16c4560
+--- /dev/null
++++ b/tests/taxonomyLifecycle.test.ts
+@@ -0,0 +1,116 @@
++/// <reference types="node" />
++import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
++import { readFileSync } from 'node:fs';
++import { afterEach, expect, it, vi } from 'vitest';
++import type { Env } from '../src/types/env';
++vi.mock('cloudflare:workers', () => ({ WorkflowEntrypoint: class { constructor(_ctx: unknown, public env: Env) {} } }));
++vi.mock('../src/agents/FactoryAgent', () => ({ FactoryAgent: class {} }));
++vi.mock('../src/lib/router', () => ({ callModel: vi.fn() }));
++vi.mock('../src/lib/agentHealth', async () => ({ ...await vi.importActual<typeof import('../src/lib/agentHealth')>('../src/lib/agentHealth'), reportOutcome: vi.fn() }));
++import app from '../src/index';
++import { ControllerWorkflow } from '../src/workflows/controller';
++import { callModel } from '../src/lib/router';
++
++const databases: DatabaseSync[] = [];
++afterEach(() => { databases.splice(0).forEach(db => db.close()); vi.resetAllMocks(); });
++const taxonomy = { version: 'swe-qa-pro-2603.16124v1', status: 'labeled', category_ids: ['0.0', '6.1'] };
++function fixture() {
++  const sqlite = new DatabaseSync(':memory:'); databases.push(sqlite);
++  sqlite.exec(readFileSync('schema.snapshot.sql', 'utf8').replace('CREATE TABLE sqlite_sequence(name,seq);', ''));
++  sqlite.exec(readFileSync('sql/task-taxonomy.sql', 'utf8'));
++  const db = { prepare(sql: string) { return { bind(...params: SQLInputValue[]) { return {
++    async all() { return { results: sqlite.prepare(sql).all(...params) }; },
++    async run() { return { meta: { changes: Number(sqlite.prepare(sql).run(...params).changes) } }; },
++  }; } }; } } as unknown as D1Database;
++  const env = { CONTROL_DB: db, FACTORY_ADMIN_TOKEN: 'offline', REQUEST_POLICY_JSON: JSON.stringify({ projects: ['local-fixture'], roles: ['coder'] }), CONTROLLER: { create: vi.fn().mockResolvedValue({ id: 'local-workflow' }) }, ARTIFACTS: { put: vi.fn().mockResolvedValue(undefined) } } as unknown as Env;
++  const invoke = (path: string, body?: unknown, authorized = true) => app.fetch(new Request('https://fixture.invalid' + path, { method: body ? 'POST' : 'GET', headers: authorized ? { authorization: 'Bearer offline', 'content-type': 'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}) }), env);
++  const controller = new ControllerWorkflow({} as ExecutionContext, env) as unknown as { executeTask(id: string): Promise<unknown> };
++  return { sqlite, env, invoke, controller };
++}
++async function prepare(f: ReturnType<typeof fixture>, tools: string[] = []) {
++  const response = await f.invoke('/run', { contract_version: '1', project_id: 'local-fixture', goal: 'Taxonomy lifecycle', tasks: [{ agent_key: 'a', role: 'coder', brief: 'Validate request', taxonomy, complexity: 'small', risk: 'low', uncertainty: 'low', required_tools: tools }] });
++  expect(response.status).toBe(200);
++  return String(f.sqlite.prepare('SELECT task_id FROM tasks').get()!.task_id);
++}
++it('retains labels, dimensions, model/runtime and success plus failure attempts for category retrieval', async () => {
++  const f = fixture(); const taskId = await prepare(f);
++  const stored = JSON.parse(String(f.sqlite.prepare('SELECT metadata_json FROM tasks').get()!.metadata_json));
++  expect(stored.taxonomy).toEqual(taxonomy); expect(stored.complexity).toBe('small');
++  vi.mocked(callModel).mockResolvedValueOnce({ text: 'done', provider: 'offline-provider', model: 'exact-model-id', latency_ms: 1, cost_usd: null, usedFallback: false, usage: { input_tokens: 1, output_tokens: 1, cache_read_tokens: null, cache_write_tokens: null, reasoning_tokens: null } });
++  await f.controller.executeTask(taskId);
++  vi.mocked(callModel).mockRejectedValueOnce(new Error('offline injected failure'));
++  await f.controller.executeTask(taskId);
++  const response = await f.invoke('/tasks?project_id=local-fixture&category_id=0.0&taxonomy_version=' + taxonomy.version);
++  expect(response.status).toBe(200);
++  const body = await response.json() as { tasks: Array<{ taxonomy: unknown; attempts: Array<Record<string, unknown>> }> };
++  expect(body.tasks).toHaveLength(1); expect(body.tasks[0]!.taxonomy).toEqual(taxonomy);
++  const attempts = body.tasks[0]!.attempts;
++  expect(attempts.map(a => a.status).sort()).toEqual(['failed', 'succeeded']);
++  const success = attempts.find(a => a.status === 'succeeded')!;
++  expect(success.model).toBe('exact-model-id'); expect(success.provider).toBe('offline-provider');
++  expect(success.runtime).toBe('agent-factory-model-call/v1');
++  expect(success.checks).toEqual({ status: 'not_run', evidence: [] });
++  expect(success.review).toEqual({ status: 'not_run', evidence: [] });
++  expect(attempts.find(a => a.status === 'failed')!.error).toContain('offline injected failure');
++  const opts = vi.mocked(callModel).mock.calls[0]![3] as unknown as { routing_context: { taxonomy: unknown; complexity: string; review_required: boolean; provisional: boolean } };
++  expect(opts.routing_context.taxonomy).toEqual(taxonomy); expect(opts.routing_context.complexity).toBe('small');
++  expect(opts.routing_context.review_required).toBe(true); expect(opts.routing_context.provisional).toBe(true);
++  expect(vi.mocked(callModel).mock.calls[0]![1]).toBe('coder');
++});
++it('cannot use topic labels to authorize unsupported runtime tools', async () => {
++  const f = fixture(); const id = await prepare(f, ['repository-write']);
++  await f.controller.executeTask(id); expect(callModel).not.toHaveBeenCalled();
++  const rows = f.sqlite.prepare('SELECT status,error FROM task_attempts').all();
++  expect(rows).toHaveLength(1); expect(rows[0]!.status).toBe('failed'); expect(String(rows[0]!.error)).toContain('required tools');
++});
++it('protects category retrieval by authentication, approved project and source version', async () => {
++  const f = fixture(); await prepare(f);
++  expect((await f.invoke('/tasks?project_id=local-fixture&category_id=0.0', undefined, false)).status).toBe(401);
++  expect((await f.invoke('/tasks?project_id=unapproved&category_id=0.0&taxonomy_version=' + taxonomy.version)).status).toBe(403);
++  expect((await f.invoke('/tasks?project_id=local-fixture&category_id=unknown&taxonomy_version=' + taxonomy.version)).status).toBe(400);
++  expect((await f.invoke('/tasks?project_id=local-fixture&category_id=0.0&taxonomy_version=future')).status).toBe(400);
++  const empty = await f.invoke('/tasks?project_id=local-fixture&category_id=9.3&taxonomy_version=' + taxonomy.version);
++  expect(await empty.json()).toEqual({ tasks: [] });
++});
++
++it('rechecks revoked authorization for legacy tasks without taxonomy metadata', async () => {
++  const f = fixture(); const id = await prepare(f);
++  f.sqlite.prepare('UPDATE tasks SET metadata_json=NULL WHERE task_id=?').run(id);
++  f.env.REQUEST_POLICY_JSON = JSON.stringify({ projects: [], roles: ['coder'] });
++  await f.controller.executeTask(id);
++  expect(callModel).not.toHaveBeenCalled();
++  expect(f.sqlite.prepare('SELECT status,error FROM tasks WHERE task_id=?').get(id)).toMatchObject({ status: 'failed', error: 'Task project or role is not currently allowed' });
++});
++it('retrieves historical task reviews whose project_id is null through the authorized run', async () => {
++  const f = fixture(); const id = await prepare(f);
++  const runId = String(f.sqlite.prepare('SELECT run_id FROM tasks').get()!.run_id);
++  f.sqlite.prepare('INSERT INTO reviews (run_id,task_id,artifact_uri,verdict,findings) VALUES (?,?,?,?,?)').run(runId, id, 'offline-review', 'fix', '{"fixes":["test"]}');
++  const response = await f.invoke('/tasks?project_id=local-fixture&category_id=0.0&taxonomy_version=' + taxonomy.version);
++  const body = await response.json() as { tasks: Array<{ task_reviews: Array<{ verdict: string }> }> };
++  expect(body.tasks[0]!.task_reviews[0]!.verdict).toBe('fix');
++});
++it('review-generated repair tasks inherit taxonomy and future reviews store project scope', async () => {
++  const { reviewUI, RUBRIC_SKILL_ID } = await import('../src/lib/review');
++  const f = fixture(); const id = await prepare(f);
++  const runId = String(f.sqlite.prepare('SELECT run_id FROM tasks').get()!.run_id);
++  f.env.REQUEST_POLICY_JSON = JSON.stringify({ projects: ['local-fixture'], roles: ['coder', 'vision-review'] });
++  f.env.BROWSER = { quickAction: vi.fn(async (action: string) => action === 'screenshot' ? new Response('offline-png') : Response.json({ markdown: 'offline fixture' })) };
++  f.sqlite.prepare('INSERT INTO skills (skill_id,name,description,body,status) VALUES (?,?,?,?,?)').run(RUBRIC_SKILL_ID, 'Offline fixture', 'Local review fixture', 'Offline rubric', 'active');
++  vi.mocked(callModel).mockResolvedValueOnce({ text: '{"score_total":70,"blockers":[],"fixes":["adjust spacing"],"verdict":"fix"}', provider: 'offline', model: 'review-model', latency_ms: 1, cost_usd: null, usedFallback: false, usage: { input_tokens: null, output_tokens: null, cache_read_tokens: null, cache_write_tokens: null, reasoning_tokens: null } });
++  await reviewUI(f.env, 'https://fixture.invalid', runId, id);
++  const review = f.sqlite.prepare('SELECT project_id,fix_task_id FROM reviews').get()!;
++  expect(review.project_id).toBe('local-fixture');
++  const repair = f.sqlite.prepare('SELECT metadata_json FROM tasks WHERE task_id=?').get(String(review.fix_task_id))!;
++  expect(JSON.parse(String(repair.metadata_json)).taxonomy).toEqual(taxonomy);
++});
++it.each(['mismatched-run', 'revoked-reviewer-role', 'malformed-policy'])('rejects review %s before browser or model work', async scenario => {
++  const { reviewUI } = await import('../src/lib/review');
++  const f = fixture(); const id = await prepare(f);
++  const runId = String(f.sqlite.prepare('SELECT run_id FROM tasks').get()!.run_id);
++  const browser = vi.fn(); f.env.BROWSER = { quickAction: browser };
++  f.env.REQUEST_POLICY_JSON = scenario === 'malformed-policy' ? '{' : JSON.stringify({ projects: ['local-fixture'], roles: scenario === 'revoked-reviewer-role' ? ['coder'] : ['coder', 'vision-review'] });
++  await expect(reviewUI(f.env, 'https://fixture.invalid', scenario === 'mismatched-run' ? 'other-run' : runId, id)).rejects.toThrow();
++  expect(browser).not.toHaveBeenCalled(); expect(callModel).not.toHaveBeenCalled();
++  expect(f.sqlite.prepare('SELECT COUNT(*) n FROM reviews').get()!.n).toBe(0);
++  expect(f.sqlite.prepare('SELECT COUNT(*) n FROM tasks').get()!.n).toBe(1);
++});
+diff --git a/tests/taxonomyRequest.test.ts b/tests/taxonomyRequest.test.ts
+new file mode 100644
+index 0000000..206888d
+--- /dev/null
++++ b/tests/taxonomyRequest.test.ts
+@@ -0,0 +1,58 @@
++import { describe, expect, it, vi } from 'vitest';
++import type { Env } from '../src/types/env';
++vi.mock('../src/workflows/controller', () => ({ ControllerWorkflow: class {} }));
++vi.mock('../src/agents/FactoryAgent', () => ({ FactoryAgent: class {} }));
++import app from '../src/index';
++import { fakeD1 } from './fakeD1';
++
++const taxonomy = { version: 'swe-qa-pro-2603.16124v1', status: 'labeled', category_ids: ['0.0', '6.1'] };
++const task = { agent_key: 'worker', role: 'coder', brief: 'Validate prepared requests', taxonomy };
++const valid = () => ({ contract_version: '1', project_id: 'local-fixture', goal: 'Validation', tasks: [{ ...task }] });
++async function submit(body: unknown, policy: unknown = { projects: ['local-fixture'], roles: ['coder'] }) {
++  const { db, writes } = fakeD1({});
++  const create = vi.fn().mockResolvedValue({ id: 'workflow' });
++  const env = { CONTROL_DB: db, FACTORY_ADMIN_TOKEN: 'offline', CONTROLLER: { create }, REQUEST_POLICY_JSON: JSON.stringify(policy) } as unknown as Env;
++  const response = await app.fetch(new Request('https://fixture.invalid/run', { method: 'POST', headers: { authorization: 'Bearer offline', 'content-type': 'application/json' }, body: JSON.stringify(body) }), env);
++  return { response, writes, create };
++}
++
++describe('fixed request acceptance', () => {
++  it('accepts versioned labels under approved local role and project configuration', async () => {
++    const { response, writes, create } = await submit(valid());
++    expect(response.status).toBe(200); expect(writes.length).toBeGreaterThan(0); expect(create).toHaveBeenCalledOnce();
++  });
++  it('accepts explicit unmapped status', async () => {
++    const body = valid(); body.tasks = [{ ...task, taxonomy: { version: taxonomy.version, status: 'unmapped', category_ids: [] } }];
++    expect((await submit(body)).response.status).toBe(200);
++  });
++  it('supports legacy unversioned requests without labels', async () => {
++    expect((await submit({ project_id: 'local-fixture', goal: 'Legacy', tasks: [{ agent_key: 'worker', role: 'coder', brief: 'Legacy brief' }] })).response.status).toBe(200);
++  });
++  const invalid: [string, unknown][] = [
++    ['null body', null], ['array body', []], ['number project', { ...valid(), project_id: 5 }],
++    ['blank goal', { ...valid(), goal: '  ' }], ['object goal', { ...valid(), goal: {} }],
++    ['empty tasks', { ...valid(), tasks: [] }], ['null task', { ...valid(), tasks: [null] }],
++    ['blank brief', { ...valid(), tasks: [{ ...task, brief: ' ' }] }],
++    ['numeric brief', { ...valid(), tasks: [{ ...task, brief: 3 }] }],
++    ['bad scope type', { ...valid(), tasks: [{ ...task, scope_in: [] }] }],
++    ['bad budget', { ...valid(), tasks: [{ ...task, call_budget: -1 }] }],
++    ['unsupported role', { ...valid(), tasks: [{ ...task, role: 'admin' }] }],
++    ['unapproved project', { ...valid(), project_id: 'not-approved' }],
++    ['unknown label', { ...valid(), tasks: [{ ...task, taxonomy: { ...taxonomy, category_ids: ['999.9'] } }] }],
++    ['bad taxonomy version', { ...valid(), tasks: [{ ...task, taxonomy: { ...taxonomy, version: 'future' } }] }],
++    ['missing taxonomy in v1', { ...valid(), tasks: [{ agent_key: 'a', role: 'coder', brief: 'b' }] }],
++    ['empty labeled', { ...valid(), tasks: [{ ...task, taxonomy: { ...taxonomy, category_ids: [] } }] }],
++    ['unmapped with labels', { ...valid(), tasks: [{ ...task, taxonomy: { ...taxonomy, status: 'unmapped' } }] }],
++    ['nonarray labels', { ...valid(), tasks: [{ ...task, taxonomy: { ...taxonomy, category_ids: '0.0' } }] }],
++    ['unsupported contract', { ...valid(), contract_version: '2' }],
++    ['second invalid task', { ...valid(), tasks: [task, { ...task, brief: '' }] }],
++  ];
++  it.each(invalid)('rejects %s before writes or dispatch', async (_name, body) => {
++    const { response, writes, create } = await submit(body);
++    expect([400, 403]).toContain(response.status); expect(writes).toEqual([]); expect(create).not.toHaveBeenCalled();
++  });
++  it('fails closed for absent approved configuration', async () => {
++    const { response, writes, create } = await submit(valid(), {});
++    expect(response.status).toBeGreaterThanOrEqual(400); expect(writes).toEqual([]); expect(create).not.toHaveBeenCalled();
++  });
++});
+diff --git a/tests/taxonomyRouting.test.ts b/tests/taxonomyRouting.test.ts
+new file mode 100644
+index 0000000..c56ee78
+--- /dev/null
++++ b/tests/taxonomyRouting.test.ts
+@@ -0,0 +1,30 @@
++import { afterEach, expect, it, vi } from 'vitest';
++import { callModel, resetRouteCache } from '../src/lib/router';
++import { fakeD1 } from './fakeD1';
++import type { Env } from '../src/types/env';
++import type { ModelAttempt, RoutingContext } from '../src/lib/taxonomyLifecycle';
++
++const context: RoutingContext = { taxonomy: { version: 'swe-qa-pro-2603.16124v1', status: 'labeled', category_ids: ['0.0'] }, complexity: 'small', risk: 'low', uncertainty: 'high', required_tools: [], review_required: true, provisional: true, comparable_attempts: 100, policy: 'approved-role-only' };
++afterEach(() => { resetRouteCache(); vi.unstubAllGlobals(); });
++function fixture() {
++  const { db, writes } = fakeD1({ model_routes: [{ role: 'coder', provider_id: 'anthropic', model: 'primary-id', fallback_provider_id: 'openai', fallback_model: 'fallback-id' }], rate_cards: [] });
++  return { env: { CONTROL_DB: db, AI_GATEWAY_BASE: '', ANTHROPIC_API_KEY: 'offline', OPENAI_API_KEY: 'offline' } as unknown as Env, writes };
++}
++it('records both failed primary and successful fallback model identities with separate routing dimensions', async () => {
++  const { env, writes } = fixture(); const attempts: ModelAttempt[] = [];
++  vi.stubGlobal('fetch', vi.fn(async (url: string) => String(url).includes('anthropic') ? new Response('offline failure', { status: 500 }) : Response.json({ choices: [{ message: { content: 'ok' } }], usage: {} })));
++  const result = await callModel(env, 'coder', [], { routing_context: context, onAttempt: a => attempts.push(a) });
++  expect(result.model).toBe('fallback-id');
++  expect(attempts).toEqual([{ provider: 'anthropic', model: 'primary-id', status: 'started' }, { provider: 'anthropic', model: 'primary-id', status: 'failed' }, { provider: 'openai', model: 'fallback-id', status: 'started' }, { provider: 'openai', model: 'fallback-id', status: 'succeeded' }]);
++  expect(writes.some(w => w.params.includes(JSON.stringify({ route: 'fallback', context })))).toBe(true);
++});
++it('topic matches and historical counts cannot select a model without an approved role route', async () => {
++  const { env } = fixture(); const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
++  await expect(callModel(env, 'unknown', [], { routing_context: context })).rejects.toThrow('no model_routes');
++  expect(fetch).not.toHaveBeenCalled();
++});
++it('unsupported tools cannot be granted by a topic match', async () => {
++  const { env } = fixture(); const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
++  await expect(callModel(env, 'coder', [], { routing_context: { ...context, required_tools: ['repository-write'] } })).rejects.toThrow('required tools');
++  expect(fetch).not.toHaveBeenCalled();
++});

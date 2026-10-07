@@ -1,0 +1,11 @@
+{
+  "scripts/local_runner/runner.py": "6a34cecc2bc42f29b5e4b0ec55402acba5292a5bef791157cb1421681c6154e6",
+  "scripts/local_runner/test_runner.py": "b53c14a246ba3fba56c2ad159e1025b79d6fd5a73a1d458c5684798b2a362636",
+  "tsconfig.json": "0747462d54d1ab1fa6eaee9b7c97d2384ebd8ec1673ec1350774429e5416b80e",
+  "scripts/prepare-coding-job.mjs": "d2cc4c593744dc2b96a7c5afc406c11e7113053f811afc2221c62c737ebffd3a",
+  "src/data/worker-routes.json": "eeb98a717f2fe6713e5e18c83a4a83f660bf208aa2f8fa9fbcd6f1ad26c4dfdb",
+  "src/lib/decisions.ts": "e641834e36b3c1a9d06c8826a7213053c324da8fd04a5eddc3a1ec427e9e4344",
+  "src/lib/usageSnapshot.ts": "1bad3532bfa0eb78b59c0bf77d85894af4411bf5ca7c1790695696a61173cb18",
+  "tests/decisions.test.ts": "e28a7eec826b1d757b7f6bc1e1afca37c4bd06113ed94f14483da0840f353374",
+  "tests/usageSnapshot.test.ts": "d58f0eafec57cfcb7346730563b58dfbbd50ae34586a1bce7caed26d6def55ae"
+}

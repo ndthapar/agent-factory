@@ -1,0 +1,13 @@
+{
+  "deliverable": "Offline single-task request preparation CLI using the shared validator",
+  "completion": "Executable CLI tests, application checks, independent review, evidence and context",
+  "baseline_commit": "6fd3dc4e73c978c1cec22e35aa065bdf39b04369",
+  "weekly_baseline_percent": 41,
+  "weekly_reset_unix": 1790042839,
+  "warn_above_percent": 51,
+  "pause_at_percent": 61,
+  "task_tokens": "unavailable",
+  "repair_review_limit": 2,
+  "workers": "integration owner implements; one independent reviewer",
+  "publication": "not part of this milestone"
+}

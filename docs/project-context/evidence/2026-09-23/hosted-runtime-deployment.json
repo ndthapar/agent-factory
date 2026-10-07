@@ -1,0 +1,48 @@
+{
+  "observed_at_utc": "2026-09-23T02:53:40.366206+00:00",
+  "worker": "agent-factory-hosted-runtime",
+  "url": "https://agent-factory-hosted-runtime.ndthapar.workers.dev",
+  "first_deployed_version": "5b917c1f-cdde-4e64-8814-0c0047d3c04a",
+  "container_application_id": "a0362ab6-1188-4771-8d6d-5f989168d444",
+  "container_image": "docker.io/cloudflare/sandbox@sha256:f3c089b1bbb9dd85eeca09e20d841e6900390f45fb4e84dfbef0e9d17ddac806",
+  "instance_type": "basic",
+  "max_instances": 1,
+  "secrets_uploaded": [
+    "RUNNER_ADMIN_TOKEN",
+    "AUTH_ENCRYPTION_KEY"
+  ],
+  "secret_file": "/Users/neelwork/Documents/ChatGPT/agent factory/.env.hosted-runtime.local",
+  "secret_file_mode": "0600",
+  "git_ignored": true,
+  "existing_factory_admin_token_changed": false,
+  "review": "/Users/neelwork/Documents/Codex/agent-factory-work/jev-mvp-2026-09-23/hosted-review-cycle-1/review/independent-review.md",
+  "public_http": {
+    "status": 403,
+    "body": "error code: 1010",
+    "authenticated_runtime_call_attempted": false
+  },
+  "wrangler_workflows_list": "succeeded",
+  "workflows_setup_interface": "deployed and verified through authenticated Wrangler",
+  "hosted_execution_verified": true,
+  "hosted_codex_authenticated": false,
+  "react_app_completed": false,
+  "weekly_usage": {
+    "original_baseline": 14,
+    "latest": 29,
+    "pause_at": 34,
+    "reset_epoch": 1790698809,
+    "attribution": "shared, not task-specific"
+  },
+  "limitations": [
+    "Secret uploads create later deployment versions; first_deployed_version identifies initial source upload, not necessarily latest secret version.",
+    "No billing upgrade was requested or performed. Successful provisioning does not establish resource cost.",
+    "Public HTTP reachability remains unverified; no network protections were changed."
+  ],
+  "latest_deployed_version": "ada67add-1b4c-44d7-a4a7-42f531466de9",
+  "implementation_commit": "09b2250",
+  "verified_execution_scope": "Fixed Node and Python checks only; Codex is not installed.",
+  "current_blocker": "Hosted HTTPS npm metadata probe reaches its 10-second timeout.",
+  "install_repair_cycles_used": 2,
+  "next_boundary": "Awaiting user decision for another networking repair cycle. No automatic retry.",
+  "phone_push_channel": "unavailable"
+}

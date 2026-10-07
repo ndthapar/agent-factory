@@ -1,0 +1,12 @@
+[
+  {
+    "service": "containers",
+    "success": true,
+    "result": []
+  },
+  {
+    "service": "vectorize",
+    "success": true,
+    "result": []
+  }
+]

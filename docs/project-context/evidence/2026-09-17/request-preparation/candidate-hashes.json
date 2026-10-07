@@ -1,0 +1,8 @@
+{
+  "package.json": "eea97e6fbf699a58a7c7e41c7d13aa9d41f4877c2ec7f70a1855610bbb153177",
+  "tsconfig.json": "d824bd55c39051eb8f896d165976cce4ee2f35a072a93bbfb0d7c4a2f7d50e27",
+  "src/lib/request.ts": "e1326beed9426055f2a48c653dcd4cd7b77e9e6579cb1cf05509242d631e144f",
+  "scripts/prepare-request.mjs": "e7d9da60f4cf2730bc6ad79da0c1a2439f77dd4a2e80413260b9aca4acd298f3",
+  "tests/requestPreparation.test.ts": "7995ae672b2b0e3b823ff9471cd26bd28626d681c9f2e329002bae8b1ed46e62",
+  "docs/REQUEST_PREPARATION.md": "50a4b96da05316d1b1dd5c36d1746e6e7455a2d6bd26aa4b8396f1f40bbeea8c"
+}

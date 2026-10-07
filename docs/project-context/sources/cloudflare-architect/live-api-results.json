@@ -1,0 +1,115 @@
+{
+  "time": "2026-09-09T09:04:50.439005+00:00",
+  "source": "f00a35a",
+  "url": "https://mint-city-auth-mock.ndthapar.workers.dev",
+  "checks": [
+    {
+      "check": "health local mock",
+      "pass": true
+    },
+    {
+      "check": "page CSP same origin",
+      "pass": true
+    },
+    {
+      "check": "signup",
+      "pass": true
+    },
+    {
+      "check": "secure HttpOnly session cookie",
+      "pass": true
+    },
+    {
+      "check": "session and no-store",
+      "pass": true
+    },
+    {
+      "check": "anonymous checkout denied",
+      "pass": true
+    },
+    {
+      "check": "anonymous rip denied",
+      "pass": true
+    },
+    {
+      "check": "cross origin denied",
+      "pass": true
+    },
+    {
+      "check": "non-JSON denied",
+      "pass": true
+    },
+    {
+      "check": "oversized body denied",
+      "pass": true
+    },
+    {
+      "check": "malformed JSON denied",
+      "pass": true
+    },
+    {
+      "check": "four concurrent checkout retries one order",
+      "pass": true
+    },
+    {
+      "check": "mock-only checkout",
+      "pass": true
+    },
+    {
+      "check": "same key different box conflict",
+      "pass": true
+    },
+    {
+      "check": "fabricated entitlement denied",
+      "pass": true
+    },
+    {
+      "check": "four concurrent rip retries one result",
+      "pass": true
+    },
+    {
+      "check": "server fixed card ignores client choice",
+      "pass": true
+    },
+    {
+      "check": "second account signup",
+      "pass": true
+    },
+    {
+      "check": "second account sees no first-account data",
+      "pass": true
+    },
+    {
+      "check": "cross-account entitlement denied",
+      "pass": true
+    },
+    {
+      "check": "wrong password rejected",
+      "pass": true
+    },
+    {
+      "check": "logout",
+      "pass": true
+    },
+    {
+      "check": "old session revoked",
+      "pass": true
+    },
+    {
+      "check": "revoked cookie cannot read receipts",
+      "pass": true
+    },
+    {
+      "check": "login recovery",
+      "pass": true
+    },
+    {
+      "check": "persisted single receipt recovered",
+      "pass": true
+    },
+    {
+      "check": "replay recovers exact result",
+      "pass": true
+    }
+  ]
+}

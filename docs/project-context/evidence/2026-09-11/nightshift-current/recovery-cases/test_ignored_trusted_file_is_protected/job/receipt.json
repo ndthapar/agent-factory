@@ -1,0 +1,61 @@
+{
+  "id": "job",
+  "fingerprint": "84ea40c00888cd205cee4b8ee9943abcc4ee88fbf5a9a68db40dfad920f4e7ac",
+  "base": "22e66d31b177145fe5d57f0ddb2c3ee63274aa40",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmppn49tiw_/evidence/job/checkout",
+  "state": "failed",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115562.037559
+    },
+    {
+      "state": "prepared",
+      "at": 1789115562.0579042
+    },
+    {
+      "state": "working",
+      "at": 1789115562.0581372
+    },
+    {
+      "state": "verifying",
+      "at": 1789115562.108709
+    },
+    {
+      "state": "failed",
+      "at": 1789115562.114963
+    }
+  ],
+  "checks": [],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {
+    "__pycache__/trusted.py": "e250660e1da089b037e60a96c29fdbababdc332f2a97228ea1256df8436bfbc8"
+  },
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "__pycache__/trusted.py": "e250660e1da089b037e60a96c29fdbababdc332f2a97228ea1256df8436bfbc8:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65662,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "from pathlib import Path; Path('value.py').write_text('value=1'); Path('__pycache__/trusted.py').write_text('pass')"
+    ],
+    "evidence": "attempt-0/worker",
+    "exit": 0
+  },
+  "changed_files": [
+    "__pycache__/trusted.py",
+    "value.py"
+  ],
+  "reason": "No deliverable or edits outside allowed files",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "__pycache__/trusted.py": "d74ff0ee8da3b9806b18c877dbf29bbde50b5bd8e4dad7a3a725000feb82e8f1:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a777d5a2d0a4836c7b44b4514048e97ef61b5b127fb8b6479f0337d0b160fe0b:420"
+  }
+}
