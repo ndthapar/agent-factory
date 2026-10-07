@@ -1,0 +1,17 @@
+{
+  "id": "job",
+  "repository": "/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmpjq1cf4xf/repo",
+  "base": "22e66d31b177145fe5d57f0ddb2c3ee63274aa40",
+  "prompt": "Make value equal 1",
+  "allowed_files": [
+    "value.py",
+    "new.txt"
+  ],
+  "checks": [
+    [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-B",
+      "check.py"
+    ]
+  ]
+}

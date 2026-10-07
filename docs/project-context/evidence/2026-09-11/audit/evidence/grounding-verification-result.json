@@ -1,0 +1,17 @@
+{
+  "source": "Downloaded deployed Worker fact functions",
+  "tests": [
+    {
+      "case": "Citation never fetched",
+      "actual": "tool",
+      "defectReproduced": true
+    },
+    {
+      "case": "Two contradictory claims about the same subject",
+      "actual": "confirmed",
+      "defectReproduced": true
+    }
+  ],
+  "networkCalls": 0,
+  "databaseWrites": 0
+}

@@ -1,0 +1,67 @@
+{
+  "id": "job",
+  "fingerprint": "994afb894de7257d9ee5974acf37e5c1bb0fe3fc6f838d6ebcc8c7b327989abb",
+  "base": "b453f34d2e5d84faaf9d1ab68d420dcf3fed1f38",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp4srr_9yk/evidence/job/checkout",
+  "state": "failed",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115561.8108711
+    },
+    {
+      "state": "prepared",
+      "at": 1789115561.831168
+    },
+    {
+      "state": "working",
+      "at": 1789115561.831451
+    },
+    {
+      "state": "verifying",
+      "at": 1789115561.8825102
+    },
+    {
+      "state": "failed",
+      "at": 1789115561.971891
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "check.py"
+      ],
+      "exit": 1,
+      "output": "attempt-0/check-0"
+    }
+  ],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65646,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-B",
+      "check.py"
+    ],
+    "evidence": "attempt-0/check-0",
+    "exit": 1
+  },
+  "changed_files": [
+    "value.py"
+  ],
+  "patch_sha256": "dcc6cb5fd34305032930d60d94e729ad8cb9c58dd179d5e07212e7a5af27e6c1",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "69ef4f409b530264b0da21ad4054978ada08895c93631a0da1957e2a10b592b5:420"
+  },
+  "reason": "Trusted acceptance check failed"
+}

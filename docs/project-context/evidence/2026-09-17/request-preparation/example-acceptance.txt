@@ -1,0 +1,1 @@
+Invalid requests return a validation error and do not dispatch a workflow. Existing valid requests remain accepted.

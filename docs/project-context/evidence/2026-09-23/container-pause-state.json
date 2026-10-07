@@ -1,0 +1,10 @@
+{
+  "observed_at_utc": "2026-09-23T03:10:58.957189+00:00",
+  "instances": [
+    {
+      "id": "09680e8472ad4db16a1600527bdb7c478fb453828302514e5cccba541ed379e2",
+      "name": "hosted-codex-runtime",
+      "state": "inactive"
+    }
+  ]
+}

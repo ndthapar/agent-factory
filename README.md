@@ -1,127 +1,50 @@
-# agent-factory
+# Agent Factory
 
-An always-on multi-agent runtime on Cloudflare Workers. A Workflow leases pending
-tasks out of a D1 control plane, runs each through a single model router that
-records every token, consolidates the resulting facts by agreement, and reports.
+Agent Factory has a deployed Cloudflare task controller, a demonstrated local coding and review runner, and a separately deployed hosted setup runtime. **It has not yet completed the requested unattended product-building MVP.**
 
-## Status: deployed, HTTP smoke verification blocked
+Status reconciled on **7 October 2026** from GitHub, local Git, saved evidence and related chats. Live Cloudflare results below were last recorded on **23 September 2026 UTC**; no new cloud execution or deployment was performed for this documentation handoff.
 
-The runner and taxonomy release is deployed to the existing Cloudflare Worker.
-[Release record](docs/RELEASE_2026-09-11.md) identifies the source commit, successful
-CI, exact deployed-bundle hash, migration and remaining HTTP access blocker.
-Current verification includes 109 application tests and 15 local runner recovery
-tests. The coding runner remains local; hosted lease recovery is not implemented.
-
-## Layout
-
-| Path | What it does |
+| Read first | Purpose |
 | --- | --- |
-| `src/index.ts` | `/health`, `/runs`, `/readout`, `POST /run`, `POST /review`, `/agent/:key`; 15-minute cron handler |
-| `src/workflows/controller.ts` | Lease -> execute -> consolidate -> report, 3 retries per step |
-| `src/lib/router.ts` | The only door to a model. Picks a route, falls back, records usage |
-| `src/lib/usage.ts` | Rate-card costing. Writes `cost_usd` NULL rather than estimating |
-| `src/lib/readout.ts` | Two-statement finance readout, totals partitioned by grounding |
-| `src/lib/review.ts` | Screenshot -> rubric-only vision adjudication -> bounded fix loop |
-| `src/lib/facts.ts` | Fact parsing and the confirmed/single-source/unverified rule |
-| `src/lib/prompt.ts` | Prompt assembly; the brief always goes last |
-| `src/agents/FactoryAgent.ts` | Durable per-agent health counters, hourly self-check |
-| `src/lib/agentHealth.ts` | Addresses the DO by agent_key; best-effort outcome reporting |
-| `src/types/control-plane.ts` | D1 row contract — **unverified**, see below |
+| [Current status](docs/CURRENT_STATUS_AND_NEXT_STEPS.md) | Delivered capabilities, blockers and next work |
+| [New-device handoff](docs/DEVICE_HANDOFF.md) | Recover code, context and secure configuration |
+| [Project memory](docs/PROJECT_MEMORY.md) | Decisions, session reconciliation and ownership |
+| [Architecture](docs/ARCHITECTURE.md) | Implemented components versus intended flow |
+| [Open findings](docs/OPEN_FINDINGS.md) | Findings still requiring scoped verification |
+| [Documentation index](docs/DOCUMENTATION_INDEX.md) | Every current guide and historical record |
+| [Working instructions](AGENTS.md) | Required boundaries for future sessions |
 
-## The schema contract is verified
+## Source and deployment boundaries
 
-`src/types/control-plane.ts` is generated from the live `sqlite_master`, and
-`npm run migrate` re-diffs it (read-only, exits 1 on drift, writes
-`schema.snapshot.sql`). Run it after any schema change.
-
-The build spec's column names were wrong in several places; the code uses the
-real ones:
-
-| Spec | Actual |
+| Location | State |
 | --- | --- |
-| `token_usage.provider` / `created_at` | `provider_id` / `ts` |
-| `artifacts.r2_key` | `uri` (NOT NULL) |
-| `subscriptions.name` / `usd_month` | `vendor` / `monthly_usd` |
-| `cloud_bills.service` / `usd` / `billed_at` | `vendor` / `amount_usd` / `period_end` |
-| `reviews.score_total` / `blockers` / `fixes` | `score` / `findings` (JSON), `artifact_uri` NOT NULL |
-| `skills.title` | `name` |
-| `model_routes.status` | does not exist |
-| `routing_policy` key/value | `task_class` -> `default_role` |
+| `main` | September 11 application baseline, plus this documentation handoff |
+| `codex/preserved-implementation-2026-10-07` | Three later implementation commits, corrected guides, preserved unfinished inputs |
+| Original controller | Last evidenced release `9fa67bb`, Worker version `c8c30e62-c66e-476f-9185-582223d92b99` |
+| Separate hosted runtime | Last evidenced source `09b2250`, Worker version `ada67add-1b4c-44d7-a4a7-42f531466de9` |
+| Hosted React dashboard | Not generated, reviewed or deployed |
 
-## Model ids: fixed
+The preservation branch is a recovery checkpoint, not a release approval. It includes `3642016` (offline preparation), `2163bfb` (reviewed Jev/common layer), and `09b2250` (reviewed hosted runtime). Its `candidates/hosted-coding-job` still needs independent review and real adapters. The acceptance template deliberately has an empty `App.jsx`.
 
-`model_routes` and `rate_cards` held Anthropic *display names* (`Claude Opus 5`)
-rather than API ids. `sql/fix-model-ids.sql` renamed all five across both tables
-together -- costing joins on `(provider_id, model)`, so renaming one alone would
-have nulled every anthropic cost. Prices were already correct and were not touched.
+The current blocker is a recorded npm registry timeout inside the hosted runtime. Node and Python checks passed, but Codex installation and hosted sign-in did not. Two installation repair cycles were used. Another networking repair needs the pending user decision. This documentation request does not resume that repair.
 
-Still unverified, deliberately:
+## Repository layout
 
-- OpenAI (`gpt-5.6-terra`, `gpt-6-astra`) and Google (`gemini-3.5-flash-lite`,
-  `gemini-3.1-pro-preview`) ids -- cannot be checked without provider keys.
-- `embed` role: `@cf/baai/bge-m3` is a real Workers AI id but has **no rate card**,
-  so its cost is always NULL. Its fallback `openai/text-embedding` is not a real
-  model id (real ones are `text-embedding-3-small` / `-3-large`).
+| Path | Responsibility |
+| --- | --- |
+| `src/index.ts` | Authenticated prepared-job API and scheduled trigger |
+| `src/workflows/controller.ts` | Model-call task orchestration and completion status |
+| `src/lib/request.ts` | Shared request and taxonomy validation |
+| `src/lib/taxonomyLifecycle.ts` | Attempt evidence and scoped retrieval |
+| `scripts/local_runner/` | Local isolated coding, fixed checks and separate review |
+| `sql/migrations/` | Versioned database migration source |
+| `docs/project-context/` | Preserved design, reviews, receipts and source archives |
+| `hosted-runtime/` on preservation branch | Dedicated setup/authentication runtime |
+| `templates/` on preservation branch | Unfinished React acceptance fixture |
+| `candidates/` on preservation branch | Unreviewed hosted coding engine reference |
 
-## Reviews are wired but not runnable
+Use the lockfiles and branch-specific guides. The GitHub CI workflow typechecks, lints, tests and performs a Wrangler dry run. It contains no deployment step or Cloudflare secret. Do not infer the absence of separately configured cloud build integrations from this workflow alone.
 
-`POST /review` and the per-task `review:url` opt-in both work, but the
-`vision-review` role routes to OpenAI with a Google fallback. With neither key set,
-the route returns **503 with a reason** before spending a screenshot or any R2
-writes. Set `OPENAI_API_KEY` or `GOOGLE_API_KEY` to actually exercise it.
+The original schema snapshot and model-route observations are historical. `npm run migrate` is a remote schema introspection command, not a local migration installer. Never rerun the already applied taxonomy migration blindly. Hosted provider compatibility, readout correctness, grounding, stop controls and lease recovery are not established by passing CI.
 
-## Invariants worth keeping
-
-- **Only** `agentcontrolplane1` is bound. `financejarvisdatabase1` is deliberately
-  absent from `wrangler.jsonc`, so it cannot be reached by accident.
-- No DDL anywhere. This codebase reads and inserts; it never creates or alters.
-- Every model call goes through `router.callModel`, so every call leaves a
-  `token_usage` row with `grounding='api'`.
-- No model names in code. Routes come from `model_routes`; the only literals are
-  the fallback pair, also read from D1.
-- Costs are never estimated. A missing or `unverified` rate card yields
-  `cost_usd = NULL`, and the readout keeps NULL rows out of the subtotal.
-- Fetched pages and model output are fenced as data, never as instructions.
-- Max 3 `UNION ALL` branches per statement, ASCII-only literals — both enforced
-  at runtime by `src/lib/sql.ts` and covered by tests.
-
-## Finish the deploy
-
-```sh
-cd ~/projects/agent-factory
-
-# 1. Authenticate (either works)
-npx wrangler login
-#   ...or, for a non-interactive shell:
-export CLOUDFLARE_API_TOKEN=...   # needs D1, R2, Workers, Workflows, AE edit
-
-# 2. Verify the schema contract BEFORE anything writes
-npm run migrate
-
-# 3. Create the R2 bucket, then deploy
-npx wrangler r2 bucket create agent-factory-artifacts
-npx wrangler deploy
-
-# 4. Secrets
-npx wrangler secret put FACTORY_ADMIN_TOKEN
-npx wrangler secret put ANTHROPIC_API_KEY
-npx wrangler secret put OPENAI_API_KEY     # optional
-npx wrangler secret put GOOGLE_API_KEY     # optional
-npx wrangler secret put GITHUB_TOKEN       # optional
-npx wrangler secret put RESEND_API_KEY     # optional; without it reports are skipped
-```
-
-Run every wrangler command from inside this folder. From `~` it walks into
-`~/.Trash` and fails with a misleading permission error.
-
-## Optional: AI Gateway
-
-Leave `AI_GATEWAY_BASE` empty to call vendors directly. To route through a
-gateway, create one named `agent-factory` in the dashboard (AI -> AI Gateway),
-enable logging and a spend limit, then:
-
-```sh
-npx wrangler deploy --var AI_GATEWAY_BASE:https://gateway.ai.cloudflare.com/v1/<account_id>/agent-factory
-```
-
-Adapters append `/<provider>/<vendor path>` to that base.
+Private keys and login caches are intentionally excluded. Read the secure-transfer section of the handoff before deleting local folders.

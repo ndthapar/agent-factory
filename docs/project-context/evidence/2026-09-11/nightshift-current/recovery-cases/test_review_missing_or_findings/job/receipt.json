@@ -1,0 +1,89 @@
+{
+  "id": "job",
+  "fingerprint": "dd3c4a9340572b41b45b8f2cdbd11bea3cff5a3ea16529f33aa24e2165daef19",
+  "base": "22e66d31b177145fe5d57f0ddb2c3ee63274aa40",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp929z1a0o/evidence/job/checkout",
+  "state": "failed",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115562.834591
+    },
+    {
+      "state": "prepared",
+      "at": 1789115562.8565319
+    },
+    {
+      "state": "working",
+      "at": 1789115562.856865
+    },
+    {
+      "state": "verifying",
+      "at": 1789115562.913582
+    },
+    {
+      "state": "reviewing",
+      "at": 1789115562.990793
+    },
+    {
+      "state": "blocked",
+      "at": 1789115563.044885
+    },
+    {
+      "state": "verifying",
+      "at": 1789115563.066535
+    },
+    {
+      "state": "reviewing",
+      "at": 1789115563.1424809
+    },
+    {
+      "state": "failed",
+      "at": 1789115563.200119
+    }
+  ],
+  "checks": [
+    {
+      "args": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "check.py"
+      ],
+      "exit": 0,
+      "output": "attempt-6/check-0"
+    }
+  ],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65785,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "from pathlib import Path; (max(Path('/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp929z1a0o/evidence/job').glob('attempt-*'), key=lambda p: int(p.name.split('-')[1])) / 'review.json').write_text('{\"verdict\":\"changes_required\",\"findings\":[\"bug\"]}')"
+    ],
+    "evidence": "attempt-6/reviewer",
+    "exit": 0
+  },
+  "changed_files": [
+    "value.py"
+  ],
+  "patch_sha256": "7dfa30d3586a395e1c35d388ed46e1d8783cd8ab004c60deafe56484dc738dc3",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886:420"
+  },
+  "reason": "Independent review has unresolved findings",
+  "review": {
+    "verdict": "changes_required",
+    "findings": [
+      "bug"
+    ]
+  }
+}

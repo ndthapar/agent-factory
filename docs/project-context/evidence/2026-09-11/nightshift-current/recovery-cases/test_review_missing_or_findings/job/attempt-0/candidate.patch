@@ -1,0 +1,7 @@
+diff --git a/value.py b/value.py
+index 533d1af..0a979d4 100644
+--- a/value.py
++++ b/value.py
+@@ -1 +1 @@
+-value = 0
++value = 1

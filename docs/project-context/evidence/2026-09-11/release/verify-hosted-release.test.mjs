@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { verifyHostedRelease } from './verify-hosted-release.mjs';
+const version='swe-qa-pro-2603.16124v1';
+const query='/tasks?project_id=agent-mesh&category_id=0.0&taxonomy_version='+version;
+const paths=['/health',query,query,query.replace(version,'unsupported'),query.replace('category_id=0.0','category_id=999.9'),query.replace('project_id=agent-mesh','project_id=release-unapproved-scope')];
+const statuses=[200,401,200,400,400,403];
+const bodies=['{"ok":true,"version":"0.1.0","tables":20}','unauthorized','{"tasks":[]}','{"error":"Unsupported taxonomy version or category"}','{"error":"Unsupported taxonomy version or category"}','{"error":"Project is not allowed"}'];
+test('missing credential makes no request', async()=>{let n=0;const r=await verifyHostedRelease('',()=>n++);assert.equal(r.state,'blocked');assert.equal(n,0);});
+test('exact fixed GET-only requests pass and never disclose credential',async()=>{let n=0;const r=await verifyHostedRelease('test-only-secret',async(url,opts)=>{assert.equal(url,'https://agent-factory.ndthapar.workers.dev'+paths[n]);assert.equal(opts.method,'GET');assert.equal(opts.body,undefined);assert.equal(opts.redirect,'error');assert.equal(opts.headers.authorization,n<2?undefined:'Bearer test-only-secret');return new Response(bodies[n],{status:statuses[n++]});});assert.equal(r.state,'passed');assert.equal(n,6);assert.ok(!JSON.stringify(r).includes('test-only-secret'));});
+for(let failAt=0;failAt<6;failAt++)test('stops immediately on wrong response '+failAt,async()=>{let n=0;const r=await verifyHostedRelease('x',async()=>{const i=n++;return new Response(bodies[i],{status:i===failAt?418:statuses[i]});});assert.equal(r.state,'failed');assert.equal(n,failAt+1);});
+test('unrelated rejection text cannot pass',async()=>{let n=0;const r=await verifyHostedRelease('x',async()=>{const i=n++;return new Response(i===3?'{"error":"unrelated"}':bodies[i],{status:statuses[i]});});assert.equal(r.state,'failed');assert.equal(n,4);});
+test('does not disclose exception content',async()=>{const r=await verifyHostedRelease('test-only-secret',async()=>{throw Error('test-only-secret');});assert.equal(r.state,'blocked');assert.ok(!JSON.stringify(r).includes('test-only-secret'));});
+
+for(let failAt=0;failAt<6;failAt++)test('stops on malformed body '+failAt,async()=>{let n=0;const r=await verifyHostedRelease('x',async()=>{const i=n++;return new Response(i===failAt?'{}':bodies[i],{status:statuses[i]});});assert.equal(r.state,'failed');assert.equal(n,failAt+1);});
+for(let failAt=0;failAt<6;failAt++)test('stops on request exception '+failAt,async()=>{let n=0;const r=await verifyHostedRelease('test-only-secret',async()=>{const i=n++;if(i===failAt)throw Error('test-only-secret');return new Response(bodies[i],{status:statuses[i]});});assert.equal(r.state,'blocked');assert.equal(n,failAt+1);assert.ok(!JSON.stringify(r).includes('test-only-secret'));});
+test('rejects invalid task entries',async()=>{let n=0;const r=await verifyHostedRelease('x',async()=>{const i=n++;return new Response(i===2?' {"tasks":[null,42,{"unexpected":true}]} ':bodies[i],{status:statuses[i]});});assert.equal(r.state,'failed');assert.equal(n,3);});
+test('accepts real-shaped task metadata',async()=>{let n=0;const task={task_id:'t',run_id:'r',status:'pending',taxonomy:{version,status:'labeled',category_ids:['0.0']},complexity:null,risk:null,uncertainty:null,required_tools:[],attempts:[],task_reviews:[]};const r=await verifyHostedRelease('x',async()=>{const i=n++;return new Response(i===2?JSON.stringify({tasks:[task]}):bodies[i],{status:statuses[i]});});assert.equal(r.state,'passed');});

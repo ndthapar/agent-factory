@@ -1,0 +1,707 @@
+[
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/agent-factory-audit-2026-09-11/ASSESSMENT.md",
+    "group": "architect workspace",
+    "title": "Agent Factory: purpose, live inventory and architecture gap",
+    "sha256": "74123089776dab43f9dc149bd2a216cc6cb2805ab6d4ee888d0143bcb828cb77",
+    "bytes": 15216,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/agent-factory-audit-2026-09-11/evidence/repository/README.md",
+    "group": "architect workspace",
+    "title": "agent-factory",
+    "sha256": "490492109a477c1bc462c531b9ec68c76427a036323485157336e589b0cefaf3",
+    "bytes": 5869,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/agent-factory-failure-status-verification.md",
+    "group": "architect workspace",
+    "title": "Agent Factory failure-status fix",
+    "sha256": "1656307f74b617079a1220ddca5e191aef243ebad499a3c7ddb6b35317c8984e",
+    "bytes": 1698,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/agent-factory-overview.md",
+    "group": "architect workspace",
+    "title": "Agent Factory",
+    "sha256": "f008bdb9f98e10544dc0d0d50065c7e7898ce63b9bde1e1c9a3ad9bdecf986db",
+    "bytes": 1724,
+    "copied_to": [
+      "sources/cloudflare-architect/agent-factory-overview.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/cloudflare-release-acceptance.md",
+    "group": "architect workspace",
+    "title": "Cloudflare mock MVP release acceptance \u2014 9 September 2026",
+    "sha256": "75fd537d36016aebf65333d8fb05331304bc3d96f4929899d35e6c89740c2d6c",
+    "bytes": 5071,
+    "copied_to": [
+      "sources/cloudflare-architect/cloudflare-release-acceptance.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/focused-sessions-maintenance-status.md",
+    "group": "architect workspace",
+    "title": "Focused Cloudflare sessions and local maintenance status",
+    "sha256": "72af7d24eb93efc30603b26a3d4c93cb305b03d587178cd2e5f551d6b55660c5",
+    "bytes": 3388,
+    "copied_to": [
+      "sources/cloudflare-architect/focused-sessions-maintenance-status.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/outputs/uat-final.md",
+    "group": "architect workspace",
+    "title": "Cloudflare mock-commerce independent UAT",
+    "sha256": "1ee56f27acfa4f16951b5c4c26a57493119d1c0150ac6ad0860fcbf535816c40",
+    "bytes": 4391,
+    "copied_to": [
+      "sources/cloudflare-architect/uat-final.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/AGENTS.md",
+    "group": "architect workspace",
+    "title": "Master Rule 2 \u2014 recipient account is prohibited",
+    "sha256": "57cd939eabf244af772d739c95f5d1640a126eb48c7d597733a1896c14ca9495",
+    "bytes": 6623,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/ASSET_CREDITS.md",
+    "group": "architect workspace",
+    "title": "Asset sources",
+    "sha256": "f3430b43ec4a626adeee88e41c621e3720432610db3cfe0ac275226afa875459",
+    "bytes": 6060,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/ISLAND_CHECKPOINT.md",
+    "group": "architect workspace",
+    "title": "Mint City Island \u2014 first playable checkpoint",
+    "sha256": "16e5e929e0023a6a95918cf8ea065b9e0947db181023452cc632cd1f5cf40dbc",
+    "bytes": 3214,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/README.md",
+    "group": "architect workspace",
+    "title": "Cloudflare auth and mock-commerce prototype",
+    "sha256": "a6a101a5c78d886ade45c2ee800f2761f3b12cf2a30abd2d60f1bee9aab89a84",
+    "bytes": 8104,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/cloudflare/README.md",
+    "group": "architect workspace",
+    "title": "Mint City: authentication and mock commerce",
+    "sha256": "03963eb24160bf27990c1f8e470ae34a401ef16a03a38aac268fa8cfb8fb265f",
+    "bytes": 8998,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ANIMATION_AUDIO_V4.md",
+    "group": "architect workspace",
+    "title": "Mint City audio and animation pass \u2014 V4",
+    "sha256": "207e4f7e8f4d5c6ea8869e5ecdc9bf4c5e2618a2a2fd5f9661125c7461ac99d1",
+    "bytes": 11307,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ANIMATION_RESEARCH_V3.md",
+    "group": "architect workspace",
+    "title": "Mint City animation research \u2014 V3",
+    "sha256": "dd02228e106380e5a0b329088da5200d9d670c2181d808ace594ead061a5fa99",
+    "bytes": 12185,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ARRIVAL_CRITIQUE_V5.md",
+    "group": "architect workspace",
+    "title": "Independent arrival critique, V5",
+    "sha256": "6fffe8d8b16a490d2bc907b7e6e6522ed01b81d090833caf090c5c258d465540",
+    "bytes": 10571,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ARRIVAL_DETAIL_V5.md",
+    "group": "architect workspace",
+    "title": "Arrival continuity \u2014 V5",
+    "sha256": "a0b10dd39fcbb65077a4145b09f16244f1e69757d35acdbd55b91e98f58b1647",
+    "bytes": 4443,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ARRIVAL_MEASUREMENTS_V5.md",
+    "group": "architect workspace",
+    "title": "Arrival regression measurements \u2014 V5",
+    "sha256": "bb50582fef2d40e0f17a1c7a65f719c6a845460ba45a8cea457684b494f00734",
+    "bytes": 4571,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ART_4K_V3.md",
+    "group": "architect workspace",
+    "title": "Map artwork refinement, version 3",
+    "sha256": "536aeb21a4a6e11ce980901be8305267bb2ffacfcd8ec8baa38170ee1e160b18",
+    "bytes": 6260,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/BASE_TEMPLATE.md",
+    "group": "architect workspace",
+    "title": "Virtual Rip Animation",
+    "sha256": "26b9919f29548a5285e86e4480eb93e1242ef024d585363d78941bd4ffa679d8",
+    "bytes": 5162,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/BOX_ROULETTE.md",
+    "group": "architect workspace",
+    "title": "Eight-box roulette \u2014 bounded feature",
+    "sha256": "af4bc8af1b62f1e4f22873b460a10a9dac20132fe069b71caf16c1b7eb3ccdb1",
+    "bytes": 9772,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CARD_CRITIQUE_V7.md",
+    "group": "architect workspace",
+    "title": "Independent mobile card and tear critique \u2014 V7 baseline",
+    "sha256": "54b44d7575f869a11fd34ff422b42d1b4f78936ab8d42b2229de790ff6f3f3cc",
+    "bytes": 15567,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_ARCHITECTURE.md",
+    "group": "architect workspace",
+    "title": "Cloudflare MVP architecture and release contract",
+    "sha256": "e7d3fae54e86526a1144dd656c406a741a5b1123c5f65b474550463ed19e8639",
+    "bytes": 7929,
+    "copied_to": [
+      "sources/mint-city-reference/CLOUDFLARE_ARCHITECTURE.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_MVP.md",
+    "group": "architect workspace",
+    "title": "Cloudflare auth and simulated commerce MVP",
+    "sha256": "7f9fb9b53d01ce354b47f1f25ec752b2d014e658312d78481bb43197ce0ffb54",
+    "bytes": 6112,
+    "copied_to": [
+      "sources/mint-city-reference/CLOUDFLARE_MVP.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CLOUDFLARE_RELEASE_ACCEPTANCE.md",
+    "group": "architect workspace",
+    "title": "Cloudflare mock MVP release acceptance \u2014 9 September 2026",
+    "sha256": "3768f9f46aeb3f9338af722d077940876a67cf052670ac5c393317b3625e8fd9",
+    "bytes": 5155,
+    "copied_to": [
+      "sources/mint-city-reference/CLOUDFLARE_RELEASE_ACCEPTANCE.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CONTEXT_ACTOR_V9.md",
+    "group": "architect workspace",
+    "title": "V9 independent context-loss actor \u2014 baseline",
+    "sha256": "8f392fdfca2553ccbb41e3a16274e705ee02921e102808feb98f113e698026b0",
+    "bytes": 4222,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CONTEXT_CRITIQUE_V9.md",
+    "group": "architect workspace",
+    "title": "Independent context-loss critique \u2014 V9",
+    "sha256": "955ce8f2363b8c0a2ee67925ace7e3dd9e96303f160e8f5c0d10147e10bf7a60",
+    "bytes": 6484,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CONTEXT_RECOVERY_V9.md",
+    "group": "architect workspace",
+    "title": "Interrupted graphics recovery \u2014 V9",
+    "sha256": "387fbba2d9e0e5fc839b6a19cc88926136338e61b0541c643cf79fd08a2f6468",
+    "bytes": 8124,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/CONTINUE_REFINEMENT.md",
+    "group": "architect workspace",
+    "title": "Current owner and policy",
+    "sha256": "5bb0e97cc600b0a4eab43cabbdff4ad7c8252d1153504c6bbe990b9baae7296a",
+    "bytes": 45111,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/EXPERIENCE_CRITIC.md",
+    "group": "architect workspace",
+    "title": "Mint City virtual rips: independent experience critique",
+    "sha256": "80345344d047798f5bd1cbe17e15bdad560751f57529da2f870e50c2f4b222e7",
+    "bytes": 20135,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/INTERACTION_ISLAND_V11.md",
+    "group": "architect workspace",
+    "title": "Direct inspection and living Island \u2014 V11",
+    "sha256": "019cb98359515a72e85ad60c9f56125994e5e074d4160cf84b529e8819a42072",
+    "bytes": 4507,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MAP_REFRESH.md",
+    "group": "architect workspace",
+    "title": "Mint City landing and map refresh",
+    "sha256": "89f4d72add99922be251fa3c79d8e8453fdfa53bd87803158aeba973126f508f",
+    "bytes": 4897,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MATERIAL_RESEARCH_V5.md",
+    "group": "architect workspace",
+    "title": "Contact and paper actor review \u2014 V5",
+    "sha256": "c1d60dc39cb2aebd7fd7a106d8474fa0cd40cf9f2a77f675896674ac5ecdb356",
+    "bytes": 16186,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MOBILE_CRITIQUE_V11.md",
+    "group": "architect workspace",
+    "title": "Independent mobile critique \u2014 V11",
+    "sha256": "0203e2f29ef5b61c0a4c979b11bef38801b7b16e43be6de4e29242d6c0c3e45e",
+    "bytes": 8015,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MOBILE_CRITIQUE_V3.md",
+    "group": "architect workspace",
+    "title": "Mobile critique v3",
+    "sha256": "31355ff26a8a62ecd719b698c71e8de0a3520978991e6e2c51d59a92264374ed",
+    "bytes": 9522,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MOBILE_CRITIQUE_V4.md",
+    "group": "architect workspace",
+    "title": "Mobile critique v4",
+    "sha256": "71c0709711f96837df5739a99df57833e7d9da3f56913373946499760f1baedd",
+    "bytes": 9102,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/MOBILE_VISUAL_TESTING.md",
+    "group": "architect workspace",
+    "title": "Mobile visual testing without Chrome",
+    "sha256": "42eaf71e737fa64638f5d25adbded773c525ae3ffd56c56e10c975969a7f79fd",
+    "bytes": 10494,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ORIGINAL_CARDS_V7.md",
+    "group": "architect workspace",
+    "title": "Original sample-card family \u2014 V7",
+    "sha256": "2f1aa6b890fe4171845a80288b7c3c427b8f60e3355086850e7ce375dd7f88ff",
+    "bytes": 6954,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PAPER_CONTINUITY_V7.md",
+    "group": "architect workspace",
+    "title": "Paper continuity \u2014 V7",
+    "sha256": "f8bd10d4f6509c87b9becfb76f6f9b103f1d4e55f33987460775617cb04df35c",
+    "bytes": 8832,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PENDING_ACTOR_V10.md",
+    "group": "architect workspace",
+    "title": "V10 independent actor \u2014 prolonged rip request waits",
+    "sha256": "9926d8130d67b63b5134f538b3da76602da3c318a47f7c26cfd138faf03c350b",
+    "bytes": 5307,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PENDING_CRITIQUE_V10.md",
+    "group": "architect workspace",
+    "title": "V10 independent mobile critique \u2014 pending requests",
+    "sha256": "7a0c0bf44d8eec8cc5e13e750bfb22f7c93ee4c6426db90a78d893a713c8bbea",
+    "bytes": 9695,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PENDING_MAP_V10.md",
+    "group": "architect workspace",
+    "title": "Truthful map preparation \u2014 V10",
+    "sha256": "2414e16d8972e54c69d329a5163bc101fcec70206956c1d0ddf4c55e647cb362",
+    "bytes": 7120,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PRINT_DETAIL_V4.md",
+    "group": "architect workspace",
+    "title": "Packaging and sample-card detail audit, V4",
+    "sha256": "d8580caaeaa8701152690d9a61c86b55596c0c39ea2c6f3cafe4d67f61a55d96",
+    "bytes": 16855,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PRINT_REVIEW_V4.md",
+    "group": "architect workspace",
+    "title": "Independent print review, V4",
+    "sha256": "9b8590c8e7c34f8e4c2b585e9a9b88bf098deff533f2a8e317660817bed08707",
+    "bytes": 6822,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/PROJECT_MEMORY.md",
+    "group": "architect workspace",
+    "title": "Virtual Rip Future State",
+    "sha256": "f3d2a0385821602b7bda0b40fc9d26c285a9736b2fbe0293b2dae4171f3e6867",
+    "bytes": 30441,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/RECOVERY_MAP_V8.md",
+    "group": "architect workspace",
+    "title": "Loading recovery and map targets \u2014 V8",
+    "sha256": "99b3ea6258d931f1e3194cd063cae637d45d7a5975c98f320cf1ad8bc27a04b1",
+    "bytes": 10361,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/REFINEMENT_CRITIQUE_V6.md",
+    "group": "architect workspace",
+    "title": "Fresh refinement critique \u2014 V6",
+    "sha256": "0f6093595ef3593484dede64455c69a9a54ac69080bd9b554b141a65591cf1f6",
+    "bytes": 14048,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/ROULETTE_CRITIQUE.md",
+    "group": "architect workspace",
+    "title": "Independent roulette review \u2014 8 September 2026",
+    "sha256": "9b497b4103e02ffa4c4fabf94bb3a851537beb1095378e64aeca6d134b948997",
+    "bytes": 11204,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/SESSION_MEMORY_V6.md",
+    "group": "architect workspace",
+    "title": "Sustained session memory \u2014 V6",
+    "sha256": "6fd4943b8815336c8f1b2275b184f4594db51037316142d5edae613bba4d4060",
+    "bytes": 12856,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/SESSION_MEMORY_V7.md",
+    "group": "architect workspace",
+    "title": "Sustained session and collection images \u2014 V7",
+    "sha256": "da2712e63657df8a923bbe2a05616ad13380276997c0c8478aa602e61fc05cd0",
+    "bytes": 3503,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/SESSION_MEMORY_V8.md",
+    "group": "architect workspace",
+    "title": "Sustained session \u2014 V8",
+    "sha256": "e6c789685f62946994dd6dadd4d575db8a2cf5ded5c389c2f02ba9513b9a7d9f",
+    "bytes": 2577,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/SESSION_MEMORY_V9.md",
+    "group": "architect workspace",
+    "title": "Sustained session \u2014 V9",
+    "sha256": "6a3840f37dbe8f0340038c9daa9cd0e8244cce5aaad6e29c924e922637a42309",
+    "bytes": 2147,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/SHARPER_LANDING.md",
+    "group": "architect workspace",
+    "title": "Sharper landing-card boxes",
+    "sha256": "c17f2396f1c42a4e1006ced4a1355833344cdd8fa07dc5cd32aef863988d36fe",
+    "bytes": 1696,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/TRAVEL_AUDIO_V11.md",
+    "group": "architect workspace",
+    "title": "Movement sound \u2014 V11",
+    "sha256": "78ff32f43c1aa943542b573913af99c907dd99ea231b64b786ad5df69e54ab5c",
+    "bytes": 6354,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/WATER_MOTION_V6.md",
+    "group": "architect workspace",
+    "title": "Registered world motion \u2014 V6",
+    "sha256": "406189fc5de080826005a7b6a854c1a25f4b863012dfa6541fc9e446d6feda9f",
+    "bytes": 5917,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/island-cinematic-integration.md",
+    "group": "architect workspace",
+    "title": "Island \u2192 cinematic rip integration",
+    "sha256": "a430df7d1b1a3ef688c7c10f0c748d31405ea117fb7ac481bb2aa936646d1cb5",
+    "bytes": 3377,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/2026-09-09/cloudflare-architect-release-validation/work/repo/docs/release-evidence/2026-09-09/uat-final.md",
+    "group": "architect workspace",
+    "title": "Cloudflare mock-commerce independent UAT",
+    "sha256": "1ee56f27acfa4f16951b5c4c26a57493119d1c0150ac6ad0860fcbf535816c40",
+    "bytes": 4391,
+    "copied_to": [],
+    "handling": "indexed at source; product/reference material"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/AGENTS.md",
+    "group": "prior context",
+    "title": "Agent Factory working context",
+    "sha256": "33c78bdc8eced5c2bf21246e76b0cbf57a28433f7f1141e35b507eb86327a284",
+    "bytes": 14686,
+    "copied_to": [
+      "sources/prior-context/ORIGINAL_AGENT_RULES.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/README.md",
+    "group": "prior context",
+    "title": "Agent Factory",
+    "sha256": "8ae78ba984bd44afd52347b0f446c3b08cee12d959cb48984243504ff92f0013",
+    "bytes": 2817,
+    "copied_to": [
+      "sources/prior-context/README.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/ARCHITECTURE.md",
+    "group": "prior context",
+    "title": "Agent Factory: the architecture explained",
+    "sha256": "c294157a335d30c438e4b9954ad0161b6aaf564908847b491235175cdf4103ec",
+    "bytes": 10447,
+    "copied_to": [
+      "docs/ARCHITECTURE.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/CONVERSATION_CONTEXT.md",
+    "group": "prior context",
+    "title": "Agent Factory: recovered context",
+    "sha256": "d7743c7fcafd98bb59e64e5cce23e353de6470a5c4061bc1ee902c1135fce7d2",
+    "bytes": 10046,
+    "copied_to": [
+      "docs/CONVERSATION_CONTEXT.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/GROUND_TRUTH_CATALOG.md",
+    "group": "prior context",
+    "title": "Ground-truth catalog, 11 September 2026",
+    "sha256": "c065e0eaffba14f520cf1eaaeabd7fc10e6221b9d0087fafaf9c602235fdf064",
+    "bytes": 6830,
+    "copied_to": [
+      "docs/GROUND_TRUTH_CATALOG.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/PROJECT_MEMORY.md",
+    "group": "prior context",
+    "title": "Agent Factory: session handoff, 11 September 2026",
+    "sha256": "abb97732f4f9c25421dc6a4eea6e81fd21f9bef3a4ce5393cedc9573aac54792",
+    "bytes": 8192,
+    "copied_to": [
+      "docs/ARCHITECT_HANDOFF_2026-09-11.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/docs/SKILLS_AND_MEMORY.md",
+    "group": "prior context",
+    "title": "Agent Factory: skills and memory",
+    "sha256": "f240596c9c13f5afae245049a49b25f4480cc8df83ffd24ac773f1a14839995c",
+    "bytes": 7984,
+    "copied_to": [
+      "docs/SKILLS_AND_MEMORY.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/agent-factory-failure-status-verification.md",
+    "group": "prior context",
+    "title": "Agent Factory failure-status fix",
+    "sha256": "1656307f74b617079a1220ddca5e191aef243ebad499a3c7ddb6b35317c8984e",
+    "bytes": 1698,
+    "copied_to": [
+      "evidence/2026-09-11/agent-factory-failure-status-verification.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/ASSESSMENT.md",
+    "group": "prior context",
+    "title": "Agent Factory: purpose, live inventory and architecture gap",
+    "sha256": "74123089776dab43f9dc149bd2a216cc6cb2805ab6d4ee888d0143bcb828cb77",
+    "bytes": 15216,
+    "copied_to": [
+      "evidence/2026-09-11/audit/ASSESSMENT.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/evidence/2026-09-11/audit/evidence/repository/README.md",
+    "group": "prior context",
+    "title": "agent-factory",
+    "sha256": "490492109a477c1bc462c531b9ec68c76427a036323485157336e589b0cefaf3",
+    "bytes": 5869,
+    "copied_to": [
+      "evidence/2026-09-11/audit/evidence/repository/README.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/IMPORT_NOTES.md",
+    "group": "prior context",
+    "title": "Import record",
+    "sha256": "b679e2162b74188800d1c3baf86a7b2ae2caa4dae3d0f355b87b51e6fce49e1f",
+    "bytes": 2303,
+    "copied_to": [
+      "sources/IMPORT_NOTES.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/AGENT_MESH_ARCHITECTURE.md",
+    "group": "prior context",
+    "title": "Agent Mesh \u2014 multi-agent architecture (control plane on Cloudflare D1)",
+    "sha256": "4d60dd4a95283ad22b5957e34c96bf0e833217bead6bcbfb01391682d7528d77",
+    "bytes": 9487,
+    "copied_to": [
+      "sources/wealth/AGENT_MESH_ARCHITECTURE.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/ALWAYS_ON_FACTORY_PLAN.md",
+    "group": "prior context",
+    "title": "Always-on SaaS factory \u2014 architecture, roster, cost, build order",
+    "sha256": "4d35b086007adbe38a0a32001071ce2acdb84b893662467306f30f095af47225",
+    "bytes": 22839,
+    "copied_to": [
+      "sources/wealth/ALWAYS_ON_FACTORY_PLAN.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/CLAUDE_CODE_BOOTSTRAP_PROMPT.md",
+    "group": "prior context",
+    "title": "Paste this into Claude Code (on the Mac, GitHub already connected)",
+    "sha256": "168749110d054a68fe4b60c25551dfff69ed69b22b25e9fbe3975931427ba73b",
+    "bytes": 11261,
+    "copied_to": [
+      "sources/wealth/CLAUDE_CODE_BOOTSTRAP_PROMPT.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/CONTROL_PLANE_V2.md",
+    "group": "prior context",
+    "title": "Control plane v2, simplified and scoped",
+    "sha256": "5db2c3c68b08b588206dcf34d770d0094335d21b78a0b1fbd7ae4ac1cfa4e63f",
+    "bytes": 13517,
+    "copied_to": [
+      "sources/wealth/CONTROL_PLANE_V2.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/GROUNDING_AND_KNOWLEDGE_BASE.md",
+    "group": "prior context",
+    "title": "Grounding, tool-recipe store, and skill library",
+    "sha256": "729e9d1d062eec91875f8d02d291f4f0bfb646789ad737931d321059007af278",
+    "bytes": 11663,
+    "copied_to": [
+      "sources/wealth/GROUNDING_AND_KNOWLEDGE_BASE.md"
+    ],
+    "handling": "copied"
+  },
+  {
+    "source": "/Users/neelwork/Documents/Codex/agent-factory/sources/wealth/cloudflare-inventory.md",
+    "group": "prior context",
+    "title": "Cloudflare \u2014 inventory, D1 schema & tool shorthands",
+    "sha256": "46f0cd3f8c77c834f4c773b9dbebe95f6742c9d020e760a9ebd7d3fc4fac03a5",
+    "bytes": 7469,
+    "copied_to": [
+      "sources/wealth/cloudflare-inventory.md"
+    ],
+    "handling": "copied"
+  }
+]

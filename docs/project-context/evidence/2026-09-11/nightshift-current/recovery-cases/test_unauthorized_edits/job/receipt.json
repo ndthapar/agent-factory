@@ -1,0 +1,57 @@
+{
+  "id": "job",
+  "fingerprint": "48d79b1902cf0b0054d175a5b8fd1ac5c4b30d6ba482c264f112b0f8d9fde9c3",
+  "base": "9bcab7296eeb3ad232da725d57198fb9b02c769b",
+  "checkout": "/private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp8iw__vnj/evidence/job/checkout",
+  "state": "failed",
+  "history": [
+    {
+      "state": "preparing",
+      "at": 1789115564.156283
+    },
+    {
+      "state": "prepared",
+      "at": 1789115564.177875
+    },
+    {
+      "state": "working",
+      "at": 1789115564.178103
+    },
+    {
+      "state": "verifying",
+      "at": 1789115564.2287621
+    },
+    {
+      "state": "failed",
+      "at": 1789115564.235204
+    }
+  ],
+  "checks": [],
+  "runtime": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "trusted_hashes": {},
+  "initial": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d22b14250af5536aaa268b1d877e4b08ffe9c895937c4de4bcbc1d7ab3d088c1:420",
+    "value.py": "a06106e01c0ed5a953720fe62093cdd5cc2cbcc2144ca6a260e43a2393c81c0f:420"
+  },
+  "process": {
+    "pid": 65895,
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "from pathlib import Path; Path('check.py').write_text('pass'); Path('value.py').write_text('value=1')"
+    ],
+    "evidence": "attempt-0/worker",
+    "exit": 0
+  },
+  "changed_files": [
+    "check.py",
+    "value.py"
+  ],
+  "reason": "No deliverable or edits outside allowed files",
+  "candidate": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b:420",
+    "check.py": "d74ff0ee8da3b9806b18c877dbf29bbde50b5bd8e4dad7a3a725000feb82e8f1:420",
+    "value.py": "a777d5a2d0a4836c7b44b4514048e97ef61b5b127fb8b6479f0337d0b160fe0b:420"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "state": "reviewed local runner, real taxonomy run started",
+  "files": {
+    "scripts/local_runner/runner.py": "27eb355685f96a418d7d849881c523fa35c7d3f7b7c2f394e9973b2d8dcc9268",
+    "scripts/local_runner/test_runner.py": "d932e63c85dd5a25e5b83e59f5cb122256f512caa94984fe4ae7822c2b3a4782"
+  },
+  "recovery_tests": {
+    "count": 15,
+    "exit": 0,
+    "log": "runner-tests-r3.txt"
+  },
+  "reviews": [
+    "runner-review.jsonl",
+    "runner-review-r2.jsonl",
+    "runner-review-r3.jsonl"
+  ],
+  "findings": "Initial five and subsequent two findings repaired, final focused static review approved. Tests run by parent.",
+  "runtime": {
+    "cli": "codex-cli 0.153.4",
+    "configured_model": "gpt-6-astra",
+    "configured_reasoning": "medium",
+    "model_revision": "not exposed"
+  },
+  "limits": [
+    "Trusted operator assignments only",
+    "OS workspace sandbox is separate from worktree isolation",
+    "Shared local node_modules reuse is not a security boundary",
+    "Deliberate process-session escape is prohibited and not claimed contained by process-group cleanup",
+    "No hosted lease integration"
+  ]
+}

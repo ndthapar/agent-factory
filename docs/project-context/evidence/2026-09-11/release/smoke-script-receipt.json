@@ -1,0 +1,14 @@
+{
+  "state": "independently reviewed; awaiting execution in user permitted environment",
+  "files": {
+    "/Users/neelwork/Documents/Codex/agent-factory-work/verify-hosted-release.mjs": "b706ac0d428e3654d1a1681f6c1917c9b6881409ca47abd22ee7b45e8369582c",
+    "/Users/neelwork/Documents/Codex/agent-factory-work/verify-hosted-release.test.mjs": "6452ae02378de1373e94770a479ac448f386dd96e001cced74cf4aed69a398f3"
+  },
+  "mocked_tests": 24,
+  "result": "passed",
+  "review": "smoke-script-review-r3.jsonl",
+  "live_checks_executed": false,
+  "method": "GET only",
+  "secrets": "existing environment credential only, not printed or stored",
+  "command": "node /Users/neelwork/Documents/Codex/agent-factory-work/verify-hosted-release.mjs"
+}

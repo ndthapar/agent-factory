@@ -1,0 +1,13 @@
+
+> agent-factory@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.0 /Users/neelwork/Documents/Codex/agent-factory-implementation
+
+
+ Test Files  13 passed (13)
+      Tests  103 passed (103)
+   Start at  04:30:15
+   Duration  317ms (transform 60%, import 19%, tests 17%, worker 5%)
+

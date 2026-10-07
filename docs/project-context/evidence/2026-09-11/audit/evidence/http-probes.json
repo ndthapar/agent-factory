@@ -1,0 +1,17 @@
+{
+  "checked_date": "2026-09-11",
+  "method": "Unauthenticated GET via Python urllib from this environment",
+  "results": [
+    {
+      "url": "https://agent-factory.ndthapar.workers.dev/health",
+      "status": 403,
+      "body": "error code: 1010"
+    },
+    {
+      "url": "https://agent-factory.ndthapar.workers.dev/readout",
+      "status": 403,
+      "body": "error code: 1010"
+    }
+  ],
+  "interpretation": "Neither response establishes application health or route-specific behavior; no bypass attempted."
+}

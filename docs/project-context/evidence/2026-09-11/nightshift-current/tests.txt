@@ -1,0 +1,13 @@
+
+> agent-factory@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.0 /private/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/agent-factory-checkout-preflight-vt__mpsw/checkout
+
+
+ Test Files  10 passed (10)
+      Tests  72 passed (72)
+   Start at  04:19:48
+   Duration  261ms (transform 69%, import 18%, tests 9%, worker 4%)
+

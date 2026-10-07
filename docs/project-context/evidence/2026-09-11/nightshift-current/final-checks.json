@@ -1,0 +1,49 @@
+{
+  "source_manifest": "candidate-manifest.json",
+  "candidate_unchanged": true,
+  "checks": [
+    {
+      "label": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0,
+      "log": "final-typecheck.txt",
+      "sha256": "d7a053b0c38776d3c3a2ea14557047e716477116a8b42d333fae346280f4031e"
+    },
+    {
+      "label": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit": 0,
+      "log": "final-lint.txt",
+      "sha256": "a358920d625bfcb6420a87a3000ec4851a7cb5ac72ce807bb5dd86be73502399"
+    },
+    {
+      "label": "tests",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 0,
+      "log": "final-tests.txt",
+      "sha256": "69e6ba32edea6d77dac6fbde4fd7ed298e7ac8d91cd847b35f74e451fee6609a"
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "log": "final-diff-check.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

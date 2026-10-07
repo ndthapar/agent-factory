@@ -1,0 +1,19 @@
+{
+  "id": "job",
+  "repository": "/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp3s3u71gq/repo",
+  "base": "23b01019f7195da9bd3bd9d0adf95c45dd29a608",
+  "prompt": "Make value equal 1",
+  "allowed_files": [
+    "value.py"
+  ],
+  "checks": [
+    [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-B",
+      "check.py"
+    ]
+  ],
+  "trusted_files": {
+    "trusted.txt": "/var/folders/23/zgxb2g551pnddr43q3nx0p4w0000gn/T/tmp3s3u71gq/trusted.txt"
+  }
+}

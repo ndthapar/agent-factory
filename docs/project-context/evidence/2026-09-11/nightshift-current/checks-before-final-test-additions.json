@@ -1,0 +1,45 @@
+{
+  "source_manifest": "candidate-manifest.json",
+  "candidate_unchanged": true,
+  "checks": [
+    {
+      "label": "typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0,
+      "log": "final-typecheck.txt"
+    },
+    {
+      "label": "lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit": 0,
+      "log": "final-lint.txt"
+    },
+    {
+      "label": "tests",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 0,
+      "log": "final-tests.txt"
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "log": "final-diff-check.txt"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "local_complete",
+  "completed_utc": "2026-09-11T08:36:39.360115+00:00",
+  "integration_owner": "current coordinator",
+  "repository": "/Users/neelwork/Documents/Codex/agent-factory-implementation",
+  "base": "6f7a4f5ac048f3c9d862f7cc89a2f466fcdf1c80",
+  "git_disposition": "reviewed working-tree changes; no commit or push",
+  "scope": {
+    "local_runner": "implemented, recovery tested and independently reviewed",
+    "taxonomy_validation": "delivered through real Codex CLI runner",
+    "taxonomy_lifecycle": "local storage, execution/results, retrieval, routing context, review/repair inheritance implemented",
+    "hosted_activation": "not performed"
+  },
+  "verification": {
+    "application_tests": 109,
+    "runner_recovery_tests": 15,
+    "typecheck": "passed",
+    "lint": "passed",
+    "independent_review": "approved",
+    "candidate_hashes": "unchanged after final verification",
+    "real_job_repeat": "identical verified receipt, no second worker"
+  },
+  "report": "/Users/neelwork/Documents/ChatGPT/agent factory/docs/NIGHTSHIFT_COMPLETION_2026-09-11.md",
+  "patch": "full-candidate.patch",
+  "candidate_manifest": "candidate-manifest.json",
+  "checks": "final-checks.json",
+  "real_job": "taxonomy-job/receipt.json",
+  "required_user_action": null,
+  "notifications": "phone push unavailable/unverified; no delivery claimed",
+  "limitations": [
+    "Hosted lease recovery and unrelated historical audit findings remain open",
+    "No live provider or hosted D1 verification",
+    "Model revision not exposed beyond configured model identifier",
+    "Local runner trusts operator-owned assignments and fixed commands; worktree/dependency reuse is not OS isolation"
+  ]
+}

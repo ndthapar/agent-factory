@@ -1,0 +1,7 @@
+diff --git a/sum.cjs b/sum.cjs
+index e6056b5..927362f 100644
+--- a/sum.cjs
++++ b/sum.cjs
+@@ -1 +1 @@
+-module.exports = (a,b) => a-b;
++module.exports = (a,b) => a+b;
