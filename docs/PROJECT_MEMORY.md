@@ -1,6 +1,6 @@
 # Agent Factory project memory
 
-Current synthesis: 7 October 2026. This file replaces contradictory current-state summaries for decision-making while retaining the dated original documents in [project context](project-context/README.md).
+Current synthesis: 16 October 2026. The [API pivot](API_PIVOT_2026-10-16.md) supersedes hosted Codex installation and sign-in prerequisites. This file replaces contradictory current-state summaries for decision-making while retaining the dated original documents in [project context](project-context/README.md).
 
 ## Objective and accepted decisions
 
@@ -9,13 +9,14 @@ Current synthesis: 7 October 2026. This file replaces contradictory current-stat
 | Product goal | Turn scoped product requests into actual checked, reviewed software and reusable evidence |
 | Hosted requirement | The MVP must run while the user's Mac is off |
 | Acceptance job | Factory-built Hello World React dashboard on Cloudflare |
-| Telemetry | Both Codex account limits and factory GPT/Jev token usage |
+| Telemetry | Factory GPT/Jev API usage is core; Codex subscription limits are separate and non-blocking |
 | Refresh | Browser refresh every 300 seconds; each source has timestamps and stale/error states |
 | Providers | GPT planner/coder/reviewer roles now; configurable model and effort; other providers later |
 | Jev current scope | Taxonomy, eligible skill selection, memory retrieval, failure triage and route suggestions |
 | Jev later scope | Brief readiness and evidence screening |
 | Delivery proof | Actual factory-generated artifact, fixed tests/build, separate review and verified deployment |
-| Credential boundary | Fresh hosted sign-in; never copy desktop auth caches |
+| Execution transport | OpenAI API; no hosted Codex installation or device login required |
+| Credential boundary | Protected server-side API key; never expose it to generated code or copy desktop auth caches |
 | Build isolation | Generated code runs in a separate credential-free container |
 | Learning | Store provenance and outcomes; promotion requires evaluation and independent audit |
 
@@ -33,8 +34,10 @@ Jev output is advisory. It cannot grant permission, clear held skills, enable ro
 | September 22/23 | TypeSafe skill reviewed separately; bounded Jev access test passed | Saved receipts; installation is device-local |
 | September 23 | Jev common layer and real local coding diagnostic reviewed | `2163bfb` |
 | September 23 | Hosted setup runtime reviewed and deployed | `09b2250`; separate Worker |
-| September 23 | Registry timeout persisted after two repair cycles | MVP checkpoint; another cycle awaits decision |
-| October 7 | Repository documentation and portable recovery preservation | This handoff; no runtime release |
+| September 23 | Registry timeout persisted after two repair cycles | Historical CLI path, superseded October 16 |
+| October 7 | Repository documentation and portable recovery preservation | No runtime release |
+| October 13 | Separate dashboard frontend independently approved | Local `45b551b`; 54 tests/build and native browser QA |
+| October 16 | User confirmed OpenAI API execution path | [Decision and reported testing setup](API_PIVOT_2026-10-16.md) |
 
 September 23 UTC work occurred on September 22 evening in America/New_York. Keep source timestamps intact rather than treating the different dates as separate releases.
 
@@ -55,9 +58,9 @@ The coordinator's final checkpoint supersedes Master chat's earlier statement th
 
 ## Ownership and continuation
 
-This documentation task is the sole editor for the handoff. It did not resume the prior implementation team. Original implementation and saved-context changes remain intact. On another device, assign one owner explicitly; old task IDs are provenance, not active workers or a lock service. No successor, scheduled work or runtime repair was launched for this handoff.
+New master (`01a13802-7f44-7de0-a7f1-6907fc92445c`) owns current coordination and this documentation update. Dashboard Worker and dashboard reviewer completed the separate frontend milestone; their source remains local. Earlier implementation and saved-context changes remain intact. Old task IDs are provenance, not active workers or a lock service. No runtime repair, API call or deployment was launched for this documentation update.
 
-The hosted repair checkpoint remains a required decision, with its historical 17-point shared usage delta preserved. A new weekly window or this documentation request is not a repair waiver. The [status](CURRENT_STATUS_AND_NEXT_STEPS.md) and [handoff](DEVICE_HANDOFF.md) explain current accounting and secure transfer.
+The historical CLI repair retains its exhausted two-cycle boundary and 17-point shared usage delta. The user-selected API path supersedes that workstream; it does not silently resume the CLI repair. Preserve shared accounting and verify current telemetry before implementation. A changed reset time is not evidence of zero consumption. The [status](CURRENT_STATUS_AND_NEXT_STEPS.md) and [handoff](DEVICE_HANDOFF.md) define current scope.
 
 ## Evidence interpretation
 

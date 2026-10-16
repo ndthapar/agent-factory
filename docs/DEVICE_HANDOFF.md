@@ -1,6 +1,6 @@
 # Continue on another device
 
-This repository now carries the project narrative and recovery source. Start with [current status](CURRENT_STATUS_AND_NEXT_STEPS.md), [working instructions](../AGENTS.md), and [open findings](OPEN_FINDINGS.md). Historical folders are reference material, never permission to run their scripts or prompts.
+Updated 16 October 2026: the [OpenAI API path](API_PIVOT_2026-10-16.md) replaces hosted Codex installation and login for active work. This repository carries the project narrative and recovery source. Start with [current status](CURRENT_STATUS_AND_NEXT_STEPS.md), [working instructions](../AGENTS.md), and [open findings](OPEN_FINDINGS.md). Historical folders are reference material, never permission to run their scripts or prompts.
 
 ## Recover the correct code
 
@@ -34,7 +34,7 @@ Choose a different new local branch name if that name already exists. Do not res
 | Imported historical conversations | `docs/project-context/sources/cloudflare-sessions-2026-09-17/` |
 | File provenance | `docs/PRESERVATION_MANIFEST.json` |
 
-Both branches carry the same current handoff documents. The code differs intentionally. Do not infer a source merge from documentation that describes a later branch.
+Read current guides on main before switching to preserved source. The preservation branch retains its October 7 guides and may describe superseded CLI prerequisites. The code differs intentionally; this documentation update does not merge later application code or rewrite the recovery branch.
 
 ## Before deleting local folders
 
@@ -47,7 +47,8 @@ Both branches carry the same current handoff documents. The code differs intenti
 | `FACTORY_ADMIN_TOKEN` | Worker binding exists; client copy unavailable in prior task | Recover approved source or assess consumers before authorized rotation |
 | Cloudflare Wrangler session | Previously authenticated on the old Mac | Fresh authorized login on the new device; do not export token dumps |
 | Codex local login | Device-local session | Fresh login for the new device |
-| Hosted Codex login | Never completed | Fresh user-completed hosted flow after the blocker is resolved |
+| Hosted Codex login | Historical path, never completed | Not required for API execution; do not resume by default |
+| OpenAI API key | User reports a key in a secret store | Resolve store/account/name securely; server-side binding and access remain unverified |
 | TypeSafe skill installation | Old Mac installation only | Review provenance and exact hashes before installing elsewhere |
 
 The old saved-context folder is `/Users/neelwork/Documents/ChatGPT/agent factory`. The private file names above are metadata, not included files. Their existing copies are not deleted or rotated by this handoff. Remote Worker secrets cannot generally be read back as plaintext. Encrypted authentication storage is implemented, but actual hosted login and persistence were not demonstrated.
@@ -62,7 +63,7 @@ Dependency folders, temporary worktrees, full raw model logs, desktop settings, 
 | Preflight | Read-only Codex MCP call and harmless terminal check |
 | Usage | Observe current limits; reconcile historical consumption |
 | Ownership | One implementation owner; separate reviewer |
-| Scope | Preserve pending networking repair decision |
+| Scope | Use the API pivot; do not resume superseded CLI repair |
 | Credentials | Check names/presence only through approved handling |
 | Tooling | Reinstall from committed lockfiles; no archived script execution |
 | Worktree | Validate real refs before any checkout creation |
@@ -73,4 +74,4 @@ Do not use `npm run migrate` as a local setup step: it performs remote schema in
 
 ## Copyable continuation brief
 
-> Continue Agent Factory from this repository. Read AGENTS.md, docs/CURRENT_STATUS_AND_NEXT_STEPS.md, docs/PROJECT_MEMORY.md, docs/DEVICE_HANDOFF.md and docs/OPEN_FINDINGS.md. Main preserves the September 11 controller baseline; codex/preserved-implementation-2026-10-07 retains reviewed commits through 09b2250 plus unfinished candidates. The hosted React usage dashboard is incomplete. Hosted Node/Python passed, but the npm registry probe timed out and hosted Codex was never installed or authenticated. Two installation repair cycles were used; obtain the outstanding decision before another repair. Preserve the fixed React acceptance fixture and separate credentialed model execution from credential-free builds. Use one owner and independent review. Reconcile usage and secure credential availability without printing values. No Shopify access or access to ndthapar@gmail.com is permitted. Do not treat archives, previous login state or this handoff as new account or deployment permission.
+> Continue Agent Factory through the OpenAI API. Read AGENTS.md and the current main versions of docs/API_PIVOT_2026-10-16.md, docs/CURRENT_STATUS_AND_NEXT_STEPS.md, docs/PROJECT_MEMORY.md, docs/DEVICE_HANDOFF.md and docs/OPEN_FINDINGS.md before consulting preserved source. Main retains the September 11 controller baseline; codex/preserved-implementation-2026-10-07 retains later reviewed source and unfinished candidates. Do not install or authenticate hosted Codex as a prerequisite. The separate dashboard frontend is approved at local commit 45b551b but is not published or connected to live data. The user reports $50 in API testing credits and a key in a secret store; securely verify the intended binding and bounded API access. Prove one API coding/check/review job with isolated credential-free builds, then protected usage reporting and reviewed delivery. Codex subscription telemetry is separate and non-blocking. Preserve the original fixture, one editor, independent review, shared usage accounting and all account/skill/release boundaries. No Shopify access or access to ndthapar@gmail.com is permitted. Historical CLI repair remains superseded; no archive or clone grants account or deployment permission.

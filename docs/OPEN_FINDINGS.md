@@ -1,6 +1,6 @@
 # Open findings and acceptance gaps
 
-Reconciled 7 October 2026. Original findings come from the [September 11 audit](project-context/evidence/2026-09-11/audit/ASSESSMENT.md). Only matching evidence closes a finding. This is not a fresh live security or performance audit.
+Updated 16 October 2026 for the [API pivot](API_PIVOT_2026-10-16.md). Original findings come from the [September 11 audit](project-context/evidence/2026-09-11/audit/ASSESSMENT.md). Only matching evidence closes a finding. This is not a fresh live security or performance audit.
 
 | Finding | Current disposition | Evidence needed to close |
 | --- | --- | --- |
@@ -10,8 +10,9 @@ Reconciled 7 October 2026. Original findings come from the [September 11 audit](
 | No request preparation | Closed only for scoped offline formatting | General decomposition/submission still absent |
 | No memory/skill selection | Partial: common-layer eligibility and Jev selection exist | Actual hosted retrieval, evaluated relevance and promotion |
 | No hosted compute | Partial: separate setup runtime deployed | Full model/coding/review job and restart evidence |
-| Hosted npm access | Blocked; timeout recorded, root cause unknown | Authorized focused diagnosis and successful bounded installation |
-| Hosted Codex auth | Implemented offline path, not exercised | Fresh user login; refresh and restart proof |
+| Historical hosted npm access | Timeout unresolved; CLI installation superseded | Verify package access needed by actual application builds; no default CLI retry |
+| Hosted Codex auth | Historical offline path; no longer an API prerequisite | Separate decision only if this path is reopened |
+| OpenAI API job integration | Selected; reported credits/key not runtime-verified | Secure binding, bounded API success, real checks/review and usage receipts |
 | Authenticated controller smoke | Missing usable client admin key | Approved credential recovery plus GET-only smoke results |
 | Stop controls and retry ceilings | No later evidence closes original controller defects | Focused source fixes and meaningful runtime tests |
 | Lease ownership and stale results | No proven hosted coding recovery | Duplicate, expiry, lost-owner and stale-completion checks |
@@ -22,9 +23,9 @@ Reconciled 7 October 2026. Original findings come from the [September 11 audit](
 | Unhealthy alarms | Historical audit finding, no later closure | Current scoped verification and repair if reproduced |
 | Email/report delivery | Unproven; no new delivery claimed | Separately authorized sender and checked send response |
 | Skill promotion and learning | Proposed only | Provenance, independent security review and evaluation |
-| Hosted coding candidate | Unreviewed with mock ports | Independent candidate/adapter review and actual execution |
-| Dashboard and telemetry | Not delivered | Factory-produced app, protected data and observed refresh |
+| Hosted coding candidate | Historical CLI transport with mock ports | API adaptation, independent review and actual isolated execution |
+| Dashboard and telemetry | Frontend approved locally at 45b551b; live integration absent | Protected real usage, reviewed deployment and separate factory-generation proof |
 
 Do not use unrelated Mint City release acceptance as evidence for this project. Keep Shopify network access disabled unless the user gives new specific consent. Never access or interact with `ndthapar@gmail.com`, including inbox or sent-mail verification.
 
-The next implementation decision is whether to authorize one more focused networking repair cycle. Both prior installation cycles are used. This handoff makes no third attempt. Before any future Worker deployment, use compatible pinned Miniflare/workerd with synthetic contract inputs and mocked external services, report local and deployed results separately, and retain independent review.
+The next milestone is a bounded API-backed coding/check/review job. The prior two CLI installation repair cycles remain exhausted but are not a gate for this superseding architecture. Codex subscription telemetry is separate and non-blocking. Before any future Worker deployment, use compatible pinned Miniflare/workerd with synthetic contract inputs and mocked external services, report local and deployed results separately, and retain independent review.

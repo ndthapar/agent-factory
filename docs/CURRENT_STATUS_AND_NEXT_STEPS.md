@@ -1,10 +1,10 @@
 # Current status and next steps
 
-Reconciled 7 October 2026. GitHub and filesystem identities were checked today. Application test and cloud-operation results are dated evidence, not fresh reruns. The latest relevant coordinator and worker chats end on 23 September UTC. No later successful MVP completion was found in the inspected material.
+Updated 16 October 2026 after the user confirmed the [OpenAI API pivot](API_PIVOT_2026-10-16.md). Current GitHub identity and the local dashboard commit were checked. Application test and cloud results below retain their original dates; they were not rerun for this update.
 
 ## Usable result
 
-The local factory can prepare a scoped request, use Jev for constrained suggestions, execute a coding task through Codex, run fixed checks and obtain separate review. The original Cloudflare controller and taxonomy layer were released. A separate Cloudflare runtime was later deployed and ran fixed Node/Python checks. **The cloud factory has not built and delivered the requested React usage dashboard while the Mac is off.**
+The local factory can prepare a scoped request, use Jev for constrained suggestions, execute a coding task through Codex, run fixed checks and obtain separate review. The original Cloudflare controller and taxonomy layer were released. A separate Cloudflare runtime was later deployed and ran fixed Node/Python checks. **The cloud factory has not built and delivered the requested React usage dashboard while the Mac is off.** The separate dashboard frontend is now independently approved locally. The active factory execution path uses the OpenAI API; hosted Codex installation and login are no longer prerequisites.
 
 | Capability | Supported status | Evidence |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ The local factory can prepare a scoped request, use Jev for constrained suggesti
 | Real Jev-to-GPT diagnostic | Actual token-formatter patch passed checks and separate review | [Checkpoint](project-context/evidence/2026-09-23/implementation-handoff/IMPLEMENTATION_CHECKPOINT.json) |
 | Hosted setup runtime | Reviewed source `09b2250`; separate Worker and one basic container configured | [Deployment receipt](project-context/evidence/2026-09-23/hosted-runtime-deployment.json) |
 | Hosted execution | Node/Python passed; Codex check failed | [Parsed checks](project-context/evidence/2026-09-23/checks-20260923-02.json) |
-| Hosted package installation | Blocked by timed-out registry probe | [Failure receipt](project-context/evidence/2026-09-23/bootstrap-20260923-03.json) |
-| Hosted authentication | Encrypted persistence implemented and tested offline; real sign-in/restart unverified | [Runtime guide](../hosted-runtime/README.md) |
+| Historical Codex package installation | Timed-out registry probe; superseded execution path | [Failure receipt](project-context/evidence/2026-09-23/bootstrap-20260923-03.json) |
+| Historical Codex authentication | Offline implementation; real sign-in/restart unverified and no longer required for API jobs | [Runtime guide](../hosted-runtime/README.md) |
 | Hosted coding engine | Frozen candidate; 12 fake-port tests recorded; review and adapters pending | [Preservation branch](https://github.com/ndthapar/agent-factory/tree/codex/preserved-implementation-2026-10-07/candidates/hosted-coding-job) |
-| React dashboard | Acceptance fixture only; `App.jsx` deliberately empty | [Fixture](https://github.com/ndthapar/agent-factory/tree/codex/preserved-implementation-2026-10-07/templates/usage-dashboard) |
-| Protected telemetry and polling | Required, not demonstrated | [MVP contract](project-context/docs/JEV_HOSTED_MVP_2026-09-22.md) |
+| Separate React dashboard | Local frontend `45b551b` approved; 54 tests, build and native browser QA passed; original fixture preserved | [Dashboard checkpoint](API_PIVOT_2026-10-16.md#dashboard-checkpoint) |
+| Protected live telemetry | Pending; 300-second browser polling demonstrated with synthetic local data | [MVP contract](project-context/docs/JEV_HOSTED_MVP_2026-09-22.md) |
 | Goal decomposition and automatic learning | Future work; no proven full loop | [Open findings](OPEN_FINDINGS.md) |
 
 ## GitHub versus local and hosted state
@@ -51,25 +51,28 @@ Do not substitute a Workflow version ID or its `complete` status for application
 
 The September 24 rule now requires compatible pinned Miniflare/workerd checks with mocked or disabled outbound services before future Worker deployments. The earlier component tests and dry runs do not retroactively satisfy that requirement.
 
-## Current blockers and next authorized boundary
+## Current blockers and next milestone
+
+The [API decision](API_PIVOT_2026-10-16.md) supersedes the earlier CLI bootstrap/authentication sequence. No further Codex installation repair is required to begin this path.
 
 | Order | Action | Completion evidence |
 | --- | --- | --- |
-| 1 | Recover the repo and securely transfer private configuration | Correct refs, preserved inputs, secret names/presence only |
-| 2 | Obtain the pending decision on another networking repair cycle | Explicit bounded scope and reconciled usage budget |
-| 3 | Diagnose registry access under existing outbound policy | Actual supported hosted request/install result; no policy bypass |
-| 4 | Complete fresh hosted Codex device sign-in | User-completed authorized account flow; no desktop cache copy |
-| 5 | Verify restore, refresh and supported usage reads | Restart and account-window evidence from the hosted runtime |
-| 6 | Review the coding candidate and implement real adapters | Separate credentialed model and credential-free build containers |
-| 7 | Run the factory against the preserved React fixture | Only `App.jsx` generated; unchanged checks/build; separate review |
-| 8 | Publish within renewed release scope and test telemetry | Protected URL; both usage sources; observed 300-second refresh |
+| 1 | Securely resolve the user-reported API secret and binding | Correct store/account/name, server-side access; no values exposed |
+| 2 | Verify one bounded API request | Sanitized success/failure and reported usage |
+| 3 | Adapt one scoped coding job to the API | Actual source artifact and durable attempt evidence |
+| 4 | Run fixed checks in an isolated environment | Real build/tests without provider credentials in generated code |
+| 5 | Independently review the exact candidate | Review tied to source hashes and checks |
+| 6 | Connect protected factory usage to the dashboard | Honest GPT/Jev usage, timestamps and unknown/error states |
+| 7 | Publish reviewed work within release scope | Verified URL and observed live refresh |
+
+The user reports $50 in API testing credits and an OpenAI key in a secret store. Balance, binding and successful API access remain unverified. Codex subscription limits are a separate integration and must not block this milestone. Application dependency access remains to be tested. The approved dashboard source is local only; no dashboard PR or deployment exists.
 
 The original controller also still lacks a usable client copy of `FACTORY_ADMIN_TOKEN` for authenticated smoke. Remote metadata confirmed the binding, not a readable value. Inspect consumers and arrange secure recovery or approved rotation; do not rotate merely because the value is missing.
 
 Public HTTP results varied by execution path and date: September 11 returned Cloudflare 1010, September 17 health returned 200 and unauthenticated tasks returned 401, and September 23 hosted runtime public HTTP again returned 1010 while Wrangler control-plane operations worked. None proves authenticated current application health. SSH returned WebSocket 400 twice; another identical retry requires new evidence.
 
-## Pauses and usage
+## Historical pauses and usage
 
-The hosted repair remains paused after two installation repair cycles. Its original baseline was 14%, last observation 31%, with pause at 34% and reset September 29 at 16:20:09 UTC. Preserve the 17-point shared delta as historical consumption. The old weekly window has expired; no later pause waiver or repair authorization was found. A reset does not authorize automatic resumption.
+The superseded CLI repair remains paused after two installation repair cycles; it is not the next step for the API path. Its original baseline was 14%, last observation 31%, with pause at 34% and reset September 29 at 16:20:09 UTC. Preserve the 17-point shared delta as historical consumption. The old weekly window has expired; no later pause waiver or repair authorization was found. A reset does not authorize automatic resumption.
 
 This separate documentation task began at 2% weekly usage on October 7, resetting October 14 at 16:23:43 UTC. Warn above 12% and pause at 22%; task-attributed tokens are unavailable. Shared activity includes other chats. No unattended runtime repair, provider call, deployment, credential rotation or email is part of this handoff.
