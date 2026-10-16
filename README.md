@@ -2,7 +2,7 @@
 
 Agent Factory has a deployed Cloudflare task controller, a demonstrated local coding and review runner, and a separately deployed hosted setup runtime. **It has not yet completed the requested unattended product-building MVP.**
 
-Status reconciled on **7 October 2026** from GitHub, local Git, saved evidence and related chats. Live Cloudflare results below were last recorded on **23 September 2026 UTC**; no new cloud execution or deployment was performed for this documentation handoff.
+Current direction confirmed on **16 October 2026**: use the **OpenAI API** for factory code generation and review, with isolated builds and tests. Hosted Codex CLI installation and sign-in are no longer required. See the [API pivot](docs/API_PIVOT_2026-10-16.md). Live Cloudflare results were last recorded on **23 September 2026 UTC**; no new cloud execution or deployment is established by this documentation update.
 
 | Read first | Purpose |
 | --- | --- |
@@ -18,15 +18,15 @@ Status reconciled on **7 October 2026** from GitHub, local Git, saved evidence a
 
 | Location | State |
 | --- | --- |
-| `main` | September 11 application baseline, plus this documentation handoff |
+| `main` | September 11 application baseline, plus current documentation |
 | `codex/preserved-implementation-2026-10-07` | Three later implementation commits, corrected guides, preserved unfinished inputs |
 | Original controller | Last evidenced release `9fa67bb`, Worker version `c8c30e62-c66e-476f-9185-582223d92b99` |
 | Separate hosted runtime | Last evidenced source `09b2250`, Worker version `ada67add-1b4c-44d7-a4a7-42f531466de9` |
-| Hosted React dashboard | Not generated, reviewed or deployed |
+| Separate dashboard frontend | Approved local commit `45b551b`; 54 tests and browser QA passed; live integration and deployment pending |
 
 The preservation branch is a recovery checkpoint, not a release approval. It includes `3642016` (offline preparation), `2163bfb` (reviewed Jev/common layer), and `09b2250` (reviewed hosted runtime). Its `candidates/hosted-coding-job` still needs independent review and real adapters. The acceptance template deliberately has an empty `App.jsx`.
 
-The current blocker is a recorded npm registry timeout inside the hosted runtime. Node and Python checks passed, but Codex installation and hosted sign-in did not. Two installation repair cycles were used. Another networking repair needs the pending user decision. This documentation request does not resume that repair.
+The next milestone is one bounded API-backed coding, test and independent-review job, followed by protected usage reporting. The user reports $50 in API testing credits and a key in a secret store; binding and API access remain unverified. The earlier npm timeout is historical evidence for the superseded CLI path, not a prerequisite to resume API work. Codex subscription telemetry remains separate. The [decision record](docs/API_PIVOT_2026-10-16.md) defines current acceptance and limits.
 
 ## Repository layout
 

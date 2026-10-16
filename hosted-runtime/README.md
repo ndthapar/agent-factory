@@ -1,4 +1,6 @@
-# Hosted runtime setup and authentication
+# Historical hosted runtime setup and authentication
+
+**Superseded execution path, 16 October 2026.** The factory now targets the [OpenAI API](../docs/API_PIVOT_2026-10-16.md). This guide preserves the previous CLI setup and authentication implementation. Do not install hosted Codex, start device login or resume its networking repair as a prerequisite for API jobs. No runtime was removed or redeployed by this decision.
 
 Reconciled 7 October 2026. Source is preserved on `codex/preserved-implementation-2026-10-07`, based on reviewed commit `09b22505bcb1915ee67bb383db4c6aead44e585b`. On `main`, this guide documents that separate source checkpoint; it does not mean the runtime source has been merged into main.
 
@@ -65,4 +67,4 @@ npm run typecheck
 npm test
 ```
 
-Future Worker changes additionally require compatible pinned Miniflare/workerd tests with actual input contracts and external services mocked or disabled, before deployment. Report specific unsupported local-runtime features rather than claiming a pass. A dry run alone is not that runtime validation. The next implementation boundary is the pending networking repair decision, followed by real install/auth/restart/usage checks and independently reviewed coding adapters.
+Future Worker changes additionally require compatible pinned Miniflare/workerd tests with actual input contracts and external services mocked or disabled, before deployment. Report specific unsupported local-runtime features rather than claiming a pass. A dry run alone is not that runtime validation. That CLI sequence was the earlier implementation boundary. Current work follows the API decision linked above: secure server-side binding, a bounded API coding/check/review job, protected usage and reviewed delivery.
